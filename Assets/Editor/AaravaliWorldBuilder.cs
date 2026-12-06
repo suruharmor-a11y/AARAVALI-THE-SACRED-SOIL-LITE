@@ -68,6 +68,7 @@ namespace Aaravali.Lite.Editor
             Transform[] spawnPoints = CreateSpawnPoints(root.transform);
             CreateNetworkGameplayObjects(root.transform, spawnPoints);
             CreateLootField(root.transform);
+            CreateMissionObjectives(root.transform);
 
             if (Object.FindFirstObjectByType<Light>() == null)
             {
@@ -351,6 +352,44 @@ namespace Aaravali.Lite.Editor
             matchObject.transform.SetParent(root, false);
             Undo.AddComponent<NetworkObject>(matchObject);
             Undo.AddComponent<MatchStateManager>(matchObject);
+        }
+
+        private static void CreateMissionObjectives(Transform root)
+        {
+            Transform missionRoot = new GameObject("Jal_Zameen_Jungle_Mission_Objectives").transform;
+            missionRoot.SetParent(root, false);
+            Material jal = CreateMaterial("Mission_Jal_Marker", new Color(0.12f, 0.58f, 0.82f));
+            Material zameen = CreateMaterial("Mission_Zameen_Marker", new Color(0.78f, 0.55f, 0.22f));
+            Material jungle = CreateMaterial("Mission_Jungle_Marker", new Color(0.22f, 0.58f, 0.28f));
+            CreateMissionObjective(missionRoot, "JAL • WATER PROTECT", "JAL", new Vector3(220f, 0f, 410f), jal);
+            CreateMissionObjective(missionRoot, "ZAMEEN • HERITAGE", "ZAMEEN", new Vector3(710f, 0f, 600f), zameen);
+            CreateMissionObjective(missionRoot, "JUNGLE • HABITAT", "JUNGLE", new Vector3(420f, 0f, 350f), jungle);
+        }
+
+        private static void CreateMissionObjective(Transform parent, string objectName, string objectiveName,
+            Vector3 position, Material markerMaterial)
+        {
+            position.y = SampleApproxHeight(position.x, position.z) + 0.8f;
+            GameObject site = new GameObject("Mission_Objective_" + objectiveName);
+            site.transform.SetParent(parent, false);
+            site.transform.position = position;
+            Undo.AddComponent<NetworkObject>(site);
+            MissionObjectiveController controller = Undo.AddComponent<MissionObjectiveController>(site);
+            var serialized = new SerializedObject(controller);
+            serialized.FindProperty("objectiveName").stringValue = objectiveName;
+            serialized.FindProperty("captureRadius").floatValue = 28f;
+            serialized.FindProperty("captureSeconds").floatValue = 18f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            marker.name = objectName + "_Capture_Marker";
+            marker.transform.SetParent(site.transform, false);
+            marker.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+            marker.transform.localScale = new Vector3(8f, 0.15f, 8f);
+            marker.GetComponent<Renderer>().sharedMaterial = markerMaterial;
+            Collider markerCollider = marker.GetComponent<Collider>();
+            if (markerCollider != null) Object.DestroyImmediate(markerCollider);
+            CreateMapLabel(site.transform, objectName, new Vector3(0f, 3f, 0f));
         }
 
         private static void CreateLootField(Transform root)
