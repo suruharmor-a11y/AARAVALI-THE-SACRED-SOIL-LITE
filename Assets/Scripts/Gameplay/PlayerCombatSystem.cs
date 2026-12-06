@@ -139,7 +139,8 @@ namespace Aaravali.Lite.Gameplay
             if (requestedMagnitude < MinimumAimVectorMagnitude || requestedMagnitude > MaximumAimVectorMagnitude)
                 return;
             PlayerHealthArmorSystem selfHealth = GetComponent<PlayerHealthArmorSystem>();
-            if (selfHealth == null || selfHealth.IsEliminated.Value) return;
+            CharacterController selfController = GetComponent<CharacterController>();
+            if (selfHealth == null || selfHealth.IsEliminated.Value || selfController == null || !selfController.enabled) return;
 
             MatchStateManager match = FindFirstObjectByType<MatchStateManager>();
             if (match == null || match.Phase.Value != MatchPhase.InProgress) return;
@@ -183,7 +184,8 @@ namespace Aaravali.Lite.Gameplay
             if (!IsServer || !IsSpawned || IsReloading.Value || Time.time < nextReloadRequestTime) return;
             nextReloadRequestTime = Time.time + 0.20f;
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
-            if (health == null || health.IsEliminated.Value) return;
+            CharacterController playerController = GetComponent<CharacterController>();
+            if (health == null || health.IsEliminated.Value || playerController == null || !playerController.enabled) return;
             WeaponSettings settings = GetWeaponSettings(EquippedWeaponIndex.Value);
             if (MagazineAmmo.Value >= settings.magazineCapacity || ReserveAmmo.Value <= 0)
                 return;
@@ -201,6 +203,9 @@ namespace Aaravali.Lite.Gameplay
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
             if (health == null || health.IsEliminated.Value) return;
 
+            CharacterController playerController = GetComponent<CharacterController>();
+            PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
+            if (health == null || health.IsEliminated.Value || playerController == null || !playerController.enabled) return;
             nextWeaponSwitchTime = Time.time + 0.25f;
             SaveSelectedWeaponAmmo();
             int nextIndex = (EquippedWeaponIndex.Value + 1) % weaponLoadout.Length;
