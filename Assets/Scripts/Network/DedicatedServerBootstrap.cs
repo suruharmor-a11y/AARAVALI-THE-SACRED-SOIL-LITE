@@ -277,7 +277,10 @@ namespace Aaravali.Lite.Network
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             if (!signatureValid || claims.iss != PlayerAuthIssuer ||
                 string.IsNullOrWhiteSpace(claims.sub) ||
-                claims.exp <= now || (claims.nbf > 0 && claims.nbf > now + 30))
+                claims.exp <= now || (claims.nbf > 0 && claims.nbf > now + 30) ||
+                (!string.IsNullOrWhiteSpace(claims.project_id) &&
+                 !string.IsNullOrWhiteSpace(Application.cloudProjectId) &&
+                 claims.project_id != Application.cloudProjectId))
                 return false;
 
             playerId = claims.sub;
@@ -313,6 +316,7 @@ namespace Aaravali.Lite.Network
             public string sub;
             public long exp;
             public long nbf;
+            public string project_id;
         }
 
         private async void HandleAllocate(MultiplayAllocation allocation)
