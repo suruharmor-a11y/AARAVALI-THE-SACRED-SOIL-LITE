@@ -2,6 +2,10 @@
 
 Unity 6 online Battle Royale project — evolving source foundation.
 
+## Multiplayer security
+
+Server-authoritative combat, movement, vehicles, loot, doors, match state and Cloud Code secret handling are documented in [Docs/SECURITY_HARDENING.md](Docs/SECURITY_HARDENING.md). This is source-level hardening, not a claim of commercial anti-cheat or verified production security.
+
 ## Current verified repository state
 
 - Default branch: `main`.
