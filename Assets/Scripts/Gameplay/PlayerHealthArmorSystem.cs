@@ -13,6 +13,8 @@ namespace Aaravali.Lite.Gameplay
         public readonly NetworkVariable<int> Armor = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<bool> IsEliminated = new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public event Action Eliminated;
+        public int MaximumHealth => maximumHealth;
+        public int MaximumArmor => maximumArmor;
 
         public override void OnNetworkSpawn()
         {
