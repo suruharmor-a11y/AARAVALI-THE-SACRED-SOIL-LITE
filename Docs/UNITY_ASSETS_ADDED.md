@@ -9,6 +9,7 @@ The working branch contains an initial online Battle Royale source foundation un
 - Server-write-only replicated player kills, placement, alive and team state.
 - Server-authoritative health, armor, elimination and alive-state synchronization.
 - Server-authoritative CharacterController movement driven by owner-submitted, rate-limited mobile joystick/look/jump input.
+- Owner-local third-person follow camera with touch-look input and collision avoidance.
 - Server-authoritative hitscan fire requests, fire-rate limiting, magazine/reserve ammo and reload.
 - Server-side spawn assignment using authored spawn points or a fallback radius.
 - Match waiting/countdown/in-progress/finished state, per-player elimination placement and winner tracking.
@@ -18,7 +19,7 @@ The working branch contains an initial online Battle Royale source foundation un
 - Mobile UI button bridges for fire, reload and loot pickup.
 
 ## Unity Editor tooling
-- `Aaravali/Generate Aravalli Greybox World` creates a procedural 1.2 km terrain, village blockout, rock outcrops, dirt-road blockout, 60 spawn markers, NetworkManager/UnityTransport, a registered capsule player prefab, and scene NetworkObjects for spawn, zone and match managers. It is a greybox, not final art.
+- `Aaravali/Generate Aravalli Greybox World` creates a procedural 1.2 km terrain, village blockout, rock outcrops, dirt-road blockout, 60 spawn markers, NetworkManager/UnityTransport, a registered capsule player prefab with CharacterController, movement and camera scripts, and scene NetworkObjects for spawn, zone and match managers. It is a greybox, not final art.
 - `Aaravali/Validate Active Scene Setup` audits the active scene's NetworkManager, transport, player prefab components and gameplay managers.
 
 ## Integration still required
