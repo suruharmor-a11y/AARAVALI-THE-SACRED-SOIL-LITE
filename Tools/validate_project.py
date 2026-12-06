@@ -199,7 +199,7 @@ security_contracts = {
     ],
     "Assets/Scripts/Gameplay/NetworkVehicleController.cs": [
         "DriveRpcInterval", "DriveInputTimeout", "planarVelocity",
-        "DriverClientId.Value", "body.MovePosition"
+        "DriverClientId.Value", "body.MovePosition", "VehicleHealth", "IsDisabled", "ApplyDamageServer"
     ],
     "Assets/Scripts/Gameplay/WorldLootPickup.cs": [
         "PickupRequestCooldown", "collected.Value", "pickupRange",
