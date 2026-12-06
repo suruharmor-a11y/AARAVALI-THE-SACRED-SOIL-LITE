@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using Unity.Services.Authentication;
+using Unity.Services.Matchmaker;
+using Unity.Services.Matchmaker.Models;
+using UnityEngine;
+
+namespace Aaravali.Lite.Network
+{
+    /// <summary>Unity Matchmaker ticket flow for the Rocket Science 60-player dedicated-server queue.</summary>
+    [DisallowMultipleComponent]
+    public sealed class MatchmakerClient : MonoBehaviour
+    {
+        public const string QueueName = "AARAVALI_BR_60";
+        public bool IsSearching { get; private set; }
+        public event Action<string> StatusChanged;
+
+        private CancellationTokenSource cancellation;
+        private string currentTicketId;
+
+        public async Task<bool> StartMatchmakingAsync()
+        {
+            if (IsSearching) return false;
+            IsSearching = true;
+            cancellation = new CancellationTokenSource();
+            bool connected = false;
+
+            try
+            {
+                UnityServicesBootstrap services = UnityServicesBootstrap.Instance;
+                if (services == null) throw new InvalidOperationException("Online services bootstrap is missing.");
+                await services.InitializeAsync();
+                if (!services.IsReady) throw new InvalidOperationException("Online services are not ready.");
+                if (!AuthenticationService.Instance.IsSignedIn)
+                    await AuthenticationService.Instance.SignInAnonymouslyAsync();
+
+                NetworkManager manager = NetworkManager.Singleton;
+                if (manager == null) throw new InvalidOperationException("NetworkManager is missing.");
+                UnityTransport transport = manager.GetComponent<UnityTransport>();
+                if (transport == null) throw new InvalidOperationException("UnityTransport is missing.");
+
+                RoomRelayManager relay = FindFirstObjectByType<RoomRelayManager>();
+                if (relay != null && relay.CurrentLobby != null)
+                    await relay.LeaveRoomAsync();
+                else if (manager.IsListening)
+                    manager.Shutdown();
+
+                StatusChanged?.Invoke("SEARCHING FOR A 60-PLAYER MATCH...");
+                var players = new List<Player>
+                {
+                    new Player(AuthenticationService.Instance.PlayerId)
+                };
+                var options = new CreateTicketOptions(QueueName, new Dictionary<string, object>());
+                TicketResponse ticket = await MatchmakerService.Instance.CreateTicketAsync(players, options);
+                currentTicketId = ticket.Id;
+
+                while (!cancellation.IsCancellationRequested)
+                {
+                    TicketStatusResponse status = await MatchmakerService.Instance.GetTicketAsync(currentTicketId);
+                    if (status.Type == typeof(MultiplayAssignment))
+                    {
+                        MultiplayAssignment assignment = (MultiplayAssignment)status.Value;
+                        if (assignment.Status == MultiplayAssignment.StatusOptions.Found)
+                        {
+                            if (string.IsNullOrWhiteSpace(assignment.Ip) ||
+                                assignment.Port == null || assignment.Port <= 0 || assignment.Port > ushort.MaxValue)
+                                throw new InvalidOperationException("Matchmaker returned an invalid server address.");
+
+                            transport.SetConnectionData(assignment.Ip, (ushort)assignment.Port.Value);
+                            if (!manager.StartClient())
+                                throw new InvalidOperationException("Netcode could not connect to the allocated match server.");
+
+                            connected = true;
+                            currentTicketId = null;
+                            StatusChanged?.Invoke("MATCH FOUND. CONNECTING TO THE BATTLEFIELD...");
+                            return true;
+                        }
+
+                        if (assignment.Status == MultiplayAssignment.StatusOptions.Timeout ||
+                            assignment.Status == MultiplayAssignment.StatusOptions.Failed)
+                            throw new InvalidOperationException($"Matchmaking {assignment.Status}: {assignment.Message}");
+                    }
+
+                    await Task.Delay(1000, cancellation.Token);
+                }
+
+                StatusChanged?.Invoke("MATCHMAKING CANCELLED.");
+                return false;
+            }
+            catch (OperationCanceledException)
+            {
+                StatusChanged?.Invoke("MATCHMAKING CANCELLED.");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Aaravali Matchmaker failed: {ex}");
+                StatusChanged?.Invoke(ex.Message);
+                return false;
+            }
+            finally
+            {
+                IsSearching = false;
+                cancellation?.Dispose();
+                cancellation = null;
+                if (!connected && !string.IsNullOrEmpty(currentTicketId))
+                    await DeleteCurrentTicketAsync();
+            }
+        }
+
+        public async Task CancelMatchmakingAsync()
+        {
+            if (!IsSearching) return;
+            cancellation?.Cancel();
+            await DeleteCurrentTicketAsync();
+        }
+
+        private async Task DeleteCurrentTicketAsync()
+        {
+            string ticket = currentTicketId;
+            if (string.IsNullOrEmpty(ticket)) return;
+            currentTicketId = null;
+            try { await MatchmakerService.Instance.DeleteTicketAsync(ticket); }
+            catch (Exception ex) { Debug.LogWarning($"Aaravali ticket cleanup failed: {ex.Message}"); }
+        }
+
+        private async void OnDestroy()
+        {
+            cancellation?.Cancel();
+            await DeleteCurrentTicketAsync();
+            cancellation?.Dispose();
+            cancellation = null;
+        }
+    }
+}
