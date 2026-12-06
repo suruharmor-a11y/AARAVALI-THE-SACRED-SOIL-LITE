@@ -243,13 +243,8 @@ namespace Aaravali.Lite.Editor
             GameObject healthPrefab = CreateLootPrefab("Aaravali_HealthLoot", PrimitiveType.Sphere,
                 LootPickupType.Health, 25, healthMaterial);
 
-            NetworkManager manager = Object.FindFirstObjectByType<NetworkManager>();
-            if (manager != null)
-            {
-                manager.AddNetworkPrefab(ammoPrefab);
-                manager.AddNetworkPrefab(armorPrefab);
-                manager.AddNetworkPrefab(healthPrefab);
-            }
+            // These pickups are placed in the scene as in-scene NetworkObjects, so they
+            // are synchronized through NGO scene management rather than runtime prefab spawning.
 
             Transform lootRoot = new GameObject("BR_Loot_Field").transform;
             lootRoot.SetParent(root, false);
