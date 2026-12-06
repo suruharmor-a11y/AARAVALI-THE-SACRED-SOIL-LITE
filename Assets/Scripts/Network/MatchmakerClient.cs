@@ -20,6 +20,10 @@ namespace Aaravali.Lite.Network
         public bool IsSearching { get; private set; }
         public event Action<string> StatusChanged;
 
+        [Header("Dedicated Server Transport Security")]
+        [SerializeField] private string serverCommonName = "aravali-server";
+        [SerializeField] private TextAsset trustedServerCertificate;
+
         private CancellationTokenSource cancellation;
         private string currentTicketId;
 
@@ -75,6 +79,12 @@ namespace Aaravali.Lite.Network
                                 assignment.Port == null || assignment.Port <= 0 || assignment.Port > ushort.MaxValue)
                                 throw new InvalidOperationException("Matchmaker returned an invalid server address.");
 
+                            if (trustedServerCertificate == null || string.IsNullOrWhiteSpace(trustedServerCertificate.text))
+                                throw new InvalidOperationException("Dedicated server trust certificate is missing. Secure DTLS connection is required; refusing plaintext UDP.");
+                            if (string.IsNullOrWhiteSpace(serverCommonName))
+                                throw new InvalidOperationException("Dedicated server certificate common name is not configured.");
+                            transport.SetClientSecrets(serverCommonName.Trim(), trustedServerCertificate.text);
+                            transport.UseEncryption = true;
                             transport.SetConnectionData(assignment.Ip, (ushort)assignment.Port.Value);
                             var connection = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                             Action<ulong> onConnected = clientId =>
