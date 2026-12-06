@@ -33,6 +33,7 @@ namespace Aaravali.Lite.UI
                 activeVehicle.RequestExit();
                 activeVehicle = null;
                 driveInput = Vector2.zero;
+                forwardHeld = reverseHeld = leftHeld = rightHeld = false;
                 return;
             }
 
