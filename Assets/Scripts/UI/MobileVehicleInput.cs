@@ -10,6 +10,10 @@ namespace Aaravali.Lite.UI
         [SerializeField] private LayerMask vehicleMask = ~0;
         private NetworkVehicleController activeVehicle;
         private Vector2 driveInput;
+        private bool forwardHeld;
+        private bool reverseHeld;
+        private bool leftHeld;
+        private bool rightHeld;
 
         private Unity.Netcode.NetworkObject LocalPlayer
         {
@@ -55,17 +59,18 @@ namespace Aaravali.Lite.UI
             activeVehicle.RequestEnter();
         }
 
-        public void SetDriveAxis(float horizontal, float vertical)
+        public void SetDriveButton(VehicleHoldAxis axis, bool pressed)
         {
-            driveInput = Vector2.ClampMagnitude(new Vector2(horizontal, vertical), 1f);
-            if (activeVehicle != null && activeVehicle.IsSpawned)
-                activeVehicle.SubmitDrive(driveInput);
-        }
-
-        public void StopDriveAxis(float horizontal, float vertical)
-        {
-            if (Mathf.Abs(horizontal) > 0f) driveInput.x = 0f;
-            if (Mathf.Abs(vertical) > 0f) driveInput.y = 0f;
+            switch (axis)
+            {
+                case VehicleHoldAxis.Forward: forwardHeld = pressed; break;
+                case VehicleHoldAxis.Reverse: reverseHeld = pressed; break;
+                case VehicleHoldAxis.Left: leftHeld = pressed; break;
+                case VehicleHoldAxis.Right: rightHeld = pressed; break;
+            }
+            driveInput = Vector2.ClampMagnitude(new Vector2(
+                (rightHeld ? 1f : 0f) - (leftHeld ? 1f : 0f),
+                (forwardHeld ? 1f : 0f) - (reverseHeld ? 1f : 0f)), 1f);
             if (activeVehicle != null && activeVehicle.IsSpawned)
                 activeVehicle.SubmitDrive(driveInput);
         }
@@ -78,6 +83,7 @@ namespace Aaravali.Lite.UI
             {
                 activeVehicle = null;
                 driveInput = Vector2.zero;
+                forwardHeld = reverseHeld = leftHeld = rightHeld = false;
             }
         }
     }
@@ -101,10 +107,10 @@ namespace Aaravali.Lite.UI
             if (input == null) return;
             switch (axis)
             {
-                case VehicleHoldAxis.Forward: input.SetDriveAxis(0f, 1f); break;
-                case VehicleHoldAxis.Reverse: input.SetDriveAxis(0f, -1f); break;
-                case VehicleHoldAxis.Left: input.SetDriveAxis(-1f, 0f); break;
-                case VehicleHoldAxis.Right: input.SetDriveAxis(1f, 0f); break;
+                case VehicleHoldAxis.Forward: input.SetDriveButton(axis, true); break;
+                case VehicleHoldAxis.Reverse: input.SetDriveButton(axis, true); break;
+                case VehicleHoldAxis.Left: input.SetDriveButton(axis, true); break;
+                case VehicleHoldAxis.Right: input.SetDriveButton(axis, true); break;
             }
         }
 
@@ -113,14 +119,7 @@ namespace Aaravali.Lite.UI
 
         private void Release()
         {
-            if (input == null) return;
-            switch (axis)
-            {
-                case VehicleHoldAxis.Forward: input.StopDriveAxis(0f, 1f); break;
-                case VehicleHoldAxis.Reverse: input.StopDriveAxis(0f, -1f); break;
-                case VehicleHoldAxis.Left: input.StopDriveAxis(-1f, 0f); break;
-                case VehicleHoldAxis.Right: input.StopDriveAxis(1f, 0f); break;
-            }
+            if (input != null) input.SetDriveButton(axis, false);
         }
     }
 }
