@@ -1,5 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
+using Aaravali.Lite.Gameplay;
+using Unity.Netcode;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -58,7 +60,8 @@ namespace Aaravali.Lite.Editor
             CreateVillage(root.transform, wall, roof);
             CreateRockOutcrops(root.transform, rock);
             CreateRoads(root.transform, road);
-            CreateSpawnPoints(root.transform);
+            Transform[] spawnPoints = CreateSpawnPoints(root.transform);
+            CreateNetworkGameplayObjects(root.transform, spawnPoints);
 
             if (Object.FindFirstObjectByType<Light>() == null)
             {
@@ -171,10 +174,11 @@ namespace Aaravali.Lite.Editor
             path.GetComponent<Renderer>().sharedMaterial = material;
         }
 
-        private static void CreateSpawnPoints(Transform root)
+        private static Transform[] CreateSpawnPoints(Transform root)
         {
             Transform group = new GameObject("BR_Spawn_Points_60").transform;
             group.SetParent(root, false);
+            var points = new Transform[60];
             for (int i = 0; i < 60; i++)
             {
                 float angle = i * Mathf.PI * (3f - Mathf.Sqrt(5f));
@@ -186,7 +190,38 @@ namespace Aaravali.Lite.Editor
                 marker.transform.position = new Vector3(x, SampleApproxHeight(x, z) + 2f, z);
                 marker.transform.rotation = Quaternion.LookRotation(
                     new Vector3(WorldSize * 0.5f - x, 0f, WorldSize * 0.5f - z));
+                points[i] = marker.transform;
             }
+            return points;
+        }
+
+        private static void CreateNetworkGameplayObjects(Transform root, Transform[] spawnPoints)
+        {
+            GameObject spawnObject = new GameObject("Aaravali_Network_Spawn_Manager");
+            spawnObject.transform.SetParent(root, false);
+            Undo.AddComponent<NetworkObject>(spawnObject);
+            BattleRoyaleSpawnManager spawnManager = Undo.AddComponent<BattleRoyaleSpawnManager>(spawnObject);
+            var spawnSerialized = new SerializedObject(spawnManager);
+            SerializedProperty spawnArray = spawnSerialized.FindProperty("spawnPoints");
+            spawnArray.arraySize = spawnPoints.Length;
+            for (int i = 0; i < spawnPoints.Length; i++)
+                spawnArray.GetArrayElementAtIndex(i).objectReferenceValue = spawnPoints[i];
+            spawnSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject zoneObject = new GameObject("Aaravali_Network_Safe_Zone");
+            zoneObject.transform.SetParent(root, false);
+            zoneObject.transform.position = new Vector3(WorldSize * 0.5f, 0f, WorldSize * 0.5f);
+            Undo.AddComponent<NetworkObject>(zoneObject);
+            BattleRoyaleZoneController zone = Undo.AddComponent<BattleRoyaleZoneController>(zoneObject);
+            var zoneSerialized = new SerializedObject(zone);
+            zoneSerialized.FindProperty("initialRadius").floatValue = 520f;
+            zoneSerialized.FindProperty("finalRadius").floatValue = 20f;
+            zoneSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject matchObject = new GameObject("Aaravali_Network_Match_State");
+            matchObject.transform.SetParent(root, false);
+            Undo.AddComponent<NetworkObject>(matchObject);
+            Undo.AddComponent<MatchStateManager>(matchObject);
         }
 
         private static float SampleApproxHeight(float x, float z)
