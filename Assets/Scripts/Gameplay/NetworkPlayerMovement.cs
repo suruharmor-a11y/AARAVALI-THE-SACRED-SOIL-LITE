@@ -17,8 +17,27 @@ namespace Aaravali.Lite.Gameplay
         private float serverYaw;
         private bool jumpRequested;
         private float verticalVelocity;
+        private bool sprinting;
+        private bool crouched;
+        private bool prone;
+        private sbyte peekDirection;
+        private float standingHeight;
+        private Vector3 standingCenter;
 
-        private void Awake() => controller = GetComponent<CharacterController>();
+        public bool IsSprinting => sprinting;
+        public bool IsCrouched => crouched;
+        public bool IsProne => prone;
+        public sbyte PeekDirection => peekDirection;
+
+        private void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+            if (controller != null)
+            {
+                standingHeight = controller.height;
+                standingCenter = controller.center;
+            }
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -27,6 +46,32 @@ namespace Aaravali.Lite.Gameplay
                 serverMoveInput = Vector2.zero;
                 serverYaw = transform.eulerAngles.y;
                 verticalVelocity = 0f;
+                sprinting = false;
+                crouched = false;
+                prone = false;
+                peekDirection = 0;
+            }
+        }
+
+        public void SubmitStance(bool run, bool isCrouched, bool isProne, sbyte peek)
+        {
+            if (!IsOwner || !IsSpawned) return;
+            SubmitStanceRpc(run, isCrouched, isProne, (sbyte)Mathf.Clamp(peek, -1, 1));
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void SubmitStanceRpc(bool run, bool isCrouched, bool isProne, sbyte peek)
+        {
+            if (!IsServer || !IsSpawned) return;
+            prone = isProne;
+            crouched = !prone && isCrouched;
+            sprinting = run && !crouched && !prone;
+            peekDirection = peek;
+            if (controller != null)
+            {
+                float targetHeight = prone ? 0.85f : crouched ? 1.25f : standingHeight;
+                controller.height = targetHeight;
+                controller.center = new Vector3(standingCenter.x, targetHeight * 0.5f, standingCenter.z);
             }
         }
 
@@ -57,13 +102,14 @@ namespace Aaravali.Lite.Gameplay
                 rotationSpeed * Time.deltaTime);
 
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-            if (jumpRequested && controller.isGrounded)
+            if (jumpRequested && controller.isGrounded && !prone)
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
             jumpRequested = false;
             verticalVelocity += gravity * Time.deltaTime;
 
             Vector3 planar = transform.forward * serverMoveInput.y + transform.right * serverMoveInput.x;
-            controller.Move((planar * moveSpeed + Vector3.up * verticalVelocity) * Time.deltaTime);
+            float stanceSpeed = prone ? moveSpeed * 0.22f : crouched ? moveSpeed * 0.48f : sprinting ? moveSpeed * 1.45f : moveSpeed;
+            controller.Move((planar * stanceSpeed + Vector3.up * verticalVelocity) * Time.deltaTime);
         }
     }
 }
