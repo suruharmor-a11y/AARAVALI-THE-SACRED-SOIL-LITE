@@ -18,7 +18,7 @@ The common name must match `MatchmakerClient.serverCommonName` (default: `araval
 
 ## Configure the client
 
-1. Copy only the public `aravali-server-certificate.pem` into the Unity project as a TextAsset-compatible `.txt` file, for example `Assets/Resources/Network/AaravaliServerCertificate.txt`.
+1. Copy only the public `aravali-server-certificate.pem` into the Unity project as a TextAsset-compatible `.txt` file, for example `Assets/Resources/Network/AaravaliServerCertificate.txt`. The client automatically loads `Resources/Network/AaravaliServerCertificate` if the inspector field is left empty.
 2. Open the generated gameplay/menu scene's persistent NetworkManager object.
 3. On `MatchmakerClient`, assign that public certificate file to `Trusted Server Certificate` and confirm `Server Common Name` matches the certificate subject.
 4. The client configures `UnityTransport.SetClientSecrets` and `UseEncryption = true` before starting the direct dedicated-server connection. If the trust certificate is missing, it refuses the connection rather than falling back to plaintext.
