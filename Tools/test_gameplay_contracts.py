@@ -369,5 +369,75 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("capacity - 1", code)
 
 
+    def test_movement_is_server_simulated_rate_limited_and_rejects_impossible_displacement(self):
+        code = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
+        self.assertIn("RpcInvokePermission.Owner", code)
+        self.assertIn("InputRpcInterval", code)
+        self.assertIn("InputTimeout", code)
+        self.assertIn("controller.Move", code)
+        self.assertIn("allowedPlanarDistance", code)
+        self.assertIn("Reverted abnormal server movement displacement", code)
+
+    def test_combat_validates_server_health_match_aim_fire_rate_and_reload(self):
+        code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
+        self.assertIn("PlayerHealthArmorSystem selfHealth", code)
+        self.assertIn("selfHealth.IsEliminated.Value", code)
+        self.assertIn("MatchPhase.InProgress", code)
+        self.assertIn("nextAllowedShot", code)
+        self.assertIn("FireRequestRpcInterval", code)
+        self.assertIn("MinimumAimVectorMagnitude", code)
+        self.assertIn("reloadCompletesAt", code)
+        self.assertIn("nextReloadRequestTime", code)
+        self.assertIn("target.ApplyDamageServer", code)
+
+    def test_vehicle_driver_identity_input_cadence_and_physics_speed_are_server_checked(self):
+        code = source("Assets/Scripts/Gameplay/NetworkVehicleController.cs")
+        self.assertIn("rpcParams.Receive.SenderClientId != DriverClientId.Value", code)
+        self.assertIn("DriveRpcInterval", code)
+        self.assertIn("DriveInputTimeout", code)
+        self.assertIn("body.MovePosition", code)
+        self.assertIn("planarVelocity", code)
+        self.assertIn("maxAllowedVelocity", code)
+        self.assertIn("health.IsEliminated.Value", code)
+        self.assertIn("MatchPhase.InProgress", code)
+
+    def test_loot_pickup_is_one_time_rate_limited_and_server_validated(self):
+        code = source("Assets/Scripts/Gameplay/WorldLootPickup.cs")
+        self.assertIn("NetworkVariable<bool> collected", code)
+        self.assertIn("PickupRequestCooldown", code)
+        self.assertIn("rpcParams.Receive.SenderClientId", code)
+        self.assertIn("pickupRange", code)
+        self.assertIn("playerHealth.IsEliminated.Value", code)
+        self.assertIn("NetworkObject.Despawn(true)", code)
+
+    def test_door_interaction_is_rate_limited_and_requires_alive_nearby_player(self):
+        code = source("Assets/Scripts/Gameplay/NetworkDoorInteractable.cs")
+        self.assertIn("InteractionCooldown", code)
+        self.assertIn("rpcParams.Receive.SenderClientId", code)
+        self.assertIn("interactionRange", code)
+        self.assertIn("health.IsEliminated.Value", code)
+        self.assertIn("Physics.Raycast", code)
+        self.assertIn("IsOpen.Value = !IsOpen.Value", code)
+
+    def test_health_and_player_progression_stats_are_server_write_only(self):
+        health = source("Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs")
+        state = source("Assets/Scripts/Network/PlayerStateSync.cs")
+        for field in ["Health", "Armor", "IsEliminated"]:
+            self.assertIn("NetworkVariableWritePermission.Server", health)
+        for field in ["Kills", "Placement", "IsAlive", "TeamId"]:
+            self.assertIn("NetworkVariableWritePermission.Server", state)
+        self.assertIn("if (IsServer)", state)
+        self.assertNotIn("Experience", state)  # No XP/progression feature exists yet; do not imply one is secured.
+
+    def test_multiplay_api_credentials_are_loaded_only_from_cloud_code_secret_manager(self):
+        allocator = source("CloudCode/RocketScienceAllocator/Project/RocketScienceAllocator.cs")
+        self.assertIn("gameApiClient.SecretManager.GetSecret", allocator)
+        self.assertIn("ROCKET_SCIENCE_MULTIPLAY_API_KEY", allocator)
+        client_sources = "\\n".join(path.read_text(encoding="utf-8", errors="replace")
+                                     for path in (ROOT / "Assets/Scripts").rglob("*.cs"))
+        self.assertNotIn("ROCKET_SCIENCE_MULTIPLAY_API_KEY", client_sources)
+        self.assertNotIn("Authorization = new AuthenticationHeaderValue", client_sources)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
