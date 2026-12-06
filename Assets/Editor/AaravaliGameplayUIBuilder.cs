@@ -99,6 +99,7 @@ namespace Aaravali.Lite.Editor
             MobileLootPickupInput loot = canvasObject.AddComponent<MobileLootPickupInput>();
             MobileJumpInputRouter jump = canvasObject.AddComponent<MobileJumpInputRouter>();
             MobileAimInput aim = canvasObject.AddComponent<MobileAimInput>();
+            MobileStanceInputRouter stance = canvasObject.AddComponent<MobileStanceInputRouter>();
             var aimSerialized = new SerializedObject(aim);
             aimSerialized.FindProperty("toggleAim").boolValue = true;
             aimSerialized.ApplyModifiedPropertiesWithoutUndo();
@@ -120,6 +121,18 @@ namespace Aaravali.Lite.Editor
                 new Vector2(-170f, 600f), new Vector2(185f, 110f), new Vector2(1f, 0f));
             Button opticButton = CreateButton(canvasObject.transform, "Optic_Cycle_Button", "NEXT OPTIC",
                 new Vector2(-390f, 745f), new Vector2(210f, 100f), new Vector2(1f, 0f));
+            Button sprintButton = CreateButton(canvasObject.transform, "Sprint_Button", "SPRINT",
+                new Vector2(165f, 500f), new Vector2(155f, 95f), new Vector2(0f, 0f));
+            Button crouchButton = CreateButton(canvasObject.transform, "Crouch_Button", "CROUCH",
+                new Vector2(340f, 500f), new Vector2(155f, 95f), new Vector2(0f, 0f));
+            Button proneButton = CreateButton(canvasObject.transform, "Prone_Button", "PRONE",
+                new Vector2(165f, 610f), new Vector2(155f, 95f), new Vector2(0f, 0f));
+            Button peekLeftButton = CreateButton(canvasObject.transform, "Peek_Left_Button", "PEEK L",
+                new Vector2(-600f, 500f), new Vector2(145f, 90f), new Vector2(1f, 0f));
+            Button peekRightButton = CreateButton(canvasObject.transform, "Peek_Right_Button", "PEEK R",
+                new Vector2(-440f, 500f), new Vector2(145f, 90f), new Vector2(1f, 0f));
+            Button eyeButton = CreateButton(canvasObject.transform, "Free_Look_Button", "EYE LOOK",
+                new Vector2(-600f, 610f), new Vector2(145f, 90f), new Vector2(1f, 0f));
 
             UnityEventTools.AddPersistentListener(fireButton.onClick, combat.FirePressed);
             UnityEventTools.AddPersistentListener(reloadButton.onClick, combat.ReloadPressed);
@@ -128,6 +141,12 @@ namespace Aaravali.Lite.Editor
             UnityEventTools.AddPersistentListener(weaponButton.onClick, combat.NextWeaponPressed);
             UnityEventTools.AddPersistentListener(aimButton.onClick, aim.AimPressed);
             UnityEventTools.AddPersistentListener(opticButton.onClick, aim.NextScopePressed);
+            UnityEventTools.AddPersistentListener(sprintButton.onClick, stance.SprintToggle);
+            UnityEventTools.AddPersistentListener(crouchButton.onClick, stance.CrouchToggle);
+            UnityEventTools.AddPersistentListener(proneButton.onClick, stance.ProneToggle);
+            UnityEventTools.AddPersistentListener(peekLeftButton.onClick, stance.PeekLeft);
+            UnityEventTools.AddPersistentListener(peekRightButton.onClick, stance.PeekRight);
+            UnityEventTools.AddPersistentListener(eyeButton.onClick, stance.FreeLookToggle);
 
             EditorUtility.SetDirty(canvasObject);
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
