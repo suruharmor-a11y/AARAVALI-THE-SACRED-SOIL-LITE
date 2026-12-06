@@ -76,6 +76,14 @@ for relative in required_scripts:
     if not (ROOT / relative).is_file():
         errors.append(f"Missing required runtime source: {relative}")
 
+setup_path = ROOT / "Assets/Editor/AaravaliOneClickSetup.cs"
+if setup_path.is_file():
+    setup_source = setup_path.read_text(encoding="utf-8")
+    for contract in ["EnsureBuildScenesRegistered", "ValidateGeneratedSceneFiles",
+                     "Assets/Scenes/02_Lobby.unity", "EditorBuildSettings.scenes"]:
+        if contract not in setup_source:
+            errors.append(f"One-click setup contract missing: {contract}")
+
 scripts = list((ROOT / "Assets").rglob("*.cs"))
 for path in scripts:
     source = path.read_text(encoding="utf-8-sig", errors="replace")
