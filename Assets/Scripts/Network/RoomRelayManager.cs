@@ -138,6 +138,7 @@ namespace Aaravali.Lite.Network
                     throw new InvalidOperationException("The room did not provide a Relay join code.");
 
                 JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(relayCode.Value);
+                transport.UseEncryption = false; // RelayServerData selects its own DTLS mode.
                 transport.SetRelayServerData(new RelayServerData(allocation, "dtls"));
 
                 if (!manager.StartClient())
@@ -186,6 +187,7 @@ namespace Aaravali.Lite.Network
                     throw new InvalidOperationException("The room did not provide a Relay join code.");
 
                 JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(relayCode.Value);
+                transport.UseEncryption = false; // RelayServerData selects its own DTLS mode.
                 transport.SetRelayServerData(new RelayServerData(allocation, "dtls"));
                 if (!manager.StartClient())
                     throw new InvalidOperationException("Netcode could not start the Relay client.");
