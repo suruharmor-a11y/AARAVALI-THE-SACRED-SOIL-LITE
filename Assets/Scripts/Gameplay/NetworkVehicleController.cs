@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Aaravali.Lite.Network;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -113,7 +114,7 @@ namespace Aaravali.Lite.Gameplay
             requestedDrive = Vector2.ClampMagnitude(input, 1f);
         }
 
-        public void ApplyDamageServer(int rawDamage)
+        public void ApplyDamageServer(int rawDamage, ulong attackerClientId = ulong.MaxValue)
         {
             if (!IsServer || !IsSpawned || IsDisabled.Value || rawDamage <= 0) return;
             VehicleHealth.Value = Mathf.Max(0, VehicleHealth.Value - Mathf.Clamp(rawDamage, 1, 250));
@@ -128,7 +129,18 @@ namespace Aaravali.Lite.Gameplay
             if (driverPlayer != null && driverPlayer.IsSpawned)
             {
                 PlayerHealthArmorSystem occupantHealth = driverPlayer.GetComponent<PlayerHealthArmorSystem>();
-                if (occupantHealth != null) occupantHealth.ApplyDamageServer(35);
+                if (occupantHealth != null)
+                {
+                    occupantHealth.ApplyDamageServer(35);
+                    if (occupantHealth.IsEliminated.Value && attackerClientId != ulong.MaxValue &&
+                        NetworkManager.Singleton != null &&
+                        NetworkManager.Singleton.ConnectedClients.TryGetValue(attackerClientId, out NetworkClient attacker) &&
+                        attacker.PlayerObject != null)
+                    {
+                        PlayerStateSync attackerState = attacker.PlayerObject.GetComponent<PlayerStateSync>();
+                        if (attackerState != null) attackerState.RegisterKill();
+                    }
+                }
                 ReleaseDriver();
             }
             Debug.LogWarning($"[Vehicle] Vehicle {NetworkObjectId} destroyed by server-authoritative damage.");
