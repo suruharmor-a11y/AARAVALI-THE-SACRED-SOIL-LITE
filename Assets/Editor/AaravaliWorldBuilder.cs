@@ -265,6 +265,7 @@ namespace Aaravali.Lite.Editor
                 Undo.AddComponent<PlayerHealthArmorSystem>(player);
                 Undo.AddComponent<PlayerCombatSystem>(player);
                 Undo.AddComponent<NetworkPlayerMovement>(player);
+                Undo.AddComponent<ThirdPersonCameraRig>(player);
                 Undo.AddComponent<MobilePlayerMovementInput>(player);
                 Undo.AddComponent<MobileCombatInput>(player);
                 playerPrefab = PrefabUtility.SaveAsPrefabAsset(player, prefabPath);
