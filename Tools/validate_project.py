@@ -61,11 +61,13 @@ required_scripts = [
     "Assets/Scripts/Gameplay/PlayerCombatSystem.cs",
     "Assets/Scripts/Gameplay/NetworkPlayerMovement.cs",
     "Assets/Scripts/Gameplay/ThirdPersonCameraRig.cs",
+    "Assets/Scripts/Gameplay/AimSensitivitySettings.cs",
     "Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs",
     "Assets/Scripts/Gameplay/WorldLootPickup.cs",
     "Assets/Scripts/UI/BattleRoyaleHUD.cs",
     "Assets/Scripts/UI/OnlineLobbyUI.cs",
     "Assets/Scripts/UI/MobileCombatInput.cs",
+    "Assets/Scripts/UI/MobileAimInput.cs",
     "Assets/Scripts/UI/MobilePlayerMovementInput.cs",
     "Assets/Scripts/UI/MobileVirtualJoystick.cs",
     "Assets/Scripts/UI/MobileTouchLookArea.cs",
@@ -75,6 +77,23 @@ required_scripts = [
 for relative in required_scripts:
     if not (ROOT / relative).is_file():
         errors.append(f"Missing required runtime source: {relative}")
+
+aim_settings_path = ROOT / "Assets/Scripts/Gameplay/AimSensitivitySettings.cs"
+if aim_settings_path.is_file():
+    aim_source = aim_settings_path.read_text(encoding="utf-8")
+    for contract in ["Scope2X", "Scope3X", "Scope4X", "Scope6X", "Scope8X",
+                     "SetLook", "SetAds", "SetGyro", "GyroscopeMode",
+                     "ResetToDefaults", "PlayerPrefs.Save", "SystemInfo.supportsGyroscope"]:
+        if contract not in aim_source:
+            errors.append(f"Aim/gyro settings contract missing: {contract}")
+
+camera_path = ROOT / "Assets/Scripts/Gameplay/ThirdPersonCameraRig.cs"
+if camera_path.is_file():
+    camera_source = camera_path.read_text(encoding="utf-8")
+    for contract in ["SetAimState", "AimSensitivitySettings.Ads",
+                     "AimSensitivitySettings.Gyro", "rotationRateUnbiased"]:
+        if contract not in camera_source:
+            errors.append(f"Camera sensitivity integration missing: {contract}")
 
 setup_path = ROOT / "Assets/Editor/AaravaliOneClickSetup.cs"
 if setup_path.is_file():
