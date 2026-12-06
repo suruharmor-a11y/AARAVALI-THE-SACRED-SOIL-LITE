@@ -71,13 +71,39 @@ namespace Aaravali.Lite.Network
                                 throw new InvalidOperationException("Matchmaker returned an invalid server address.");
 
                             transport.SetConnectionData(assignment.Ip, (ushort)assignment.Port.Value);
-                            if (!manager.StartClient())
-                                throw new InvalidOperationException("Netcode could not connect to the allocated match server.");
+                            var connection = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                            Action<ulong> onConnected = clientId =>
+                            {
+                                if (clientId == manager.LocalClientId) connection.TrySetResult(true);
+                            };
+                            Action<ulong> onDisconnected = clientId =>
+                            {
+                                if (clientId == manager.LocalClientId) connection.TrySetResult(false);
+                            };
 
-                            connected = true;
-                            currentTicketId = null;
-                            StatusChanged?.Invoke("MATCH FOUND. CONNECTING TO THE BATTLEFIELD...");
-                            return true;
+                            manager.OnClientConnectedCallback += onConnected;
+                            manager.OnClientDisconnectCallback += onDisconnected;
+                            try
+                            {
+                                if (!manager.StartClient())
+                                    throw new InvalidOperationException("Netcode could not start the allocated match connection.");
+
+                                StatusChanged?.Invoke("MATCH FOUND. CONNECTING TO THE BATTLEFIELD...");
+                                Task timeout = Task.Delay(TimeSpan.FromSeconds(25), cancellation.Token);
+                                Task completed = await Task.WhenAny(connection.Task, timeout);
+                                if (completed != connection.Task || !await connection.Task)
+                                    throw new TimeoutException("Could not connect to the allocated match server.");
+
+                                connected = true;
+                                currentTicketId = null;
+                                StatusChanged?.Invoke("CONNECTED. ENTERING THE BATTLEFIELD...");
+                                return true;
+                            }
+                            finally
+                            {
+                                manager.OnClientConnectedCallback -= onConnected;
+                                manager.OnClientDisconnectCallback -= onDisconnected;
+                            }
                         }
 
                         if (assignment.Status == MultiplayAssignment.StatusOptions.Timeout ||
