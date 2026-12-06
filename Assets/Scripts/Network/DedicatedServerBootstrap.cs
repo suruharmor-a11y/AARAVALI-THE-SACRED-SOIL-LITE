@@ -285,12 +285,12 @@ namespace Aaravali.Lite.Network
             }
         }
 
-        [Serializable] private sealed class ConnectionAuthPayload
+        [Serializable] public sealed class ConnectionAuthPayload
         {
             public string playerId;
             public string accessToken;
         }
-        [Serializable] private sealed class PlayerAuthUserResponse
+        [Serializable] public sealed class PlayerAuthUserResponse
         {
             public string id;
             public bool disabled;
