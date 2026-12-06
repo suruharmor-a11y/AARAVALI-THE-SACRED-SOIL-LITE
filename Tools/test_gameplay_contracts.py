@@ -59,6 +59,15 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("NetworkConfig.PlayerPrefab", code)
         self.assertIn("NetworkPlayerMovement", code)
 
+    def test_build_automation_has_android_and_dedicated_server_targets(self):
+        code = source("Assets/Editor/AaravaliBuildAutomation.cs")
+        self.assertIn("Build Android Development APK", code)
+        self.assertIn("Build Linux Dedicated Server", code)
+        self.assertIn("AndroidArchitecture.ARM64", code)
+        self.assertIn("StandaloneBuildSubtarget.Server", code)
+        self.assertIn("BuildPipeline.BuildPlayer", code)
+        self.assertIn("DEVELOPMENT APK", code)
+
     def test_gameplay_ui_builder_wires_hud_and_touch_buttons(self):
         code = source("Assets/Editor/AaravaliGameplayUIBuilder.cs")
         self.assertIn("Build Mobile Gameplay HUD", code)
