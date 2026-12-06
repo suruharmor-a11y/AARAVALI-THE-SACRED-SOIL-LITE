@@ -21,7 +21,8 @@ This hardening reduces packet/state tampering and common speed, fire-rate, picku
 ## Explicitly not implemented / not claimed
 
 - There is currently no XP, account progression, or persistent player inventory/progression service in this repository. No client-writable XP value is exposed. Add progression only together with authenticated server-side persistence (for example a secured Cloud Code/player-data flow); do not award or persist XP locally.
-- No commercial anti-cheat SDK, binary attestation, kernel-level protection, packet encryption replacement, lag-compensated server rewind, or machine-learning cheat detection is present.
+- NGO server authority is not transport encryption. Relay uses its secured Relay transport path, but the direct dedicated-server UnityTransport UDP path must be separately configured and verified for authenticated encryption before claiming packet confidentiality/integrity against on-path attackers. Do not invent a custom cipher or assume server validation encrypts packets.
+- No commercial anti-cheat SDK, binary attestation, kernel-level protection, dedicated-server transport encryption verification, lag-compensated server rewind, or machine-learning cheat detection is present.
 - Unity Relay is a small-session path; the 60-player target requires the dedicated-server/Matchmaker hosting path and real load tests.
 - The current source checks are static contracts only. They do not prove Unity compilation, network simulation, Android behavior, or production security.
 
