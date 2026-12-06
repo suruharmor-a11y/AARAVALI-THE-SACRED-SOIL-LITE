@@ -75,8 +75,8 @@ public sealed class RocketScienceAllocator(
 
             if (!response.IsSuccessStatusCode)
             {
-                logger.LogError("Rocket Science allocation failed: {Response}", responseContent);
-                return new AllocateResponse(AllocateStatus.Error) { Message = responseContent };
+                logger.LogError("Rocket Science allocation failed with HTTP status {StatusCode}.", (int)response.StatusCode);
+                return new AllocateResponse(AllocateStatus.Error) { Message = "Dedicated server allocation provider returned an error." };
             }
 
             ProcessAllocationResponse result = JsonConvert.DeserializeObject<ProcessAllocationResponse>(responseContent);
@@ -124,8 +124,8 @@ public sealed class RocketScienceAllocator(
 
             if (!response.IsSuccessStatusCode)
             {
-                logger.LogError("Rocket Science allocation polling failed: {Response}", responseContent);
-                return new PollResponse(PollStatus.Error) { Message = responseContent };
+                logger.LogError("Rocket Science allocation polling failed with HTTP status {StatusCode}.", (int)response.StatusCode);
+                return new PollResponse(PollStatus.Error) { Message = "Dedicated server allocation status is temporarily unavailable." };
             }
 
             AllocationStatus status = JsonConvert.DeserializeObject<AllocationStatus>(responseContent);
