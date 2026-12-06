@@ -30,7 +30,7 @@ Inject the following environment variables through the dedicated-server hosting 
 - `ARAVALI_SERVER_CERTIFICATE_PEM`: complete PEM certificate text.
 - `ARAVALI_SERVER_PRIVATE_KEY_PEM`: complete PEM private-key text.
 
-The server calls `UnityTransport.SetServerSecrets` and enables `UseEncryption` before binding the UDP listener. If either variable is absent, server startup fails closed.
+The server calls `UnityTransport.SetServerSecrets` and enables `UseEncryption` before binding the UDP listener. If either variable is absent, server startup fails closed. The server also loads the allocation's authoritative Matchmaker player list and verifies each connecting player's Unity Authentication RS256 JWT against Unity's JWKS before creating a player object.
 
 Example for a local Linux test process (do not place this in a committed shell script):
 
