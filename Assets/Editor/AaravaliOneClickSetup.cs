@@ -33,6 +33,8 @@ namespace Aaravali.Lite.Editor
 
             try
             {
+                EnsureBuildScenesRegistered();
+
                 Scene menuScene = EditorSceneManager.OpenScene(MainMenuPath, OpenSceneMode.Single);
                 AaravaliMenuBuilder.BuildOnlineMainMenu();
                 if (!EditorSceneManager.SaveScene(menuScene))
@@ -46,6 +48,7 @@ namespace Aaravali.Lite.Editor
 
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
+                ValidateGeneratedSceneFiles();
                 Debug.Log("ARAVALI Lite setup complete: generated online menu, persistent services/player prefab, 1.2 km greybox world, mission sites, wildlife, loot, spawn zones and mobile HUD. Unity compilation, service configuration and device testing are still required.");
                 EditorUtility.DisplayDialog("ARAVALI Lite Setup",
                     "Generated and saved Main Menu and Battle Royale scenes. Next: check the Unity Console, run Aaravali > Validate Active Scene Setup in the Battle Royale scene, then build the Android Development APK.",
@@ -57,6 +60,47 @@ namespace Aaravali.Lite.Editor
                 EditorUtility.DisplayDialog("ARAVALI Lite Setup Failed",
                     "Scene generation stopped. See the Unity Console for the exact error. Existing saved scenes were not intentionally overwritten beyond the completed steps.",
                     "OK");
+            }
+        }
+
+        private static void EnsureBuildScenesRegistered()
+        {
+            string[] required =
+            {
+                MainMenuPath,
+                "Assets/Scenes/02_Lobby.unity",
+                BattleRoyalePath
+            };
+
+            var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>(
+                EditorBuildSettings.scenes);
+            foreach (string path in required)
+            {
+                if (!File.Exists(path))
+                    throw new FileNotFoundException("Required build scene is missing.", path);
+
+                int index = scenes.FindIndex(scene => scene.path == path);
+                if (index >= 0)
+                {
+                    if (!scenes[index].enabled)
+                        scenes[index] = new EditorBuildSettingsScene(path, true);
+                    continue;
+                }
+
+                scenes.Add(new EditorBuildSettingsScene(path, true));
+            }
+
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        private static void ValidateGeneratedSceneFiles()
+        {
+            foreach (string path in new[] { MainMenuPath, "Assets/Scenes/02_Lobby.unity", BattleRoyalePath })
+            {
+                if (!File.Exists(path))
+                    throw new FileNotFoundException("A required scene disappeared during setup.", path);
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
+                    throw new IOException("Unity could not import the scene asset: " + path);
             }
         }
     }
