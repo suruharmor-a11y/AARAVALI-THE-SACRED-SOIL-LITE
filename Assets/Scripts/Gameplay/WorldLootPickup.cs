@@ -53,7 +53,8 @@ namespace Aaravali.Lite.Gameplay
                 return;
 
             PlayerHealthArmorSystem playerHealth = player.GetComponent<PlayerHealthArmorSystem>();
-            if (playerHealth == null || playerHealth.IsEliminated.Value) return;
+            CharacterController playerController = player.GetComponent<CharacterController>();
+            if (playerHealth == null || playerHealth.IsEliminated.Value || playerController == null || !playerController.enabled) return;
             PlayerCombatSystem combatState = player.GetComponent<PlayerCombatSystem>();
             if (pickupType == LootPickupType.Ammunition && combatState == null) return;
 
