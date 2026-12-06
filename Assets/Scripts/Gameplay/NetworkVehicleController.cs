@@ -1,0 +1,124 @@
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Aaravali.Lite.Gameplay
+{
+    /// <summary>Server-authoritative single-driver vehicle. Add NetworkObject, NetworkTransform and Rigidbody.</summary>
+    [RequireComponent(typeof(NetworkObject), typeof(Rigidbody))]
+    public sealed class NetworkVehicleController : NetworkBehaviour
+    {
+        [SerializeField] private Transform driverSeat;
+        [SerializeField] private Transform exitPoint;
+        [SerializeField, Min(1f)] private float driveSpeed = 13f;
+        [SerializeField, Min(1f)] private float reverseSpeed = 5f;
+        [SerializeField, Min(1f)] private float turnSpeed = 95f;
+        [SerializeField, Min(1f)] private float enterDistance = 4f;
+        [SerializeField] private float acceleration = 18f;
+
+        public readonly NetworkVariable<ulong> DriverClientId = new(
+            ulong.MaxValue, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+        private Rigidbody body;
+        private NetworkObject driverPlayer;
+        private Vector2 requestedDrive;
+        private float currentSpeed;
+
+        private void Awake()
+        {
+            body = GetComponent<Rigidbody>();
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode.Continuous;
+        }
+
+        public bool IsOccupied => DriverClientId.Value != ulong.MaxValue;
+
+        public void RequestEnter()
+        {
+            if (IsSpawned) EnterRequestRpc();
+        }
+
+        public void RequestExit()
+        {
+            if (IsSpawned) ExitRequestRpc();
+        }
+
+        public void SubmitDrive(Vector2 input)
+        {
+            if (IsSpawned) DriveRequestRpc(Vector2.ClampMagnitude(input, 1f));
+        }
+
+        [Rpc(SendTo.Server)]
+        private void EnterRequestRpc(RpcParams rpcParams = default)
+        {
+            if (!IsServer || IsOccupied || NetworkManager.Singleton == null) return;
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(sender, out NetworkClient client)) return;
+            NetworkObject player = client.PlayerObject;
+            if (player == null || !player.IsSpawned ||
+                Vector3.Distance(player.transform.position, transform.position) > enterDistance) return;
+            CharacterController capsule = player.GetComponent<CharacterController>();
+            if (capsule == null || !capsule.enabled) return;
+
+            driverPlayer = player;
+            DriverClientId.Value = sender;
+            capsule.enabled = false;
+            Transform seat = driverSeat != null ? driverSeat : transform;
+            player.transform.SetPositionAndRotation(seat.position, seat.rotation);
+            requestedDrive = Vector2.zero;
+            currentSpeed = 0f;
+        }
+
+        [Rpc(SendTo.Server)]
+        private void ExitRequestRpc(RpcParams rpcParams = default)
+        {
+            if (!IsServer || rpcParams.Receive.SenderClientId != DriverClientId.Value) return;
+            ReleaseDriver();
+        }
+
+        [Rpc(SendTo.Server)]
+        private void DriveRequestRpc(Vector2 input, RpcParams rpcParams = default)
+        {
+            if (!IsServer || rpcParams.Receive.SenderClientId != DriverClientId.Value ||
+                float.IsNaN(input.x) || float.IsNaN(input.y) ||
+                float.IsInfinity(input.x) || float.IsInfinity(input.y)) return;
+            requestedDrive = Vector2.ClampMagnitude(input, 1f);
+        }
+
+        private void FixedUpdate()
+        {
+            if (!IsServer || !IsOccupied || driverPlayer == null || !driverPlayer.IsSpawned) return;
+            float targetSpeed = requestedDrive.y >= 0f
+                ? requestedDrive.y * driveSpeed
+                : requestedDrive.y * reverseSpeed;
+            currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * Time.fixedDeltaTime);
+            float turn = requestedDrive.x * turnSpeed * Mathf.Clamp01(Mathf.Abs(currentSpeed) / Mathf.Max(1f, driveSpeed));
+            Quaternion rotation = body.rotation * Quaternion.Euler(0f, turn * Time.fixedDeltaTime, 0f);
+            body.MoveRotation(rotation);
+            body.MovePosition(body.position + transform.forward * currentSpeed * Time.fixedDeltaTime);
+
+            Transform seat = driverSeat != null ? driverSeat : transform;
+            driverPlayer.transform.SetPositionAndRotation(seat.position, seat.rotation);
+        }
+
+        private void ReleaseDriver()
+        {
+            if (driverPlayer != null && driverPlayer.IsSpawned)
+            {
+                CharacterController capsule = driverPlayer.GetComponent<CharacterController>();
+                Transform exit = exitPoint != null ? exitPoint : transform;
+                Vector3 position = exit.position + (exitPoint == null ? transform.right * 2f : Vector3.zero);
+                driverPlayer.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
+                if (capsule != null) capsule.enabled = true;
+            }
+            driverPlayer = null;
+            DriverClientId.Value = ulong.MaxValue;
+            requestedDrive = Vector2.zero;
+            currentSpeed = 0f;
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (IsServer && driverPlayer != null) ReleaseDriver();
+        }
+    }
+}
