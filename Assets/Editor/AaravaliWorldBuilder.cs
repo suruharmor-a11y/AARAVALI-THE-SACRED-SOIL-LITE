@@ -67,7 +67,6 @@ namespace Aaravali.Lite.Editor
             CreateRoads(root.transform, road);
             Transform[] spawnPoints = CreateSpawnPoints(root.transform);
             CreateNetworkGameplayObjects(root.transform, spawnPoints);
-            EnsureNetworkingBootstrap();
             CreateLootField(root.transform);
 
             if (Object.FindFirstObjectByType<Light>() == null)
