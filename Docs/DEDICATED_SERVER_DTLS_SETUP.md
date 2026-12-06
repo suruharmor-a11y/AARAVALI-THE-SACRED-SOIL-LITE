@@ -64,4 +64,4 @@ export ARAVALI_SERVER_PRIVATE_KEY_PEM="$(cat aravali-server-private-key.pem)"
 
 - The development CA and leaf certificate above are suitable for controlled testing only. For production, use a managed CA/certificate issuance and rotation process; keep the CA private key offline and the server private key in hosting secrets.
 - Relay rooms already request the Relay `dtls` protocol in their RelayServerData.
-- DTLS protects the transport and authenticates the server certificate. It does not prove that a client owns a valid Matchmaker ticket. The separate server-side Matchmaker membership/admission gate remains a public-launch blocker and must be implemented before claiming only ticketed players can join.
+- DTLS protects the transport and authenticates the server certificate. The server separately verifies the Unity Authentication token and checks its Player ID against the allocation's Matchmaker player list before spawning. Both checks are required.
