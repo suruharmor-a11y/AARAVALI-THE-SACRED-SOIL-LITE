@@ -43,7 +43,7 @@ namespace Aaravali.Lite.Gameplay
 
         private int[] magazineAmmoByWeapon;
         private int[] reserveAmmoByWeapon;
-        private float nextAllowedShot;
+        private float[] nextAllowedShotByWeapon;
         private float reloadCompletesAt;
         private float nextWeaponSwitchTime;
         private float nextReloadRequestTime;
@@ -74,6 +74,7 @@ namespace Aaravali.Lite.Gameplay
             EnsureLoadout();
             magazineAmmoByWeapon = new int[weaponLoadout.Length];
             reserveAmmoByWeapon = new int[weaponLoadout.Length];
+            nextAllowedShotByWeapon = new float[weaponLoadout.Length];
             for (int i = 0; i < weaponLoadout.Length; i++)
             {
                 magazineAmmoByWeapon[i] = Mathf.Max(0, weaponLoadout[i].magazineCapacity);
@@ -146,12 +147,13 @@ namespace Aaravali.Lite.Gameplay
             if (match == null || match.Phase.Value != MatchPhase.InProgress) return;
 
             WeaponSettings settings = GetWeaponSettings(EquippedWeaponIndex.Value);
-            if (Time.time < nextAllowedShot) return;
+            int activeWeaponIndex = Mathf.Clamp(EquippedWeaponIndex.Value, 0, weaponLoadout.Length - 1);
+            if (Time.time < nextAllowedShotByWeapon[activeWeaponIndex]) return;
 
             Vector3 direction = requestedDirection.sqrMagnitude > 0.01f
                 ? requestedDirection.normalized : transform.forward;
             Vector3 origin = transform.TransformPoint(serverMuzzleOffset);
-            nextAllowedShot = Time.time + (1f / Mathf.Max(0.05f, settings.shotsPerSecond));
+            nextAllowedShotByWeapon[activeWeaponIndex] = Time.time + (1f / Mathf.Max(0.05f, settings.shotsPerSecond));
             MagazineAmmo.Value--;
             SaveSelectedWeaponAmmo();
 
@@ -208,7 +210,6 @@ namespace Aaravali.Lite.Gameplay
             int nextIndex = (EquippedWeaponIndex.Value + 1) % weaponLoadout.Length;
             EquippedWeaponIndex.Value = nextIndex;
             LoadSelectedWeaponAmmo();
-            nextAllowedShot = 0f;
         }
 
         public void AddReserveAmmoServer(int amount)
