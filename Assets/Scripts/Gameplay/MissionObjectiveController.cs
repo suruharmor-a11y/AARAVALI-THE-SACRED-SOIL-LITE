@@ -26,6 +26,7 @@ namespace Aaravali.Lite.Gameplay
         public string ObjectiveName => objectiveName;
         private readonly Collider[] overlaps = new Collider[MaxOverlaps];
         private float nextScoreTime;
+        private byte capturingSquad = NeutralSquad;
 
         public override void OnNetworkSpawn()
         {
@@ -33,6 +34,7 @@ namespace Aaravali.Lite.Gameplay
             ControllingSquad.Value = NeutralSquad;
             CaptureProgress.Value = 0f;
             ObjectivePoints.Value = 0;
+            capturingSquad = NeutralSquad;
             nextScoreTime = Time.time + scoreInterval;
         }
 
@@ -63,12 +65,17 @@ namespace Aaravali.Lite.Gameplay
             if (contested || presentSquad == NeutralSquad)
             {
                 if (ControllingSquad.Value == NeutralSquad)
+                {
                     CaptureProgress.Value = Mathf.Max(0f, CaptureProgress.Value - Time.deltaTime * 2f);
+                    if (CaptureProgress.Value <= 0f) capturingSquad = NeutralSquad;
+                }
                 return;
             }
 
             if (ControllingSquad.Value == presentSquad)
             {
+                capturingSquad = NeutralSquad;
+                CaptureProgress.Value = 1f;
                 if (Time.time >= nextScoreTime)
                 {
                     ObjectivePoints.Value += 1;
@@ -77,12 +84,19 @@ namespace Aaravali.Lite.Gameplay
                 return;
             }
 
+            if (capturingSquad != presentSquad)
+            {
+                capturingSquad = presentSquad;
+                CaptureProgress.Value = 0f;
+            }
+
             CaptureProgress.Value = Mathf.Min(1f, CaptureProgress.Value + Time.deltaTime / captureSeconds);
             if (CaptureProgress.Value >= 1f)
             {
                 ControllingSquad.Value = presentSquad;
+                capturingSquad = NeutralSquad;
                 CaptureProgress.Value = 1f;
-                ObjectivePoints.Value += 5;
+                ObjectivePoints.Value = 5;
                 nextScoreTime = Time.time + scoreInterval;
                 Debug.Log($"Mission objective captured: {objectiveName} by Squad {presentSquad + 1}.");
             }
