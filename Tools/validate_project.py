@@ -5,8 +5,9 @@ import json, re, sys
 
 ROOT = Path(__file__).resolve().parents[1]
 errors = []
+manifest_path = ROOT / "Packages/manifest.json"
 try:
-    manifest = json.loads((ROOT / "Packages/manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     required = ["com.unity.netcode.gameobjects", "com.unity.services.authentication",
                 "com.unity.services.core", "com.unity.services.lobby", "com.unity.services.relay"]
     for package in required:
