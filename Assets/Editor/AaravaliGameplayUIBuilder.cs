@@ -1,0 +1,190 @@
+#if UNITY_EDITOR
+using Aaravali.Lite.UI;
+using TMPro;
+using UnityEditor;
+using UnityEditor.Events;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Aaravali.Lite.Editor
+{
+    /// <summary>Generates a portrait gameplay HUD and touch control layout with persistent button wiring.</summary>
+    public static class AaravaliGameplayUIBuilder
+    {
+        private const string CanvasName = "AARAVALI_GAMEPLAY_UI_CANVAS";
+
+        [MenuItem("Aaravali/Build Mobile Gameplay HUD")]
+        public static void BuildGameplayHud()
+        {
+            GameObject old = GameObject.Find(CanvasName);
+            if (old != null) Undo.DestroyObjectImmediate(old);
+            EnsureEventSystem();
+
+            GameObject canvasObject = new GameObject(CanvasName,
+                typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Undo.RegisterCreatedObjectUndo(canvasObject, "Build Aaravali mobile gameplay HUD");
+
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080f, 1920f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            TMP_Text phase = CreateText(canvasObject.transform, "Match_Phase",
+                "WAITING FOR PLAYERS", new Vector2(0f, -70f), new Vector2(700f, 70f), 30f, Color.white,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+            TMP_Text alive = CreateText(canvasObject.transform, "Alive_Count",
+                "ALIVE: --", new Vector2(-400f, -70f), new Vector2(250f, 70f), 28f, Color.white,
+                new Vector2(0f, 1f), new Vector2(0f, 1f));
+            TMP_Text countdown = CreateText(canvasObject.transform, "Match_Countdown",
+                "", new Vector2(0f, -155f), new Vector2(300f, 90f), 46f,
+                new Color(0.98f, 0.78f, 0.30f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+            TMP_Text winner = CreateText(canvasObject.transform, "Match_Winner",
+                "", new Vector2(0f, -250f), new Vector2(800f, 100f), 38f,
+                new Color(0.98f, 0.78f, 0.30f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+
+            TMP_Text health = CreateText(canvasObject.transform, "Health_Value",
+                "HP: --", new Vector2(40f, 80f), new Vector2(210f, 60f), 28f, Color.white,
+                new Vector2(0f, 0f), new Vector2(0f, 0f));
+            TMP_Text armor = CreateText(canvasObject.transform, "Armor_Value",
+                "ARMOR: --", new Vector2(40f, 145f), new Vector2(250f, 60f), 26f,
+                new Color(0.55f, 0.82f, 0.95f), new Vector2(0f, 0f), new Vector2(0f, 0f));
+            TMP_Text ammo = CreateText(canvasObject.transform, "Ammo_Value",
+                "AMMO: --", new Vector2(-40f, 80f), new Vector2(280f, 60f), 28f, Color.white,
+                new Vector2(1f, 0f), new Vector2(1f, 0f));
+            TMP_Text kills = CreateText(canvasObject.transform, "Kills_Value",
+                "KILLS: --", new Vector2(-40f, 145f), new Vector2(220f, 60f), 26f,
+                new Color(0.98f, 0.78f, 0.30f), new Vector2(1f, 0f), new Vector2(1f, 0f));
+
+            BattleRoyaleHUD hud = canvasObject.AddComponent<BattleRoyaleHUD>();
+            var hudSerialized = new SerializedObject(hud);
+            hudSerialized.FindProperty("phaseLabel").objectReferenceValue = phase;
+            hudSerialized.FindProperty("aliveLabel").objectReferenceValue = alive;
+            hudSerialized.FindProperty("countdownLabel").objectReferenceValue = countdown;
+            hudSerialized.FindProperty("winnerLabel").objectReferenceValue = winner;
+            hudSerialized.FindProperty("healthLabel").objectReferenceValue = health;
+            hudSerialized.FindProperty("armorLabel").objectReferenceValue = armor;
+            hudSerialized.FindProperty("ammoLabel").objectReferenceValue = ammo;
+            hudSerialized.FindProperty("killsLabel").objectReferenceValue = kills;
+            hudSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject touchArea = CreateImage(canvasObject.transform, "Touch_Look_Area",
+                new Color(1f, 1f, 1f, 0.015f), Vector2.zero, new Vector2(0.46f, 0f),
+                new Vector2(1f, 0.72f), new Vector2(0.5f, 0f));
+            MobileTouchLookArea look = touchArea.AddComponent<MobileTouchLookArea>();
+
+            GameObject joystick = CreateImage(canvasObject.transform, "Movement_Joystick",
+                new Color(0.12f, 0.18f, 0.26f, 0.72f), new Vector2(165f, 230f),
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(250f, 250f));
+            GameObject handle = CreateImage(joystick.transform, "Joystick_Handle",
+                new Color(0.92f, 0.72f, 0.30f, 0.88f), Vector2.zero,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(105f, 105f));
+            MobileVirtualJoystick virtualJoystick = joystick.AddComponent<MobileVirtualJoystick>();
+            var joystickSerialized = new SerializedObject(virtualJoystick);
+            joystickSerialized.FindProperty("background").objectReferenceValue = joystick.GetComponent<RectTransform>();
+            joystickSerialized.FindProperty("handle").objectReferenceValue = handle.GetComponent<RectTransform>();
+            joystickSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            MobileCombatInput combat = canvasObject.AddComponent<MobileCombatInput>();
+            MobileLootPickupInput loot = canvasObject.AddComponent<MobileLootPickupInput>();
+            MobileJumpInputRouter jump = canvasObject.AddComponent<MobileJumpInputRouter>();
+
+            Button fireButton = CreateButton(canvasObject.transform, "Fire_Button", "FIRE",
+                new Vector2(-170f, 250f), new Vector2(185f, 185f), new Vector2(1f, 0f));
+            Button reloadButton = CreateButton(canvasObject.transform, "Reload_Button", "RELOAD",
+                new Vector2(-170f, 455f), new Vector2(170f, 110f), new Vector2(1f, 0f));
+            Button pickupButton = CreateButton(canvasObject.transform, "Pickup_Button", "PICK UP",
+                new Vector2(-390f, 250f), new Vector2(170f, 110f), new Vector2(1f, 0f));
+            Button jumpButton = CreateButton(canvasObject.transform, "Jump_Button", "JUMP",
+                new Vector2(-390f, 455f), new Vector2(170f, 110f), new Vector2(1f, 0f));
+
+            UnityEventTools.AddPersistentListener(fireButton.onClick, combat.FirePressed);
+            UnityEventTools.AddPersistentListener(reloadButton.onClick, combat.ReloadPressed);
+            UnityEventTools.AddPersistentListener(pickupButton.onClick, loot.PickupPressed);
+            UnityEventTools.AddPersistentListener(jumpButton.onClick, jump.JumpPressed);
+
+            EditorUtility.SetDirty(canvasObject);
+            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+            Selection.activeGameObject = canvasObject;
+            Debug.Log("Aaravali mobile gameplay HUD generated. Save the gameplay scene and test the control layout on a phone aspect ratio.");
+        }
+
+        private static void EnsureEventSystem()
+        {
+            if (Object.FindFirstObjectByType<EventSystem>() != null) return;
+            GameObject eventObject = new GameObject("Aaravali_Gameplay_EventSystem",
+                typeof(EventSystem), typeof(InputSystemUIInputModule));
+            Undo.RegisterCreatedObjectUndo(eventObject, "Create Aaravali gameplay EventSystem");
+            eventObject.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
+        }
+
+        private static TMP_Text CreateText(Transform parent, string name, string value,
+            Vector2 position, Vector2 size, float fontSize, Color color,
+            Vector2 anchorMin, Vector2 anchorMax)
+        {
+            GameObject go = new GameObject(name,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = anchorMin;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            TextMeshProUGUI text = go.GetComponent<TextMeshProUGUI>();
+            text.text = value;
+            text.font = TMP_Settings.defaultFontAsset;
+            text.fontSize = fontSize;
+            text.color = color;
+            text.alignment = TextAlignmentOptions.Center;
+            text.enableWordWrapping = true;
+            return text;
+        }
+
+        private static GameObject CreateImage(Transform parent, string name, Color color,
+            Vector2 position, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 size)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = pivot;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            Image image = go.GetComponent<Image>();
+            image.color = color;
+            image.raycastTarget = true;
+            return go;
+        }
+
+        private static Button CreateButton(Transform parent, string name, string label,
+            Vector2 position, Vector2 size, Vector2 anchor)
+        {
+            GameObject go = new GameObject(name,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.pivot = anchor;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            Image image = go.GetComponent<Image>();
+            image.color = new Color(0.78f, 0.59f, 0.22f, 0.92f);
+            Button button = go.GetComponent<Button>();
+            button.targetGraphic = image;
+
+            TMP_Text text = CreateText(go.transform, "Label", label, Vector2.zero,
+                size - new Vector2(12f, 12f), 27f, new Color(0.04f, 0.07f, 0.12f),
+                Vector2.zero, Vector2.one);
+            text.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            return button;
+        }
+    }
+}
+#endif
