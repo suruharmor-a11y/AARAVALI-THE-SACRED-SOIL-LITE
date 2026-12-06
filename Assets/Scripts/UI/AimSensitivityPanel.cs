@@ -22,6 +22,8 @@ namespace Aaravali.Lite.UI
         private Slider lookSlider;
         private Slider adsSlider;
         private Slider gyroSlider;
+        private Slider freeLookSlider;
+        private TMP_Text freeLookValue;
         private TMP_Text lookValue;
         private TMP_Text adsValue;
         private TMP_Text gyroValue;
@@ -55,7 +57,7 @@ namespace Aaravali.Lite.UI
             RectTransform root = panel.GetComponent<RectTransform>();
             root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
             root.pivot = new Vector2(0.5f, 0.5f);
-            root.sizeDelta = new Vector2(850f, 1160f);
+            root.sizeDelta = new Vector2(850f, 1260f);
             root.anchoredPosition = Vector2.zero;
             panel.GetComponent<Image>().color = new Color(0.035f, 0.075f, 0.13f, 0.97f);
 
@@ -70,11 +72,12 @@ namespace Aaravali.Lite.UI
             lookSlider = MakeSlider(panel.transform, "CAMERA / LOOK", -260f, out lookValue);
             adsSlider = MakeSlider(panel.transform, "ADS / FIRING", -410f, out adsValue);
             gyroSlider = MakeSlider(panel.transform, "GYROSCOPE", -560f, out gyroValue);
+            freeLookSlider = MakeSlider(panel.transform, "FREE-LOOK CAMERA", -660f, out freeLookValue);
 
-            gyroModeDropdown = MakeButton(panel.transform, "GYRO: OFF", new Vector2(0f, -700f), new Vector2(650f, 68f), new Vector2(0.5f, 1f));
+            gyroModeDropdown = MakeButton(panel.transform, "GYRO: OFF", new Vector2(0f, -790f), new Vector2(650f, 68f), new Vector2(0.5f, 1f));
             gyroModeDropdown.onClick.AddListener(() => { gyroModeIndex = (gyroModeIndex + 1) % 3; AimSensitivitySettings.SetGyroMode((GyroscopeMode)gyroModeIndex); gyroModeDropdown.GetComponentInChildren<TMP_Text>().text = "GYRO: " + new[] { "OFF", "ALWAYS ON", "SCOPE ONLY" }[gyroModeIndex]; });
 
-            scopeGyroButton = MakeButton(panel.transform, "SCOPE GYRO", new Vector2(-230f, -800f),
+            scopeGyroButton = MakeButton(panel.transform, "SCOPE GYRO", new Vector2(-230f, -890f),
                 new Vector2(230f, 70f), new Vector2(0.5f, 1f));
             scopeGyroButton.onClick.AddListener(() =>
             {
@@ -83,7 +86,7 @@ namespace Aaravali.Lite.UI
                 RefreshToggleLabels();
             });
 
-            invertXButton = MakeButton(panel.transform, "INVERT X", new Vector2(0f, -800f),
+            invertXButton = MakeButton(panel.transform, "INVERT X", new Vector2(0f, -890f),
                 new Vector2(190f, 70f), new Vector2(0.5f, 1f));
             invertXButton.onClick.AddListener(() =>
             {
@@ -92,7 +95,7 @@ namespace Aaravali.Lite.UI
                 RefreshToggleLabels();
             });
 
-            invertYButton = MakeButton(panel.transform, "INVERT Y", new Vector2(230f, -800f),
+            invertYButton = MakeButton(panel.transform, "INVERT Y", new Vector2(230f, -890f),
                 new Vector2(190f, 70f), new Vector2(0.5f, 1f));
             invertYButton.onClick.AddListener(() =>
             {
@@ -101,10 +104,10 @@ namespace Aaravali.Lite.UI
                 RefreshToggleLabels();
             });
 
-            Button save = MakeButton(panel.transform, "SAVE & APPLY", new Vector2(-150f, -960f),
+            Button save = MakeButton(panel.transform, "SAVE & APPLY", new Vector2(-150f, -1060f),
                 new Vector2(260f, 76f), new Vector2(0.5f, 1f));
             save.onClick.AddListener(AimSensitivitySettings.Save);
-            Button reset = MakeButton(panel.transform, "RESET DEFAULT", new Vector2(150f, -960f),
+            Button reset = MakeButton(panel.transform, "RESET DEFAULT", new Vector2(150f, -1060f),
                 new Vector2(260f, 76f), new Vector2(0.5f, 1f));
             reset.onClick.AddListener(() =>
             {
@@ -125,6 +128,7 @@ namespace Aaravali.Lite.UI
             lookSlider.onValueChanged.AddListener(value => SetValue(0, value));
             adsSlider.onValueChanged.AddListener(value => SetValue(1, value));
             gyroSlider.onValueChanged.AddListener(value => SetValue(2, value));
+            freeLookSlider.onValueChanged.AddListener(value => SetValue(3, value));
             RefreshScopeValues();
             RefreshToggleLabels();
             panel.SetActive(false);
@@ -141,7 +145,8 @@ namespace Aaravali.Lite.UI
             AimScopeLevel scope = (AimScopeLevel)selectedScope;
             if (channel == 0) AimSensitivitySettings.SetLook(scope, value);
             else if (channel == 1) AimSensitivitySettings.SetAds(scope, value);
-            else AimSensitivitySettings.SetGyro(scope, value);
+            else if (channel == 2) AimSensitivitySettings.SetGyro(scope, value);
+            else AimSensitivitySettings.SetFreeLookSensitivity(value);
             UpdateValueLabels();
         }
 
@@ -151,6 +156,7 @@ namespace Aaravali.Lite.UI
             lookSlider.SetValueWithoutNotify(AimSensitivitySettings.Look(scope));
             adsSlider.SetValueWithoutNotify(AimSensitivitySettings.Ads(scope));
             gyroSlider.SetValueWithoutNotify(AimSensitivitySettings.Gyro(scope));
+            freeLookSlider.SetValueWithoutNotify(AimSensitivitySettings.FreeLookSensitivity);
             UpdateValueLabels();
         }
 
@@ -159,6 +165,7 @@ namespace Aaravali.Lite.UI
             if (lookValue != null) lookValue.text = AimSensitivitySettings.Look((AimScopeLevel)selectedScope).ToString("0.00");
             if (adsValue != null) adsValue.text = AimSensitivitySettings.Ads((AimScopeLevel)selectedScope).ToString("0.00");
             if (gyroValue != null) gyroValue.text = AimSensitivitySettings.Gyro((AimScopeLevel)selectedScope).ToString("0.00");
+            if (freeLookValue != null) freeLookValue.text = AimSensitivitySettings.FreeLookSensitivity.ToString("0.00");
         }
 
         private void RefreshToggleLabels()
