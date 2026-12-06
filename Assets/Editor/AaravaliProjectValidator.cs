@@ -50,6 +50,8 @@ namespace Aaravali.Lite.Editor
                         errors.Add("Player prefab is missing PlayerCombatSystem.");
                     if (playerPrefab.GetComponent<NetworkPlayerMovement>() == null)
                         errors.Add("Player prefab is missing NetworkPlayerMovement.");
+                    if (playerPrefab.GetComponent<ThirdPersonCameraRig>() == null)
+                        warnings.Add("Player prefab has no ThirdPersonCameraRig.");
                     if (playerPrefab.GetComponent<CharacterController>() == null)
                         errors.Add("Player prefab is missing CharacterController.");
                     if (playerPrefab.GetComponent<MobilePlayerMovementInput>() == null)
