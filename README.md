@@ -9,7 +9,7 @@ Unity 6 online Battle Royale project — evolving source foundation.
 - Runtime source currently includes Unity Services authentication bootstrap, Relay Lobby create/quick-join/invite-code join, replicated player state, health/armor/elimination, server-authoritative player movement, Assault Rifle/SMG/Sniper Rifle loadout and switching, hitscan combat/reload, health/armor/ammo loot pickup, spawn assignment, match countdown/winner/placement tracking, and a shrinking safe zone with fractional damage accumulation. Online Lobby UI controller, TMP-based replicated HUD presenter, server-authoritative player movement, owner-local third-person camera, and mobile joystick/fire/reload/loot interaction bridges are included. An Editor menu validator audits the active scene and player prefab setup.
 - Three minimal scene bootstrap files and Unity project metadata/build settings are present. The Editor builders can populate the menu and gameplay scenes with a prototype online flow, greybox world and touch HUD when run and saved in Unity; these generated assets have not yet been executed or device-tested.
 - Static validation and gameplay source-contract tests run in GitHub Actions. These tests inspect source contracts; they are not a Unity Editor compile or PlayMode simulation.
-- Relay-hosted rooms remain capped at 16 players. A separate Rocket Science Multiplay Dedicated Server bootstrap now targets 60 connections with allocation/deallocation handling and server query updates; the fleet deployment, Matchmaker integration and 60-client load test are not yet verified.
+- Relay-hosted rooms remain capped at 16 players. A separate Rocket Science dedicated-server bootstrap, Unity Matchmaker ticket client and Cloud Code allocator module now form the source path for a 60-player queue; fleet deployment, Cloud Code configuration and 60-client load testing are not yet verified.
 
 ## Editor scene builders
 
@@ -28,7 +28,7 @@ Open with Unity `6000.0.28f1`, restore packages, inspect Console errors, and con
 - OnlineLobbyUI fields/buttons for create, quick join, invite-code join and leave; BattleRoyaleHUD labels; MobileVirtualJoystick and MobileTouchLookArea pointer handlers plus jump-button callback; MobileCombatInput fire/reload buttons; and MobileLootPickupInput interaction callback.
 - BattleRoyaleSpawnManager and BattleRoyaleZoneController on server-owned scene NetworkObjects.
 - Authored spawn transforms, collision layers, weapon presentation/input, map geometry, lighting and gameplay UI.
-- Unity Dashboard project linkage, Rocket Science Multiplay fleet/build configuration, Matchmaker Cloud Code allocation setup and server deployment.
+- Unity Dashboard project linkage, Rocket Science fleet/build configuration, the Cloud Code allocator secret/configuration, `AARAVALI_BR_60` Matchmaker queue and server deployment.
 
 Build menus: `Aaravali > Build Android Development APK` creates a debug/development ARM64 APK; `Aaravali > Build Linux Dedicated Server` creates a headless server build. Both require the matching Unity Hub build modules and a successful Unity compile. The Android output is not a signed store release.
 
