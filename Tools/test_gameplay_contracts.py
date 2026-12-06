@@ -62,6 +62,15 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("PlaceWhenPlayerExists", code)
         self.assertIn("player.transform.SetPositionAndRotation", code)
 
+    def test_match_starts_only_with_spawned_alive_players_and_handles_empty_finish(self):
+        code = source("Assets/Scripts/Gameplay/MatchStateManager.cs")
+        self.assertIn("int readyPlayers = CountAlivePlayers(manager)", code)
+        self.assertIn("if (readyPlayers >= minimumPlayers)", code)
+        self.assertIn("if (readyPlayers < minimumPlayers)", code)
+        self.assertIn("AlivePlayers.Value == 1", code)
+        self.assertIn("AlivePlayers.Value == 1 ? FindLastSurvivor(manager) : ulong.MaxValue", code)
+        self.assertIn("lobby.SetMatchStartedAsync(false)", code)
+
     def test_safe_zone_preserves_fractional_damage(self):
         code = source("Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs")
         self.assertIn("Dictionary<ulong, float> fractionalDamage", code)
