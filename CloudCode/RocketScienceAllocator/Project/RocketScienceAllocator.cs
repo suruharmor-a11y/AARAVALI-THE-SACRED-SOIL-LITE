@@ -47,6 +47,8 @@ public sealed class RocketScienceAllocator(
         {
             if (request == null || string.IsNullOrWhiteSpace(request.MatchId))
                 throw new InvalidOperationException("Matchmaker request did not contain a valid MatchId.");
+            if (request.MatchmakingResults == null)
+                throw new InvalidOperationException("Matchmaker request did not contain authoritative matchmaking results.");
 
             string fleetId = await RequireSecretAsync(context, FleetIdSecretName);
             string buildConfigValue = await RequireSecretAsync(context, BuildConfigSecretName);
@@ -95,7 +97,7 @@ public sealed class RocketScienceAllocator(
         catch (Exception ex)
         {
             logger.LogError(ex, "Rocket Science allocation request failed.");
-            return new AllocateResponse(AllocateStatus.Error) { Message = ex.Message };
+            return new AllocateResponse(AllocateStatus.Error) { Message = "Dedicated server allocation could not be started. Check server configuration." };
         }
     }
 
@@ -146,7 +148,7 @@ public sealed class RocketScienceAllocator(
         catch (Exception ex)
         {
             logger.LogError(ex, "Rocket Science allocation poll failed.");
-            return new PollResponse(PollStatus.Error) { Message = ex.Message };
+            return new PollResponse(PollStatus.Error) { Message = "Dedicated server allocation status could not be verified." };
         }
     }
 
