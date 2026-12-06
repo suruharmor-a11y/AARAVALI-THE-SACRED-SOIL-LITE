@@ -16,6 +16,7 @@ The working branch contains an initial online Battle Royale source foundation un
 - Mobile UI button bridges for fire, reload and loot pickup.
 
 ## Unity Editor tooling
+- `Aaravali/Generate Aravalli Greybox World` creates a procedural 1.2 km terrain, village blockout, rock outcrops, dirt-road blockout and 60 spawn markers. It is a greybox, not final art.
 - `Aaravali/Validate Active Scene Setup` audits the active scene's NetworkManager, transport, player prefab components and gameplay managers.
 
 ## Integration still required
