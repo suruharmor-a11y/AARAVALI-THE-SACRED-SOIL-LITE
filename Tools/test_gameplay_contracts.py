@@ -96,6 +96,20 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("IsEliminated.Value = true", code)
         self.assertIn("state.SetAlive(false)", code)
 
+    def test_relay_supports_join_by_lobby_code(self):
+        code = source("Assets/Scripts/Network/RoomRelayManager.cs")
+        self.assertIn("JoinByCodeAsync(string lobbyCode)", code)
+        self.assertIn("JoinLobbyByCodeAsync(lobbyCode.Trim())", code)
+        self.assertIn("CurrentLobbyCode", code)
+
+    def test_online_lobby_ui_exposes_create_quick_join_invite_and_leave(self):
+        code = source("Assets/Scripts/UI/OnlineLobbyUI.cs")
+        self.assertIn("CreateRoomClicked", code)
+        self.assertIn("QuickJoinClicked", code)
+        self.assertIn("JoinCodeClicked", code)
+        self.assertIn("LeaveRoomClicked", code)
+        self.assertIn("relay.CurrentLobbyCode", code)
+
     def test_relay_client_cleans_up_after_host_disconnect(self):
         code = source("Assets/Scripts/Network/RoomRelayManager.cs")
         self.assertIn("HandleNetworkDisconnect", code)
