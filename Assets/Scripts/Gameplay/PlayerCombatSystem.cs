@@ -164,6 +164,18 @@ namespace Aaravali.Lite.Gameplay
             NetworkVehicleController vehicleTarget = hit.collider.GetComponentInParent<NetworkVehicleController>();
             if (vehicleTarget != null)
             {
+                SquadAssignmentSystem shooterSquadForVehicle = GetComponent<SquadAssignmentSystem>();
+                if (vehicleTarget.IsOccupied && NetworkManager.Singleton != null &&
+                    NetworkManager.Singleton.ConnectedClients.TryGetValue(
+                        vehicleTarget.DriverClientId.Value, out NetworkClient vehicleDriver))
+                {
+                    SquadAssignmentSystem vehicleSquad = vehicleDriver.PlayerObject != null
+                        ? vehicleDriver.PlayerObject.GetComponent<SquadAssignmentSystem>() : null;
+                    if (shooterSquadForVehicle != null && vehicleSquad != null &&
+                        shooterSquadForVehicle.SquadId.Value != SquadAssignmentSystem.Unassigned &&
+                        shooterSquadForVehicle.SquadId.Value == vehicleSquad.SquadId.Value)
+                        return; // Preserve the same four-player squad friendly-fire rule for occupied vehicles.
+                }
                 vehicleTarget.ApplyDamageServer(Mathf.Max(0, settings.damagePerShot));
                 return;
             }
