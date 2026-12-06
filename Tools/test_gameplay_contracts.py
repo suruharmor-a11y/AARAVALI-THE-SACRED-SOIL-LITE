@@ -18,6 +18,12 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("MagazineAmmo.Value--", code)
         self.assertIn("maximumRange", code)
 
+    def test_services_bootstrap_serializes_initialization_and_allows_retry(self):
+        code = source("Assets/Scripts/Network/UnityServicesBootstrap.cs")
+        self.assertIn("private Task initializationTask", code)
+        self.assertIn("if (initializationTask != null) return initializationTask", code)
+        self.assertIn("RetryInitializationAsync", code)
+
     def test_spawn_manager_waits_for_network_player_object(self):
         code = source("Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs")
         self.assertIn("OnClientConnectedCallback", code)
