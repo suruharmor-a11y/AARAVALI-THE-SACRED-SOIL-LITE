@@ -55,6 +55,9 @@ namespace Aaravali.Lite.Gameplay
 
         public override void OnNetworkDespawn()
         {
+            if (SystemInfo.supportsGyroscope && gyroWasEnabled)
+                Input.gyro.enabled = false;
+            gyroWasEnabled = false;
             if (ownsCamera && localCamera != null)
                 Destroy(localCamera.gameObject);
             localCamera = null;
