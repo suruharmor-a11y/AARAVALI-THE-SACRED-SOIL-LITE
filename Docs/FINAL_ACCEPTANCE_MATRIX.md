@@ -4,7 +4,7 @@
 |---|---|---|
 | Repository setup | Unity 6 metadata, package manifest, build settings, docs and validator | Foundation present |
 | Unity Assets source | Five initial runtime C# scripts and three minimal scene bootstrap files committed | Partial source only |
-| Static source validation | GitHub Actions run #30 passed; scene paths/GUIDs and C# delimiter checks passed | Passed |
+| Static source validation | GitHub Actions run #35 passed; scene paths/GUIDs and C# delimiter checks passed | Passed |
 | Unity compilation | No Unity Editor compile log | Not tested |
 | Scene/prefab integrity | Three minimal scene bootstrap files; no generated gameplay prefabs or Editor inspection | Not tested in Unity |
 | Lobby/Relay | Packages declared; no complete production Lobby/Relay join flow in this branch | Not implemented/tested |
