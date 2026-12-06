@@ -38,6 +38,13 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("Vector3.Distance", code)
         self.assertIn("NetworkObject.Despawn(true)", code)
 
+    def test_hud_reads_replicated_match_and_player_state(self):
+        code = source("Assets/Scripts/UI/BattleRoyaleHUD.cs")
+        self.assertIn("MatchStateManager", code)
+        self.assertIn("AlivePlayers.Value", code)
+        self.assertIn("MagazineAmmo.Value", code)
+        self.assertIn("PlayerStateSync", code)
+
     def test_elimination_updates_alive_state(self):
         code = source("Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs")
         self.assertIn("IsEliminated.Value = true", code)
