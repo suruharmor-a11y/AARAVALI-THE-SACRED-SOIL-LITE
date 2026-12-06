@@ -205,7 +205,8 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("StartServerQueryHandlerAsync", code)
         self.assertIn("StartServer()", code)
         self.assertIn("ReadyServerForPlayersAsync", code)
-        self.assertIn("returned to ready pool", code)
+        self.assertIn("world reset and process returned to ready pool", code)
+        self.assertIn("ReloadGameplaySceneAsync", code)
         self.assertLess(code.indexOf("ReadyServerForPlayersAsync"), code.indexOf("ServerConfig config = multiplay.ServerConfig"))
         self.assertIn("ConnectedClients.Count < MaximumPlayers", code)
 
