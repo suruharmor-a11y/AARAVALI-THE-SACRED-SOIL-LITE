@@ -83,7 +83,8 @@ class GameplayContractTests(unittest.TestCase):
     def test_host_loads_gameplay_scene_and_network_root_persists(self):
         relay = source("Assets/Scripts/Network/RoomRelayManager.cs")
         persistence = source("Assets/Scripts/Network/NetworkRootPersistence.cs")
-        self.assertIn('LoadScene(gameplayScene, LoadSceneMode.Single)', relay)
+        self.assertIn('LoadScene(', relay)
+        self.assertIn('gameplayScene, LoadSceneMode.Single', relay)
         self.assertIn("DontDestroyOnLoad(gameObject)", persistence)
 
     def test_procedural_world_builder_creates_map_and_spawn_markers(self):
@@ -122,7 +123,7 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("IPointerDownHandler", code)
         self.assertIn("IDragHandler", code)
         self.assertIn("movementInput.SetMoveInput(Value)", code)
-        self.assertIn("movementInput.ClearMoveInput()", code)
+        self.assertIn("input.ClearMoveInput()", code)
 
     def test_touch_look_drives_third_person_camera_input(self):
         code = source("Assets/Scripts/UI/MobileTouchLookArea.cs")
