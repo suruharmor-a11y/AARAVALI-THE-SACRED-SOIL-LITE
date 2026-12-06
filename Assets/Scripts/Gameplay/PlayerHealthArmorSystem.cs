@@ -55,6 +55,12 @@ namespace Aaravali.Lite.Gameplay
                 Armor.Value = Mathf.Clamp(Armor.Value + amount, 0, maximumArmor);
         }
 
+        public void AddHealthServer(int amount)
+        {
+            if (IsServer && !IsEliminated.Value && amount > 0)
+                Health.Value = Mathf.Clamp(Health.Value + amount, 0, maximumHealth);
+        }
+
         private void OnEliminatedChanged(bool previous, bool current)
         {
             if (current) Eliminated?.Invoke();
