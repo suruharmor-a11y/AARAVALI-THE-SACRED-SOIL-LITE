@@ -10,11 +10,14 @@ namespace Aaravali.Lite.Gameplay
         [SerializeField, Min(1f)] private float initialRadius = 250f;
         [SerializeField, Min(1f)] private float finalRadius = 15f;
         [SerializeField, Min(1f)] private float shrinkDuration = 600f;
+        [SerializeField, Min(0f)] private float maximumCenterShift = 90f;
         [SerializeField, Min(0f)] private float damagePerSecond = 5f;
         [SerializeField, Min(0.1f)] private float damageTickSeconds = 1f;
         [SerializeField, Min(0.05f)] private float radiusReplicationInterval = 0.25f;
 
         public readonly NetworkVariable<float> Radius = new(250f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<Vector3> Center = new(Vector3.zero,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         private readonly Dictionary<ulong, float> fractionalDamage = new();
         private float elapsed;
         private float nextDamageTick;
@@ -22,12 +25,17 @@ namespace Aaravali.Lite.Gameplay
         private bool matchHasStarted;
         private MatchStateManager matchState;
         private float nextMatchLookupTime;
+        private Vector3 initialCenter;
+        private Vector3 targetCenter;
 
         public override void OnNetworkSpawn()
         {
             if (IsServer)
             {
                 Radius.Value = initialRadius;
+                initialCenter = transform.position;
+                targetCenter = initialCenter;
+                Center.Value = initialCenter;
                 elapsed = 0f;
                 nextDamageTick = Time.time;
                 nextRadiusSync = Time.time;
@@ -55,6 +63,10 @@ namespace Aaravali.Lite.Gameplay
                 matchHasStarted = true;
                 elapsed = 0f;
                 Radius.Value = initialRadius;
+                initialCenter = transform.position;
+                Vector2 shift = Random.insideUnitCircle * maximumCenterShift;
+                targetCenter = initialCenter + new Vector3(shift.x, 0f, shift.y);
+                Center.Value = initialCenter;
                 nextDamageTick = Time.time;
                 nextRadiusSync = Time.time;
                 fractionalDamage.Clear();
@@ -65,6 +77,7 @@ namespace Aaravali.Lite.Gameplay
             {
                 float t = Mathf.Clamp01(elapsed / Mathf.Max(1f, shrinkDuration));
                 Radius.Value = Mathf.Lerp(initialRadius, finalRadius, t);
+                Center.Value = Vector3.Lerp(initialCenter, targetCenter, t);
                 nextRadiusSync = Time.time + Mathf.Max(0.05f, radiusReplicationInterval);
             }
 
@@ -79,7 +92,7 @@ namespace Aaravali.Lite.Gameplay
             var manager = NetworkManager.Singleton;
             if (manager == null) return;
 
-            Vector3 center = transform.position;
+            Vector3 center = Center.Value;
             foreach (var client in manager.ConnectedClientsList)
             {
                 var playerObject = client.PlayerObject;
