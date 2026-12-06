@@ -24,6 +24,7 @@ namespace Aaravali.Lite.Gameplay
             false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         private Rigidbody body;
+        private MatchStateManager matchState;
         private NetworkObject driverPlayer;
         private Vector2 requestedDrive;
         private float currentSpeed;
@@ -38,6 +39,7 @@ namespace Aaravali.Lite.Gameplay
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            matchState = FindFirstObjectByType<MatchStateManager>();
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.Continuous;
         }
@@ -69,8 +71,7 @@ namespace Aaravali.Lite.Gameplay
             if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(sender, out NetworkClient client)) return;
             NetworkObject player = client.PlayerObject;
             PlayerHealthArmorSystem health = player != null ? player.GetComponent<PlayerHealthArmorSystem>() : null;
-            MatchStateManager match = FindFirstObjectByType<MatchStateManager>();
-            if (health == null || health.IsEliminated.Value || match == null || match.Phase.Value != MatchPhase.InProgress ||
+            if (health == null || health.IsEliminated.Value || matchState == null || matchState.Phase.Value != MatchPhase.InProgress ||
                 player == null || !player.IsSpawned ||
                 Vector3.Distance(player.transform.position, transform.position) > enterDistance) return;
             CharacterController capsule = player.GetComponent<CharacterController>();
@@ -136,6 +137,11 @@ namespace Aaravali.Lite.Gameplay
         private void FixedUpdate()
         {
             if (!IsServer) return;
+            if (IsOccupied && (matchState == null || matchState.Phase.Value != MatchPhase.InProgress))
+            {
+                ReleaseDriver();
+                return;
+            }
             if (IsDisabled.Value)
             {
                 requestedDrive = Vector2.zero;
