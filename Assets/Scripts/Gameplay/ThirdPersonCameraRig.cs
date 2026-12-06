@@ -119,8 +119,9 @@ namespace Aaravali.Lite.Gameplay
         {
             if (!IsOwner || !IsSpawned || localCamera == null) return;
 
-            float targetSensitivity = isAiming
-                ? AimSensitivitySettings.Ads(activeScope)
+            float targetSensitivity = freeLook
+                ? AimSensitivitySettings.FreeLookSensitivity
+                : isAiming ? AimSensitivitySettings.Ads(activeScope)
                 : AimSensitivitySettings.Look(activeScope);
             float blend = 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime);
             sensitivityBlend = Mathf.Lerp(sensitivityBlend, targetSensitivity, blend);
