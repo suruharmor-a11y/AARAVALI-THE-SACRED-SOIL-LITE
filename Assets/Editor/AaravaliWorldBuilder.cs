@@ -147,7 +147,7 @@ namespace Aaravali.Lite.Editor
             for (int i = 0; i < locations.Length; i++)
             {
                 Vector3 location = locations[i];
-                location.y = SampleApproxHeight(location.x, location.z) + 1.25f;
+                location.y = SampleApproxHeight(location.x, location.z) + 0.45f;
                 GameObject vehicle = new GameObject($"Aravalli_Pickup_{i + 1:00}");
                 vehicle.transform.SetParent(group, false);
                 vehicle.transform.position = location;
