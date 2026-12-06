@@ -1,0 +1,82 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using Aaravali.Lite.Gameplay;
+using Aaravali.Lite.Network;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Aaravali.Lite.Editor
+{
+    /// <summary>Editor-only setup audit for the active Aaravali scene and player prefab.</summary>
+    public static class AaravaliProjectValidator
+    {
+        [MenuItem("Aaravali/Validate Active Scene Setup")]
+        public static void ValidateActiveScene()
+        {
+            var errors = new List<string>();
+            var warnings = new List<string>();
+            NetworkManager manager = Object.FindFirstObjectByType<NetworkManager>();
+
+            if (manager == null)
+            {
+                errors.Add("No NetworkManager found in the active scene.");
+            }
+            else
+            {
+                if (manager.GetComponent<UnityTransport>() == null)
+                    errors.Add("NetworkManager is missing UnityTransport.");
+
+                GameObject playerPrefab = manager.NetworkConfig != null
+                    ? manager.NetworkConfig.PlayerPrefab : null;
+
+                if (playerPrefab == null)
+                {
+                    errors.Add("NetworkConfig.PlayerPrefab is not assigned.");
+                }
+                else
+                {
+                    if (playerPrefab.GetComponent<NetworkObject>() == null)
+                        errors.Add("Player prefab is missing NetworkObject.");
+                    if (playerPrefab.GetComponent<PlayerHealthArmorSystem>() == null)
+                        errors.Add("Player prefab is missing PlayerHealthArmorSystem.");
+                    if (playerPrefab.GetComponent<PlayerStateSync>() == null)
+                        errors.Add("Player prefab is missing PlayerStateSync.");
+                    if (playerPrefab.GetComponent<PlayerCombatSystem>() == null)
+                        errors.Add("Player prefab is missing PlayerCombatSystem.");
+                    if (playerPrefab.GetComponent<NetworkTransform>() == null)
+                        warnings.Add("Player prefab has no NetworkTransform; server spawn placement may not replicate.");
+                }
+            }
+
+            if (Object.FindFirstObjectByType<UnityServicesBootstrap>() == null)
+                warnings.Add("UnityServicesBootstrap is not present in the active scene or a persistent bootstrap scene.");
+
+            if (Object.FindFirstObjectByType<RoomRelayManager>() == null)
+                warnings.Add("RoomRelayManager is not present; online room buttons cannot work in this scene.");
+
+            if (Object.FindFirstObjectByType<MatchStateManager>() == null)
+                warnings.Add("MatchStateManager is missing from the active scene.");
+            if (Object.FindFirstObjectByType<BattleRoyaleZoneController>() == null)
+                warnings.Add("BattleRoyaleZoneController is missing from the active scene.");
+            if (Object.FindFirstObjectByType<BattleRoyaleSpawnManager>() == null)
+                warnings.Add("BattleRoyaleSpawnManager is missing from the active scene.");
+
+            string sceneName = SceneManager.GetActiveScene().name;
+            string report = $"Scene: {sceneName}\nErrors: {errors.Count}\nWarnings: {warnings.Count}";
+            foreach (string error in errors) Debug.LogError("[Aaravali Validator] " + error);
+            foreach (string warning in warnings) Debug.LogWarning("[Aaravali Validator] " + warning);
+
+            if (errors.Count == 0 && warnings.Count == 0)
+                EditorUtility.DisplayDialog("Aaravali Validation", report + "\nSetup checks passed.", "OK");
+            else
+                EditorUtility.DisplayDialog("Aaravali Validation", report +
+                    (errors.Count > 0 ? "\n\nERRORS:\n• " + string.Join("\n• ", errors) : string.Empty) +
+                    (warnings.Count > 0 ? "\n\nWARNINGS:\n• " + string.Join("\n• ", warnings) : string.Empty),
+                    "OK");
+        }
+    }
+}
+#endif
