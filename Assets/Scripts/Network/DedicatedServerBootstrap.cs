@@ -26,6 +26,7 @@ namespace Aaravali.Lite.Network
         private bool serverStarted;
         private bool startupInProgress;
         private bool serverStartInProgress;
+        private readonly System.Collections.Generic.HashSet<ulong> reservedClientIds = new();
         private float nextQueryUpdate;
 
         private async void Start()
@@ -54,6 +55,7 @@ namespace Aaravali.Lite.Network
 
                 networkManager.NetworkConfig.ConnectionApproval = true;
                 networkManager.ConnectionApprovalCallback += ApproveConnection;
+                networkManager.OnClientDisconnectCallback += HandleClientDisconnected;
 
                 multiplay = MultiplayService.Instance;
                 var callbacks = new MultiplayEventCallbacks();
@@ -109,12 +111,22 @@ namespace Aaravali.Lite.Network
         private void ApproveConnection(NetworkManager.ConnectionApprovalRequest request,
             NetworkManager.ConnectionApprovalResponse response)
         {
+            // Reserve at approval time: simultaneous handshakes must not overbook 60 slots.
+            bool alreadyReserved = reservedClientIds.Contains(request.ClientNetworkId);
             bool hasCapacity = networkManager != null &&
-                networkManager.ConnectedClients.Count < MaximumPlayers;
+                (alreadyReserved || reservedClientIds.Count < MaximumPlayers);
             response.Approved = hasCapacity;
             response.CreatePlayerObject = hasCapacity;
             response.Pending = false;
-            if (!hasCapacity) response.Reason = "AARAVALI match is full.";
+            if (hasCapacity)
+                reservedClientIds.Add(request.ClientNetworkId);
+            else
+                response.Reason = "AARAVALI match is full.";
+        }
+
+        private void HandleClientDisconnected(ulong clientId)
+        {
+            reservedClientIds.Remove(clientId);
         }
 
         private async void HandleAllocate(MultiplayAllocation allocation)
@@ -161,6 +173,7 @@ namespace Aaravali.Lite.Network
                 if (networkManager != null && networkManager.IsListening)
                     networkManager.Shutdown();
                 serverStarted = false;
+                reservedClientIds.Clear();
                 await ReloadGameplaySceneAsync();
                 if (multiplay != null) await multiplay.ReadyServerForPlayersAsync();
                 Debug.Log("[Aaravali Dedicated Server] Allocation released; world reset and process returned to ready pool.");
@@ -193,7 +206,10 @@ namespace Aaravali.Lite.Network
         private async void OnDestroy()
         {
             if (networkManager != null)
+            {
                 networkManager.ConnectionApprovalCallback -= ApproveConnection;
+                networkManager.OnClientDisconnectCallback -= HandleClientDisconnected;
+            }
             if (multiplay != null)
             {
                 try { await multiplay.UnreadyServerAsync(); }
