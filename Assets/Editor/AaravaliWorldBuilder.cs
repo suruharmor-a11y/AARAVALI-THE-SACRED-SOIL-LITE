@@ -164,6 +164,7 @@ namespace Aaravali.Lite.Editor
                 collider.size = new Vector3(2.1f, 1.35f, 4.3f);
                 Undo.AddComponent<NetworkObject>(vehicle);
                 Undo.AddComponent<NetworkTransform>(vehicle);
+                Undo.AddComponent<NetworkRigidbody>(vehicle);
                 NetworkVehicleController controller = Undo.AddComponent<NetworkVehicleController>(vehicle);
                 CreateVehiclePart(vehicle.transform, "Chassis", new Vector3(0f, 0.25f, 0f), new Vector3(2.0f, 0.55f, 4.1f), bodyMaterial);
                 CreateVehiclePart(vehicle.transform, "Cabin", new Vector3(0f, 1.05f, 0.55f), new Vector3(1.8f, 0.95f, 1.85f), trimMaterial);
