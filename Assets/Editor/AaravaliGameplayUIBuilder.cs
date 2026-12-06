@@ -101,6 +101,7 @@ namespace Aaravali.Lite.Editor
             MobileAimInput aim = canvasObject.AddComponent<MobileAimInput>();
             MobileStanceInputRouter stance = canvasObject.AddComponent<MobileStanceInputRouter>();
             MobileVehicleInput vehicleInput = canvasObject.AddComponent<MobileVehicleInput>();
+            MobileInteractInput interactInput = canvasObject.AddComponent<MobileInteractInput>();
             var aimSerialized = new SerializedObject(aim);
             aimSerialized.FindProperty("toggleAim").boolValue = true;
             aimSerialized.ApplyModifiedPropertiesWithoutUndo();
@@ -110,6 +111,10 @@ namespace Aaravali.Lite.Editor
 
             Button fireButton = CreateButton(canvasObject.transform, "Fire_Button", "FIRE",
                 new Vector2(-170f, 250f), new Vector2(185f, 185f), new Vector2(1f, 0f));
+            Button fireLeftButton = CreateButton(canvasObject.transform, "Fire_Left_Button", "LEFT FIRE",
+                new Vector2(390f, 260f), new Vector2(165f, 130f), new Vector2(0f, 0f));
+            Button interactButton = CreateButton(canvasObject.transform, "Interact_Button", "INTERACT",
+                new Vector2(-390f, 1030f), new Vector2(210f, 95f), new Vector2(1f, 0f));
             Button reloadButton = CreateButton(canvasObject.transform, "Reload_Button", "RELOAD",
                 new Vector2(-170f, 455f), new Vector2(170f, 110f), new Vector2(1f, 0f));
             Button pickupButton = CreateButton(canvasObject.transform, "Pickup_Button", "PICK UP",
@@ -150,6 +155,8 @@ namespace Aaravali.Lite.Editor
             vehicleRight.gameObject.AddComponent<MobileVehicleHoldButton>().Configure(vehicleInput, VehicleHoldAxis.Right);
 
             UnityEventTools.AddPersistentListener(fireButton.onClick, combat.FirePressed);
+            UnityEventTools.AddPersistentListener(fireLeftButton.onClick, combat.FirePressed);
+            UnityEventTools.AddPersistentListener(interactButton.onClick, interactInput.InteractPressed);
             UnityEventTools.AddPersistentListener(reloadButton.onClick, combat.ReloadPressed);
             UnityEventTools.AddPersistentListener(pickupButton.onClick, loot.PickupPressed);
             UnityEventTools.AddPersistentListener(jumpButton.onClick, jump.JumpPressed);
