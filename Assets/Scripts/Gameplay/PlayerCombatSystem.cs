@@ -1,25 +1,39 @@
+using System;
 using Aaravali.Lite.Network;
 using Unity.Netcode;
 using UnityEngine;
 
 namespace Aaravali.Lite.Gameplay
 {
-    /// <summary>
-    /// Server-authoritative hitscan combat foundation. Attach to the player NetworkObject.
-    /// Configure the camera/weapon presentation separately; clients only request a shot.
-    /// </summary>
+    [Serializable]
+    public sealed class WeaponSettings
+    {
+        public string displayName = "Assault Rifle";
+        [Min(1)] public int magazineCapacity = 30;
+        [Min(0)] public int startingReserveAmmo = 120;
+        [Min(0.1f)] public float shotsPerSecond = 8f;
+        [Min(1f)] public float maximumRange = 180f;
+        [Min(0)] public int damagePerShot = 24;
+        [Min(0.1f)] public float reloadDuration = 2.1f;
+    }
+
+    /// <summary>Server-authoritative weapon firing, reload, ammo and weapon switching.</summary>
     [DisallowMultipleComponent]
     public sealed class PlayerCombatSystem : NetworkBehaviour
     {
-        [Header("Weapon")]
-        [SerializeField, Min(1)] private int magazineCapacity = 30;
-        [SerializeField, Min(0)] private int startingReserveAmmo = 120;
-        [SerializeField, Min(0.05f)] private float shotsPerSecond = 8f;
-        [SerializeField, Min(1f)] private float maximumRange = 180f;
-        [SerializeField, Min(0)] private int damagePerShot = 24;
+        [Header("Weapon Loadout")]
+        [SerializeField] private WeaponSettings[] weaponLoadout =
+        {
+            new WeaponSettings { displayName = "Assault Rifle", magazineCapacity = 30, startingReserveAmmo = 120, shotsPerSecond = 8f, maximumRange = 180f, damagePerShot = 24, reloadDuration = 2.1f },
+            new WeaponSettings { displayName = "SMG", magazineCapacity = 40, startingReserveAmmo = 160, shotsPerSecond = 12f, maximumRange = 105f, damagePerShot = 17, reloadDuration = 1.8f },
+            new WeaponSettings { displayName = "Sniper Rifle", magazineCapacity = 5, startingReserveAmmo = 30, shotsPerSecond = 1.2f, maximumRange = 350f, damagePerShot = 80, reloadDuration = 2.8f }
+        };
+
         [SerializeField] private LayerMask hitMask = ~0;
         [SerializeField] private Vector3 serverMuzzleOffset = new Vector3(0f, 1.45f, 0.25f);
 
+        public readonly NetworkVariable<int> EquippedWeaponIndex = new(
+            0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<int> MagazineAmmo = new(
             30, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<int> ReserveAmmo = new(
@@ -27,19 +41,29 @@ namespace Aaravali.Lite.Gameplay
         public readonly NetworkVariable<bool> IsReloading = new(
             false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
+        private int[] magazineAmmoByWeapon;
+        private int[] reserveAmmoByWeapon;
         private float nextAllowedShot;
         private float reloadCompletesAt;
-        private const float ReloadDuration = 2.1f;
+
+        public string CurrentWeaponName => GetWeaponSettings(EquippedWeaponIndex.Value).displayName;
+        public int WeaponCount => weaponLoadout != null ? weaponLoadout.Length : 0;
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer)
+            if (!IsServer) return;
+            EnsureLoadout();
+            magazineAmmoByWeapon = new int[weaponLoadout.Length];
+            reserveAmmoByWeapon = new int[weaponLoadout.Length];
+            for (int i = 0; i < weaponLoadout.Length; i++)
             {
-                MagazineAmmo.Value = Mathf.Max(1, magazineCapacity);
-                ReserveAmmo.Value = Mathf.Max(0, startingReserveAmmo);
-                IsReloading.Value = false;
-                nextAllowedShot = 0f;
+                magazineAmmoByWeapon[i] = Mathf.Max(0, weaponLoadout[i].magazineCapacity);
+                reserveAmmoByWeapon[i] = Mathf.Max(0, weaponLoadout[i].startingReserveAmmo);
             }
+            EquippedWeaponIndex.Value = 0;
+            LoadSelectedWeaponAmmo();
+            IsReloading.Value = false;
+            nextAllowedShot = 0f;
         }
 
         private void Update()
@@ -47,26 +71,31 @@ namespace Aaravali.Lite.Gameplay
             if (!IsServer || !IsSpawned || !IsReloading.Value || Time.time < reloadCompletesAt)
                 return;
 
-            int needed = Mathf.Max(0, magazineCapacity - MagazineAmmo.Value);
+            WeaponSettings settings = GetWeaponSettings(EquippedWeaponIndex.Value);
+            int needed = Mathf.Max(0, settings.magazineCapacity - MagazineAmmo.Value);
             int loaded = Mathf.Min(needed, ReserveAmmo.Value);
             MagazineAmmo.Value += loaded;
             ReserveAmmo.Value -= loaded;
+            SaveSelectedWeaponAmmo();
             IsReloading.Value = false;
         }
 
-        /// <summary>Call from the owning client's fire input with its aim direction.</summary>
         public void RequestFire(Vector3 aimDirection)
         {
-            if (!IsOwner || !IsSpawned) return;
-            if (aimDirection.sqrMagnitude < 0.01f) return;
+            if (!IsOwner || !IsSpawned || aimDirection.sqrMagnitude < 0.01f) return;
             FireRequestRpc(aimDirection.normalized);
         }
 
-        /// <summary>Call from the owning client's reload input.</summary>
         public void RequestReload()
         {
             if (!IsOwner || !IsSpawned) return;
             ReloadRequestRpc();
+        }
+
+        public void RequestNextWeapon()
+        {
+            if (!IsOwner || !IsSpawned) return;
+            SwitchWeaponRequestRpc();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -74,15 +103,18 @@ namespace Aaravali.Lite.Gameplay
         {
             if (!IsServer || !IsSpawned || IsReloading.Value || MagazineAmmo.Value <= 0)
                 return;
+
+            WeaponSettings settings = GetWeaponSettings(EquippedWeaponIndex.Value);
             if (Time.time < nextAllowedShot) return;
 
             Vector3 direction = requestedDirection.sqrMagnitude > 0.01f
                 ? requestedDirection.normalized : transform.forward;
             Vector3 origin = transform.TransformPoint(serverMuzzleOffset);
-            nextAllowedShot = Time.time + (1f / Mathf.Max(0.05f, shotsPerSecond));
+            nextAllowedShot = Time.time + (1f / Mathf.Max(0.05f, settings.shotsPerSecond));
             MagazineAmmo.Value--;
+            SaveSelectedWeaponAmmo();
 
-            if (!Physics.Raycast(origin, direction, out RaycastHit hit, maximumRange,
+            if (!Physics.Raycast(origin, direction, out RaycastHit hit, settings.maximumRange,
                     hitMask, QueryTriggerInteraction.Ignore))
                 return;
 
@@ -90,8 +122,7 @@ namespace Aaravali.Lite.Gameplay
             if (target == null || target == GetComponent<PlayerHealthArmorSystem>()) return;
             if (target.IsEliminated.Value) return;
 
-            target.ApplyDamageServer(Mathf.Max(0, damagePerShot));
-
+            target.ApplyDamageServer(Mathf.Max(0, settings.damagePerShot));
             if (target.IsEliminated.Value)
             {
                 PlayerStateSync state = GetComponent<PlayerStateSync>();
@@ -102,19 +133,61 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void ReloadRequestRpc()
         {
-            if (!IsServer || !IsSpawned || IsReloading.Value ||
-                MagazineAmmo.Value >= magazineCapacity || ReserveAmmo.Value <= 0)
+            if (!IsServer || !IsSpawned || IsReloading.Value) return;
+            WeaponSettings settings = GetWeaponSettings(EquippedWeaponIndex.Value);
+            if (MagazineAmmo.Value >= settings.magazineCapacity || ReserveAmmo.Value <= 0)
                 return;
 
             IsReloading.Value = true;
-            reloadCompletesAt = Time.time + ReloadDuration;
+            reloadCompletesAt = Time.time + Mathf.Max(0.1f, settings.reloadDuration);
         }
 
-        /// <summary>Server-only pickup hook for ammunition loot.</summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void SwitchWeaponRequestRpc()
+        {
+            if (!IsServer || !IsSpawned || IsReloading.Value || weaponLoadout.Length < 2)
+                return;
+
+            SaveSelectedWeaponAmmo();
+            int nextIndex = (EquippedWeaponIndex.Value + 1) % weaponLoadout.Length;
+            EquippedWeaponIndex.Value = nextIndex;
+            LoadSelectedWeaponAmmo();
+            nextAllowedShot = 0f;
+        }
+
         public void AddReserveAmmoServer(int amount)
         {
-            if (IsServer && amount > 0)
-                ReserveAmmo.Value = Mathf.Min(999, ReserveAmmo.Value + amount);
+            if (!IsServer || amount <= 0 || IsReloading.Value) return;
+            ReserveAmmo.Value = Mathf.Min(999, ReserveAmmo.Value + amount);
+            SaveSelectedWeaponAmmo();
+        }
+
+        private void EnsureLoadout()
+        {
+            if (weaponLoadout != null && weaponLoadout.Length > 0) return;
+            weaponLoadout = new[] { new WeaponSettings() };
+        }
+
+        private WeaponSettings GetWeaponSettings(int index)
+        {
+            if (weaponLoadout == null || weaponLoadout.Length == 0) return new WeaponSettings();
+            return weaponLoadout[Mathf.Clamp(index, 0, weaponLoadout.Length - 1)];
+        }
+
+        private void SaveSelectedWeaponAmmo()
+        {
+            if (!IsServer || magazineAmmoByWeapon == null || reserveAmmoByWeapon == null) return;
+            int index = Mathf.Clamp(EquippedWeaponIndex.Value, 0, magazineAmmoByWeapon.Length - 1);
+            magazineAmmoByWeapon[index] = MagazineAmmo.Value;
+            reserveAmmoByWeapon[index] = ReserveAmmo.Value;
+        }
+
+        private void LoadSelectedWeaponAmmo()
+        {
+            if (!IsServer || magazineAmmoByWeapon == null || reserveAmmoByWeapon == null) return;
+            int index = Mathf.Clamp(EquippedWeaponIndex.Value, 0, magazineAmmoByWeapon.Length - 1);
+            MagazineAmmo.Value = magazineAmmoByWeapon[index];
+            ReserveAmmo.Value = reserveAmmoByWeapon[index];
         }
     }
 }
