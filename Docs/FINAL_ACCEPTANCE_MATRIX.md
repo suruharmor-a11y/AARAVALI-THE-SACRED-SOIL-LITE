@@ -10,10 +10,10 @@
 | Lobby/Relay | Relay-backed Lobby create/quick-join/invite-code source and Lobby UI controller; no Unity Dashboard or device test evidence | Source only; not service-tested |
 | Combat and player lifecycle | Server RPC hitscan requests, ammo/reload state, health/armor, per-player elimination placement, spawn assignment and match winner source | Source foundation; not PlayMode-tested |
 | Safe zone | Server-side radius shrink, horizontal distance checks, fractional damage and throttled radius replication | Source foundation; not PlayMode-tested |
-| Dedicated server | Unity Multiplay allocation/deallocation bootstrap, SQP updates and 60-connection approval cap source added; no fleet/build deployment or Matchmaker allocation test | Source foundation; not deployed or load-tested |
+| Dedicated server | Unity Multiplay allocation/deallocation bootstrap, SQP updates, 60-connection approval cap and Linux Dedicated Server build entry point added; no fleet deployment or Matchmaker allocation test | Source foundation; not deployed or load-tested |
 | World/map/art | Procedural 1.2 km Aravalli terrain and greybox generator source with village blocks, rock outcrops, dirt roads, 60 spawn markers and 36 loot pickups; generator has not been run in Unity and art is prototype geometry | Partial tooling; final world/art not ready |
 | Mobile UI/controls | Online Lobby UI controller, TMP HUD presenter and button-callable movement/fire/reload/loot bridges exist; Editor generator source can create a portrait Canvas/HUD, joystick, touch-look surface and action buttons; it has not been executed or device-tested, and menus/settings are still incomplete | Partial source; Unity scene wiring required |
-| Android APK | No APK artifact | Not built |
+| Android APK | Editor build automation can produce an ARM64 development APK; Unity Editor/Android module not run in this environment | Build entry point added; no APK artifact |
 | Two-device multiplayer | No device test report | Not tested |
 | 60-client capacity | No 60-client run or telemetry | Not proven |
 
