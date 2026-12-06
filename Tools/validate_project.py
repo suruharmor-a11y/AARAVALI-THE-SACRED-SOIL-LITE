@@ -51,6 +51,7 @@ required_scripts = [
     "Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs",
     "Assets/Scripts/Gameplay/WorldLootPickup.cs",
     "Assets/Scripts/UI/BattleRoyaleHUD.cs",
+    "Assets/Scripts/UI/OnlineLobbyUI.cs",
     "Assets/Scripts/UI/MobileCombatInput.cs",
     "Assets/Scripts/UI/MobilePlayerMovementInput.cs",
     "Assets/Scripts/UI/MobileLootPickupInput.cs",
