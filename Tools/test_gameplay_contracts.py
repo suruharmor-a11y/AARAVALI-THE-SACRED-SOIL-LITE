@@ -59,6 +59,20 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("NetworkConfig.PlayerPrefab", code)
         self.assertIn("NetworkPlayerMovement", code)
 
+    def test_online_menu_builder_wires_lobby_controls_and_persistent_network_root(self):
+        code = source("Assets/Editor/AaravaliMenuBuilder.cs")
+        self.assertIn("Build Online Main Menu", code)
+        self.assertIn("EnsureNetworkingBootstrap()", code)
+        self.assertIn("OnlineLobbyUI", code)
+        self.assertIn("Join_Code_Button", code)
+        self.assertIn("InputSystemUIInputModule", code)
+
+    def test_host_loads_gameplay_scene_and_network_root_persists(self):
+        relay = source("Assets/Scripts/Network/RoomRelayManager.cs")
+        persistence = source("Assets/Scripts/Network/NetworkRootPersistence.cs")
+        self.assertIn('LoadScene(gameplayScene, LoadSceneMode.Single)', relay)
+        self.assertIn("DontDestroyOnLoad(gameObject)", persistence)
+
     def test_procedural_world_builder_creates_map_and_spawn_markers(self):
         code = source("Assets/Editor/AaravaliWorldBuilder.cs")
         self.assertIn("TerrainData", code)
