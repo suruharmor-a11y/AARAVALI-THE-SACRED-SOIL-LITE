@@ -344,9 +344,8 @@ namespace Aaravali.Lite.Network
             foreach (var pair in refreshed) signingKeysById.Add(pair.Key, pair.Value);
         }
 
-        private bool TryValidatePlayerToken(string token, out string playerId)
+        private bool TryValidatePlayerToken(string token, string playerId)
         {
-            playerId = null;
             if (signingKeysById.Count == 0 || string.IsNullOrWhiteSpace(token)) return false;
 
             string[] parts = token.Split('.');
