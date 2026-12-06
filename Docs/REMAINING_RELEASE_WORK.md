@@ -3,13 +3,13 @@
 These are real release gates, not paperwork. A GitHub source-validation pass does not satisfy them.
 
 ## Gate 1 — Restore the actual Unity project source
-1. Commit the complete Unity project tree, including `Assets/`, all `.meta` files, scenes, prefabs, scripts, and required non-secret configuration.
+1. Keep the runtime/editor C# source, package manifest, scenes and all generated `.meta` files in source control. The current branch has the generator source, but generated prefabs/materials/terrain assets are not yet committed; run the new one-click setup in Unity and commit the generated assets and saved scenes.
 2. Confirm the source archive and repository tree contain the same project revision.
 3. Keep secrets, service keys, signing keys, and local credentials out of Git.
 
 ## Gate 2 — Unity Editor verification
 1. Open with Unity `6000.0.28f1`; resolve Package Manager dependencies.
-2. Run the first-open generator, if included; inspect generated scenes, prefabs, serialized references, missing scripts, and Console errors.
+2. Run `Aaravali > ONE-CLICK: Generate And Save Lite Scenes`; inspect generated scenes, prefabs, serialized references, missing scripts, and Console errors.
 3. Run EditMode/PlayMode tests and fix every compile/runtime error.
 4. Confirm Android platform modules and URP/mobile settings.
 
@@ -31,7 +31,7 @@ These are real release gates, not paperwork. A GitHub source-validation pass doe
 4. Only then label the build as a 60-player release candidate.
 
 ## Current blockers that cannot be truthfully bypassed from source-only access
-- Complete Unity Assets source is not present in this GitHub branch.
+- Generated Unity assets (player/loot prefabs, materials, terrain data and fully populated saved scenes) are not yet present in this GitHub branch; only the source builders and minimal scene placeholders are committed.
 - Unity Editor/Android build environment and an installed Multiplay fleet are not available in this execution environment.
 - Unity Dashboard project/service configuration and real device/client testing require the owner's Unity account and actual devices.
 - No signed or unsigned Android APK artifact has been produced by this repository workflow.
