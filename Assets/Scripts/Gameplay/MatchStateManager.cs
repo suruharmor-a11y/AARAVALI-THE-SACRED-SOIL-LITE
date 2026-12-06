@@ -1,4 +1,5 @@
 using Unity.Netcode;
+using Aaravali.Lite.Network;
 using UnityEngine;
 
 namespace Aaravali.Lite.Gameplay
@@ -50,7 +51,12 @@ namespace Aaravali.Lite.Gameplay
                     Countdown.Value = 0;
                 }
                 else if (Countdown.Value > 0) Countdown.Value--;
-                else Phase.Value = MatchPhase.InProgress;
+                else
+                {
+                    Phase.Value = MatchPhase.InProgress;
+                    var relayRoom = FindFirstObjectByType<RoomRelayManager>();
+                    if (relayRoom != null) _ = relayRoom.SetMatchStartedAsync(true);
+                }
                 return;
             }
 
