@@ -6,12 +6,17 @@ using UnityEngine;
 
 namespace Aaravali.Lite.Network
 {
+    [DisallowMultipleComponent]
     public sealed class UnityServicesBootstrap : MonoBehaviour
     {
         public static UnityServicesBootstrap Instance { get; private set; }
         public bool IsReady { get; private set; }
-        public string PlayerId => AuthenticationService.Instance.IsSignedIn ? AuthenticationService.Instance.PlayerId : string.Empty;
+        public bool IsInitializing { get; private set; }
+        public string PlayerId => AuthenticationService.Instance.IsSignedIn
+            ? AuthenticationService.Instance.PlayerId : string.Empty;
         public event Action<bool, string> ReadyChanged;
+
+        private Task initializationTask;
 
         private async void Awake()
         {
@@ -21,22 +26,50 @@ namespace Aaravali.Lite.Network
             await InitializeAsync();
         }
 
-        public async Task InitializeAsync()
+        private void OnDestroy()
         {
+            if (Instance == this) Instance = null;
+        }
+
+        public Task InitializeAsync()
+        {
+            if (IsReady) return Task.CompletedTask;
+            if (initializationTask != null) return initializationTask;
+            initializationTask = InitializeInternalAsync();
+            return initializationTask;
+        }
+
+        public async Task RetryInitializationAsync()
+        {
+            if (IsReady || IsInitializing) return;
+            initializationTask = null;
+            await InitializeAsync();
+        }
+
+        private async Task InitializeInternalAsync()
+        {
+            IsInitializing = true;
             try
             {
                 if (UnityServices.State != ServicesInitializationState.Initialized)
                     await UnityServices.InitializeAsync();
                 if (!AuthenticationService.Instance.IsSignedIn)
                     await AuthenticationService.Instance.SignInAnonymouslyAsync();
+
                 IsReady = AuthenticationService.Instance.IsSignedIn;
-                ReadyChanged?.Invoke(IsReady, IsReady ? PlayerId : "Authentication did not complete.");
+                string message = IsReady ? PlayerId : "Authentication did not complete.";
+                ReadyChanged?.Invoke(IsReady, message);
+                if (!IsReady) Debug.LogError(message);
             }
             catch (Exception ex)
             {
                 IsReady = false;
                 Debug.LogError($"Aaravali services initialization failed: {ex}");
                 ReadyChanged?.Invoke(false, ex.Message);
+            }
+            finally
+            {
+                IsInitializing = false;
             }
         }
     }
