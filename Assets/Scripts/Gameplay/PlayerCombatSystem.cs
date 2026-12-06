@@ -109,6 +109,9 @@ namespace Aaravali.Lite.Gameplay
                 requestedDirection.sqrMagnitude < 0.01f)
                 return;
 
+            MatchStateManager match = FindFirstObjectByType<MatchStateManager>();
+            if (match == null || match.Phase.Value != MatchPhase.InProgress) return;
+
             WeaponSettings settings = GetWeaponSettings(EquippedWeaponIndex.Value);
             if (Time.time < nextAllowedShot) return;
 
