@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using Aaravali.Lite.Gameplay;
 using Unity.Netcode;
+using Unity.Netcode.Components;
+using Unity.Netcode.Transports.UTP;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -62,6 +64,7 @@ namespace Aaravali.Lite.Editor
             CreateRoads(root.transform, road);
             Transform[] spawnPoints = CreateSpawnPoints(root.transform);
             CreateNetworkGameplayObjects(root.transform, spawnPoints);
+            CreateNetworkingBootstrap();
 
             if (Object.FindFirstObjectByType<Light>() == null)
             {
@@ -222,6 +225,47 @@ namespace Aaravali.Lite.Editor
             matchObject.transform.SetParent(root, false);
             Undo.AddComponent<NetworkObject>(matchObject);
             Undo.AddComponent<MatchStateManager>(matchObject);
+        }
+
+        private static void CreateNetworkingBootstrap()
+        {
+            GameObject networkRoot = GameObject.Find("Aaravali_Network_Root");
+            if (networkRoot == null)
+            {
+                networkRoot = new GameObject("Aaravali_Network_Root");
+                Undo.RegisterCreatedObjectUndo(networkRoot, "Create Aaravali network root");
+            }
+
+            NetworkManager manager = networkRoot.GetComponent<NetworkManager>();
+            if (manager == null) manager = Undo.AddComponent<NetworkManager>(networkRoot);
+            UnityTransport transport = networkRoot.GetComponent<UnityTransport>();
+            if (transport == null) transport = Undo.AddComponent<UnityTransport>(networkRoot);
+            manager.NetworkConfig.NetworkTransport = transport;
+
+            string prefabPath = "Assets/Generated/AaravaliPlayer.prefab";
+            GameObject playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (playerPrefab == null)
+            {
+                GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                player.name = "Aaravali_Player_Network_Prefab";
+                player.transform.localScale = new Vector3(1f, 1.9f, 1f);
+                Undo.AddComponent<NetworkObject>(player);
+                Undo.AddComponent<NetworkTransform>(player);
+                Undo.AddComponent<PlayerStateSync>(player);
+                Undo.AddComponent<PlayerHealthArmorSystem>(player);
+                Undo.AddComponent<PlayerCombatSystem>(player);
+                playerPrefab = PrefabUtility.SaveAsPrefabAsset(player, prefabPath);
+                Object.DestroyImmediate(player);
+            }
+            manager.NetworkConfig.PlayerPrefab = playerPrefab;
+
+            if (networkRoot.GetComponent<UnityServicesBootstrap>() == null)
+                Undo.AddComponent<UnityServicesBootstrap>(networkRoot);
+            if (networkRoot.GetComponent<RoomRelayManager>() == null)
+                Undo.AddComponent<RoomRelayManager>(networkRoot);
+
+            EditorUtility.SetDirty(manager);
+            EditorUtility.SetDirty(networkRoot);
         }
 
         private static float SampleApproxHeight(float x, float z)
