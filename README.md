@@ -1,23 +1,30 @@
 # AARAVALI: THE SACRED SOIL LITE
 
-Unity 6 online Battle Royale project — source foundation and release preparation.
+Unity 6 online Battle Royale project — evolving source foundation.
 
 ## Current verified repository state
 
 - Default branch: `main`.
 - Working branch: `feature/unity6-online-foundation`.
-- This branch now contains six initial Unity runtime C# scripts (services bootstrap, Relay Lobby host/quick-join, replicated player state, health/armor, match phases, and server-side safe-zone damage), three minimal scene bootstrap files, project metadata, package manifest, docs, validator, and GitHub Actions.
-- These are **foundation files, not a complete playable game**. production matchmaking and dedicated-server flow, player spawning, combat/loot/vehicles/UI content, generated prefabs, and full world art are not yet present in this branch.
-- GitHub Actions run #44 passed the static source validator. It checked package manifest, scene paths/GUIDs, and C# delimiter balance. It did **not** compile C# with Unity.
-- Relay-hosted rooms remain capped at 16 players. The dedicated-server 60-connection target is not a measured or proven 60-player capacity result.
+- Runtime source currently includes Unity Services authentication bootstrap, Relay Lobby create/quick-join, replicated player state, health/armor/elimination, server-authoritative hitscan combat and reload requests, server-side spawn assignment, match countdown/winner/placement tracking, and a shrinking safe zone with fractional damage accumulation.
+- Three minimal scene bootstrap files and Unity project metadata/build settings are present. These scenes are not yet a complete authored world or configured playable scene.
+- Static validation and gameplay source-contract tests run in GitHub Actions. These tests inspect source contracts; they are not a Unity Editor compile or PlayMode simulation.
+- Relay-hosted rooms remain capped at 16 players. The dedicated-server 60-player deployment path is not yet implemented, load-tested, or proven.
 
-## Required Unity environment
+## Required Unity integration
 
-Open with Unity `6000.0.28f1`, restore packages, inspect Console errors, attach and configure the runtime components on valid NetworkObjects, then run PlayMode tests before any Android build.
+Open with Unity `6000.0.28f1`, restore packages, inspect Console errors, and configure:
+- NetworkManager, UnityTransport, player NetworkObject prefab and NetworkTransform.
+- PlayerHealthArmorSystem, PlayerStateSync and PlayerCombatSystem on the player prefab.
+- BattleRoyaleSpawnManager and BattleRoyaleZoneController on server-owned scene NetworkObjects.
+- Authored spawn transforms, collision layers, weapon presentation/input, map geometry, lighting and gameplay UI.
+- Unity Dashboard project linkage and service configuration.
+
+Then run Unity compilation, PlayMode tests, two-device Relay tests, and Android build/signing.
 
 ## Release status
 
-No production Android APK, deployed dedicated-server fleet, two-device multiplayer test, or 60-client load-test result is present in this repository. Do not treat the static source-validation workflow as release approval.
+No production Android APK, deployed dedicated-server fleet, complete map/prefab/UI integration, two-device multiplayer test, or 60-client load-test result is present in this repository. Do not treat source-contract CI success as release approval.
 
 See:
 - `Docs/UNITY_ASSETS_ADDED.md`
