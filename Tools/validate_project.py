@@ -15,7 +15,13 @@ try:
 except Exception as exc:
     errors.append(f"Invalid Packages/manifest.json: {exc}")
 
-build = (ROOT / "ProjectSettings/EditorBuildSettings.asset").read_text(encoding="utf-8")
+build_settings = ROOT / "ProjectSettings/EditorBuildSettings.asset"
+if not build_settings.is_file():
+    errors.append("Missing ProjectSettings/EditorBuildSettings.asset")
+    build = ""
+else:
+    build = build_settings.read_text(encoding="utf-8")
+
 for scene in ["01_MainMenu", "02_Lobby", "03_BattleRoyale_Aravalli"]:
     scene_path = ROOT / f"Assets/Scenes/{scene}.unity"
     meta_path = ROOT / f"Assets/Scenes/{scene}.unity.meta"
@@ -25,14 +31,27 @@ for scene in ["01_MainMenu", "02_Lobby", "03_BattleRoyale_Aravalli"]:
     if not meta_path.is_file():
         errors.append(f"Missing scene meta: {scene}")
         continue
-    match = re.search(r"guid:\s*([0-9a-f]+)", meta_path.read_text(encoding="utf-8"))
+    match = re.search(r"guid:\\s*([0-9a-f]+)", meta_path.read_text(encoding="utf-8"))
     if not match or match.group(1) not in build:
         errors.append(f"Scene GUID not registered: {scene}")
+    if f"Assets/Scenes/{scene}.unity" not in build:
+        errors.append(f"Scene not listed in build settings: {scene}")
+
+required_scripts = [
+    "Assets/Scripts/Network/UnityServicesBootstrap.cs",
+    "Assets/Scripts/Network/PlayerStateSync.cs",
+    "Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs",
+    "Assets/Scripts/Gameplay/MatchStateManager.cs",
+    "Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs",
+]
+for relative in required_scripts:
+    if not (ROOT / relative).is_file():
+        errors.append(f"Missing required runtime source: {relative}")
 
 scripts = list((ROOT / "Assets").rglob("*.cs"))
 for path in scripts:
     source = path.read_text(encoding="utf-8-sig", errors="replace")
-    clean = re.sub(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'", "", source, flags=re.S)
+    clean = re.sub(r"/\\*.*?\\*/|//[^\\n]*|\\"(?:\\\\.|[^\\"\\\\])*\\"|'(?:\\\\.|[^'\\\\])*'", "", source, flags=re.S)
     for left, right in [("{", "}"), ("(", ")"), ("[", "]")]:
         depth = 0
         for char in clean:
@@ -48,5 +67,5 @@ if errors:
     print("SOURCE VALIDATION FAILED")
     for error in errors: print(" -", error)
     sys.exit(1)
-print(f"SOURCE VALIDATION PASSED: {len(scripts)} C# scripts; package manifest and three scenes checked.")
+print(f"SOURCE VALIDATION PASSED: {len(scripts)} C# scripts; required runtime files and three build scenes checked.")
 print("Unity compilation, Android packaging, and multiplayer capacity are not tested here.")
