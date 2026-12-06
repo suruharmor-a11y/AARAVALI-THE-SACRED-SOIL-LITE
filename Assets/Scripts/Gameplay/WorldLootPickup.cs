@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -18,10 +19,15 @@ namespace Aaravali.Lite.Gameplay
         [SerializeField, Min(1)] private int amount = 30;
         [SerializeField, Min(0.5f)] private float pickupRange = 3f;
 
+        private readonly Dictionary<ulong, float> nextRequestAt = new();
+        private const float PickupRequestCooldown = 0.12f;
+
         private readonly NetworkVariable<bool> collected = new(
             false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         public bool IsCollected => collected.Value;
+
+        public override void OnNetworkDespawn() => nextRequestAt.Clear();
 
         public void RequestPickup()
         {
@@ -36,6 +42,8 @@ namespace Aaravali.Lite.Gameplay
                 return;
 
             ulong senderId = rpcParams.Receive.SenderClientId;
+            if (nextRequestAt.TryGetValue(senderId, out float nextAllowed) && Time.time < nextAllowed) return;
+            nextRequestAt[senderId] = Time.time + PickupRequestCooldown;
             if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(senderId, out NetworkClient client))
                 return;
 
@@ -46,6 +54,8 @@ namespace Aaravali.Lite.Gameplay
 
             PlayerHealthArmorSystem playerHealth = player.GetComponent<PlayerHealthArmorSystem>();
             if (playerHealth == null || playerHealth.IsEliminated.Value) return;
+            PlayerCombatSystem combatState = player.GetComponent<PlayerCombatSystem>();
+            if (pickupType == LootPickupType.Ammunition && combatState == null) return;
 
             Vector3 sightOrigin = player.transform.position + Vector3.up * 1.35f;
             Vector3 sightDelta = transform.position - sightOrigin;
