@@ -37,8 +37,23 @@ namespace Aaravali.Lite.UI
 
         private bool CanControl()
         {
+            ResolveLocalPlayer();
             return playerNetworkObject != null && playerNetworkObject.IsSpawned &&
                    playerNetworkObject.IsOwner && combat != null && combat.IsSpawned;
+        }
+
+        private void ResolveLocalPlayer()
+        {
+            if (playerNetworkObject != null && playerNetworkObject.IsSpawned && playerNetworkObject.IsOwner)
+                return;
+
+            NetworkManager manager = NetworkManager.Singleton;
+            NetworkObject localPlayer = manager != null && manager.LocalClient != null
+                ? manager.LocalClient.PlayerObject : null;
+            if (localPlayer == null) return;
+
+            playerNetworkObject = localPlayer;
+            combat = localPlayer.GetComponent<PlayerCombatSystem>();
         }
     }
 }
