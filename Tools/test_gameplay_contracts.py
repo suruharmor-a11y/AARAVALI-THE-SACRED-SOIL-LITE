@@ -210,6 +210,17 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn('"ZAMEEN", new Vector3(710f, 0f, 600f)', builder)
         self.assertIn('"JUNGLE", new Vector3(420f, 0f, 350f)', builder)
 
+    def test_protected_wildlife_wanders_and_flees_nearby_players(self):
+        code = source("Assets/Scripts/Gameplay/WildlifeHabitatAgent.cs")
+        self.assertIn("if (!IsServer || !IsSpawned) return", code)
+        self.assertIn("FindNearestPlayer()", code)
+        self.assertIn("fleeSpeed", code)
+        self.assertIn("Terrain.activeTerrain", code)
+        builder = source("Assets/Editor/AaravaliWorldBuilder.cs")
+        self.assertIn("CreateWildlifeAgents(root.transform)", builder)
+        self.assertIn("Protected_Aravalli_Deer_", builder)
+        self.assertIn("Undo.AddComponent<NetworkTransform>(animal)", builder)
+
     def test_match_assigns_elimination_by_client_identity(self):
         code = source("Assets/Scripts/Gameplay/MatchStateManager.cs")
         self.assertIn("Dictionary<ulong, Action> eliminationHandlers", code)
