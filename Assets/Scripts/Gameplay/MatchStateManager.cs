@@ -7,6 +7,7 @@ namespace Aaravali.Lite.Gameplay
 {
     public enum MatchPhase : byte { Waiting, Starting, InProgress, Finished }
 
+    /// <summary>Server-authoritative match lifecycle, elimination placement and winner tracking.</summary>
     public sealed class MatchStateManager : NetworkBehaviour
     {
         [SerializeField, Min(2)] private int minimumPlayers = 2;
@@ -17,15 +18,91 @@ namespace Aaravali.Lite.Gameplay
         public readonly NetworkVariable<int> Countdown = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<ulong> WinnerClientId = new(ulong.MaxValue, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
+        private readonly Dictionary<ulong, PlayerHealthArmorSystem> trackedPlayers = new();
+        private readonly HashSet<ulong> eliminatedClients = new();
         private float nextTick;
 
         public override void OnNetworkSpawn()
         {
             if (!IsServer) return;
             Phase.Value = MatchPhase.Waiting;
-            AlivePlayers.Value = NetworkManager.Singleton != null ? NetworkManager.Singleton.ConnectedClients.Count : 0;
+            AlivePlayers.Value = 0;
             Countdown.Value = 0;
             WinnerClientId.Value = ulong.MaxValue;
+
+            if (NetworkManager.Singleton != null)
+            {
+                NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
+                NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
+                foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+                    TryTrackPlayer(clientId);
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (NetworkManager.Singleton != null)
+            {
+                NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
+                NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
+            }
+            foreach (var pair in trackedPlayers)
+                if (pair.Value != null) pair.Value.Eliminated -= HandlePlayerEliminated;
+            trackedPlayers.Clear();
+            eliminatedClients.Clear();
+        }
+
+        private void HandleClientConnected(ulong clientId) => TryTrackPlayer(clientId);
+
+        private void HandleClientDisconnected(ulong clientId)
+        {
+            if (trackedPlayers.TryGetValue(clientId, out PlayerHealthArmorSystem health) && health != null)
+                health.Eliminated -= HandlePlayerEliminated;
+            trackedPlayers.Remove(clientId);
+            eliminatedClients.Remove(clientId);
+        }
+
+        private void TryTrackPlayer(ulong clientId)
+        {
+            if (!IsServer || NetworkManager.Singleton == null ||
+                !NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient client) ||
+                client.PlayerObject == null) return;
+
+            PlayerHealthArmorSystem health = client.PlayerObject.GetComponent<PlayerHealthArmorSystem>();
+            if (health == null || (trackedPlayers.TryGetValue(clientId, out var existing) && existing == health))
+                return;
+
+            if (trackedPlayers.TryGetValue(clientId, out existing) && existing != null)
+                existing.Eliminated -= HandlePlayerEliminated;
+
+            trackedPlayers[clientId] = health;
+            health.Eliminated += HandlePlayerEliminated;
+            if (health.IsEliminated.Value) HandlePlayerEliminatedFor(clientId);
+        }
+
+        private void HandlePlayerEliminated() 
+        {
+            if (!IsServer || NetworkManager.Singleton == null) return;
+            foreach (var pair in trackedPlayers)
+                if (pair.Value != null && pair.Value.IsEliminated.Value && !eliminatedClients.Contains(pair.Key))
+                {
+                    HandlePlayerEliminatedFor(pair.Key);
+                    break;
+                }
+        }
+
+        private void HandlePlayerEliminatedFor(ulong clientId)
+        {
+            if (!eliminatedClients.Add(clientId) || NetworkManager.Singleton == null) return;
+
+            int alive = CountAlivePlayers(NetworkManager.Singleton);
+            if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient eliminated) &&
+                eliminated.PlayerObject != null)
+            {
+                PlayerStateSync state = eliminated.PlayerObject.GetComponent<PlayerStateSync>();
+                if (state != null) state.SetPlacement(alive + 1);
+            }
+            AlivePlayers.Value = alive;
         }
 
         private void Update()
@@ -34,11 +111,15 @@ namespace Aaravali.Lite.Gameplay
             nextTick = Time.time + 1f;
 
             var manager = NetworkManager.Singleton;
-            int connected = manager != null ? manager.ConnectedClients.Count : 0;
+            if (manager == null) return;
 
+            foreach (ulong clientId in manager.ConnectedClientsIds)
+                if (!trackedPlayers.ContainsKey(clientId)) TryTrackPlayer(clientId);
+
+            int connected = manager.ConnectedClients.Count;
             if (Phase.Value == MatchPhase.Waiting)
             {
-                AlivePlayers.Value = connected;
+                AlivePlayers.Value = CountAlivePlayers(manager);
                 if (connected >= minimumPlayers)
                 {
                     Phase.Value = MatchPhase.Starting;
@@ -64,47 +145,35 @@ namespace Aaravali.Lite.Gameplay
                 return;
             }
 
-            if (Phase.Value != MatchPhase.InProgress || manager == null) return;
+            if (Phase.Value != MatchPhase.InProgress) return;
 
-            AlivePlayers.Value = CountAlivePlayersAndAssignPlacements(manager);
+            AlivePlayers.Value = CountAlivePlayers(manager);
             if (AlivePlayers.Value <= 1)
             {
                 WinnerClientId.Value = FindLastSurvivor(manager);
-                if (WinnerClientId.Value != ulong.MaxValue)
+                if (WinnerClientId.Value != ulong.MaxValue &&
+                    manager.ConnectedClients.TryGetValue(WinnerClientId.Value, out NetworkClient winner) &&
+                    winner.PlayerObject != null)
                 {
-                    if (manager.ConnectedClients.TryGetValue(WinnerClientId.Value, out NetworkClient winner) &&
-                        winner.PlayerObject != null)
-                    {
-                        PlayerStateSync winnerState = winner.PlayerObject.GetComponent<PlayerStateSync>();
-                        if (winnerState != null) winnerState.SetPlacement(1);
-                    }
+                    PlayerStateSync winnerState = winner.PlayerObject.GetComponent<PlayerStateSync>();
+                    if (winnerState != null) winnerState.SetPlacement(1);
                 }
                 Phase.Value = MatchPhase.Finished;
+                var lobby = FindFirstObjectByType<RoomRelayManager>();
+                if (lobby != null) _ = lobby.SetMatchStartedAsync(true);
             }
         }
 
-        private static int CountAlivePlayersAndAssignPlacements(NetworkManager manager)
+        private static int CountAlivePlayers(NetworkManager manager)
         {
             int alive = 0;
-            var eliminatedStates = new List<PlayerStateSync>();
-
             foreach (var client in manager.ConnectedClientsList)
             {
                 var player = client.PlayerObject;
                 if (player == null || !player.IsSpawned) continue;
-
                 var health = player.GetComponent<PlayerHealthArmorSystem>();
-                var state = player.GetComponent<PlayerStateSync>();
-                if (health == null) continue;
-
-                if (!health.IsEliminated.Value) alive++;
-                else if (state != null && state.Placement.Value == 0) eliminatedStates.Add(state);
+                if (health != null && !health.IsEliminated.Value) alive++;
             }
-
-            int eliminationPlacement = alive + 1;
-            foreach (PlayerStateSync state in eliminatedStates)
-                state.SetPlacement(eliminationPlacement);
-
             return alive;
         }
 
