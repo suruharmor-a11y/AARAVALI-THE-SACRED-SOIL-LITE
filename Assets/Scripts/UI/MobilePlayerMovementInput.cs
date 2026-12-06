@@ -19,6 +19,7 @@ namespace Aaravali.Lite.UI
         private float cameraYaw;
         private bool jumpQueued;
         private bool sprinting;
+        private bool autoSprint;
         private bool crouched;
         private bool prone;
         private sbyte peekDirection;
@@ -39,7 +40,8 @@ namespace Aaravali.Lite.UI
         }
         public void JumpPressed() => jumpQueued = true;
         public void SetSprint(bool value) { sprinting = value; SendStance(); }
-        public void ToggleSprint() { sprinting = !sprinting; SendStance(); }
+        public void ToggleSprint() { autoSprint = false; sprinting = !sprinting; SendStance(); }
+        public void ToggleAutoSprint() { autoSprint = !autoSprint; sprinting = autoSprint && moveInput.y > 0.8f; SendStance(); }
         public void ToggleCrouch() { crouched = !crouched; if (crouched) prone = false; SendStance(); }
         public void ToggleProne() { prone = !prone; if (prone) { crouched = false; sprinting = false; } SendStance(); }
         public void SetPeek(sbyte direction) { peekDirection = (sbyte)Mathf.Clamp(direction, -1, 1); SendStance(); }
@@ -61,6 +63,7 @@ namespace Aaravali.Lite.UI
 
             nextSendTime = Time.unscaledTime + Mathf.Max(0.02f, sendInterval);
             if (cameraRig != null) cameraYaw = cameraRig.CurrentYaw;
+            if (autoSprint) sprinting = moveInput.y > 0.8f && !crouched && !prone;
             movement.SubmitInput(moveInput, cameraYaw, jumpQueued);
             movement.SubmitStance(sprinting, crouched, prone, peekDirection);
             jumpQueued = false;
