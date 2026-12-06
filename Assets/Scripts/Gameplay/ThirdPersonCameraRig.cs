@@ -21,6 +21,9 @@ namespace Aaravali.Lite.Gameplay
         private float bodyYaw;
         private bool freeLook;
         private bool returningFromFreeLook;
+        private bool firstPersonMode;
+        private float cameraDistance;
+        private float cameraHeight;
         private float pitch = 12f;
         private Vector2 pendingLook;
         private AimScopeLevel activeScope = AimScopeLevel.ThirdPerson;
@@ -53,9 +56,14 @@ namespace Aaravali.Lite.Gameplay
         {
             isAiming = aiming;
             activeScope = scope;
+            firstPersonMode = scope == AimScopeLevel.FirstPerson;
         }
 
-        public void SetScopeLevel(AimScopeLevel scope) => activeScope = scope;
+        public void SetScopeLevel(AimScopeLevel scope)
+        {
+            activeScope = scope;
+            firstPersonMode = scope == AimScopeLevel.FirstPerson;
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -65,6 +73,8 @@ namespace Aaravali.Lite.Gameplay
             movement = GetComponent<NetworkPlayerMovement>();
             AimSensitivitySettings.Load();
             localCamera = Camera.main;
+            cameraDistance = distance;
+            cameraHeight = height;
             if (localCamera == null)
             {
                 GameObject cameraObject = new GameObject("Aaravali_Local_Player_Camera");
@@ -83,6 +93,21 @@ namespace Aaravali.Lite.Gameplay
             if (ownsCamera && localCamera != null)
                 Destroy(localCamera.gameObject);
             localCamera = null;
+        }
+
+        private static float ScopeFieldOfView(AimScopeLevel scope, bool aiming)
+        {
+            if (!aiming) return 60f;
+            switch (scope)
+            {
+                case AimScopeLevel.Scope2X: return 40f;
+                case AimScopeLevel.Scope3X: return 32f;
+                case AimScopeLevel.Scope4X: return 26f;
+                case AimScopeLevel.Scope6X: return 18f;
+                case AimScopeLevel.Scope8X: return 13f;
+                case AimScopeLevel.IronRedHolo: return 50f;
+                default: return 60f;
+            }
         }
 
         public void AddLookInput(Vector2 delta)
@@ -137,21 +162,29 @@ namespace Aaravali.Lite.Gameplay
             }
             pitch = Mathf.Clamp(pitch - lookDelta.y, minimumPitch, maximumPitch);
 
-            Vector3 pivot = transform.position + Vector3.up * height;
+            float cameraBlend = 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime);
+            float targetDistance = firstPersonMode ? 0.12f : distance;
+            float targetHeight = firstPersonMode ? 1.62f : height;
+            cameraDistance = Mathf.Lerp(cameraDistance, targetDistance, cameraBlend);
+            cameraHeight = Mathf.Lerp(cameraHeight, targetHeight, cameraBlend);
+            localCamera.fieldOfView = Mathf.Lerp(localCamera.fieldOfView,
+                ScopeFieldOfView(activeScope, isAiming), cameraBlend);
+
+            Vector3 pivot = transform.position + Vector3.up * cameraHeight;
             Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
             Vector3 desiredDirection = rotation * Vector3.back;
-            Vector3 desiredPosition = pivot + desiredDirection * distance;
+            Vector3 desiredPosition = pivot + desiredDirection * cameraDistance;
 
-            int hitCount = Physics.SphereCastNonAlloc(pivot, 0.2f, desiredDirection,
-                cameraHits, distance, collisionMask, QueryTriggerInteraction.Ignore);
-            float nearestDistance = distance;
+            int hitCount = firstPersonMode ? 0 : Physics.SphereCastNonAlloc(pivot, 0.2f, desiredDirection,
+                cameraHits, cameraDistance, collisionMask, QueryTriggerInteraction.Ignore);
+            float nearestDistance = cameraDistance;
             for (int i = 0; i < hitCount; i++)
             {
                 Transform hitTransform = cameraHits[i].collider.transform;
                 if (hitTransform == transform || hitTransform.IsChildOf(transform)) continue;
                 nearestDistance = Mathf.Min(nearestDistance, cameraHits[i].distance);
             }
-            if (nearestDistance < distance)
+            if (!firstPersonMode && nearestDistance < cameraDistance)
                 desiredPosition = pivot + desiredDirection * Mathf.Max(0.5f, nearestDistance - 0.15f);
 
             float followBlend = 1f - Mathf.Exp(-followSharpness * Time.unscaledDeltaTime);
