@@ -1,0 +1,28 @@
+using UnityEngine;
+
+namespace Aaravali.Lite.Network
+{
+    /// <summary>Keeps the single NetworkManager and UGS service root alive across network scene changes.</summary>
+    [DisallowMultipleComponent]
+    public sealed class NetworkRootPersistence : MonoBehaviour
+    {
+        private static NetworkRootPersistence instance;
+
+        private void Awake()
+        {
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+
+        private void OnDestroy()
+        {
+            if (instance == this) instance = null;
+        }
+    }
+}
