@@ -1,4 +1,5 @@
 using System;
+using Aaravali.Lite.Network;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -15,7 +16,14 @@ namespace Aaravali.Lite.Gameplay
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer) { Health.Value = maximumHealth; Armor.Value = 0; IsEliminated.Value = false; }
+            if (IsServer)
+            {
+                Health.Value = maximumHealth;
+                Armor.Value = 0;
+                IsEliminated.Value = false;
+                PlayerStateSync state = GetComponent<PlayerStateSync>();
+                if (state != null) state.SetAlive(true);
+            }
             IsEliminated.OnValueChanged += OnEliminatedChanged;
         }
 
@@ -27,12 +35,18 @@ namespace Aaravali.Lite.Gameplay
         public void ApplyDamageServer(int rawDamage)
         {
             if (!IsServer || IsEliminated.Value || rawDamage <= 0) return;
-            int remaining = rawDamage;
-            int absorbed = Mathf.Min(Armor.Value, Mathf.CeilToInt(remaining * 0.65f));
+
+            int absorbed = Mathf.Min(Armor.Value, Mathf.CeilToInt(rawDamage * 0.65f));
             Armor.Value = Mathf.Max(0, Armor.Value - absorbed);
-            remaining = Mathf.Max(0, remaining - absorbed);
-            Health.Value = Mathf.Max(0, Health.Value - remaining);
-            if (Health.Value == 0) IsEliminated.Value = true;
+            int healthDamage = Mathf.Max(0, rawDamage - absorbed);
+            Health.Value = Mathf.Max(0, Health.Value - healthDamage);
+
+            if (Health.Value == 0)
+            {
+                IsEliminated.Value = true;
+                PlayerStateSync state = GetComponent<PlayerStateSync>();
+                if (state != null) state.SetAlive(false);
+            }
         }
 
         public void AddArmorServer(int amount)
