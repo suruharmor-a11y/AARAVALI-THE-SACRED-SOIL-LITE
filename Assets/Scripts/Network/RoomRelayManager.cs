@@ -10,6 +10,7 @@ using Unity.Services.Lobbies.Models;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Aaravali.Lite.Network
 {
@@ -76,6 +77,7 @@ namespace Aaravali.Lite.Network
                 isLobbyHost = true;
                 manager.OnClientDisconnectCallback += HandleNetworkDisconnect;
                 heartbeatRoutine = StartCoroutine(HeartbeatLoop());
+                TryLoadGameplayScene(manager);
                 StatusChanged?.Invoke("Room created. Share the lobby invite with friends.");
                 return true;
             }
@@ -86,6 +88,22 @@ namespace Aaravali.Lite.Network
                 return false;
             }
             finally { operationInProgress = false; }
+        }
+
+        private static void TryLoadGameplayScene(NetworkManager manager)
+        {
+            const string gameplayScene = "03_BattleRoyale_Aravalli";
+            if (SceneManager.GetActiveScene().name == gameplayScene) return;
+            if (manager == null || !manager.IsListening || manager.SceneManager == null)
+            {
+                Debug.LogWarning("Aaravali: network scene management is not ready; load the gameplay scene manually.");
+                return;
+            }
+
+            SceneEventProgressStatus status = manager.SceneManager.LoadScene(
+                gameplayScene, LoadSceneMode.Single);
+            if (status != SceneEventProgressStatus.Started)
+                Debug.LogWarning($"Aaravali: gameplay scene load did not start: {status}");
         }
 
         public async Task<bool> QuickJoinAsync()
