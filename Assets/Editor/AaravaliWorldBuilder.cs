@@ -54,13 +54,12 @@ namespace Aaravali.Lite.Editor
             terrain.transform.SetParent(root.transform, false);
             terrain.drawInstanced = true;
             terrain.heightmapPixelError = 5f;
-            terrain.materialTemplate = ground;
-
             Material ground = CreateMaterial("Aaravali_Ground", new Color(0.36f, 0.31f, 0.22f));
             Material rock = CreateMaterial("Aaravali_Rock", new Color(0.29f, 0.27f, 0.23f));
             Material wall = CreateMaterial("Aaravali_Village_Walls", new Color(0.58f, 0.43f, 0.28f));
             Material roof = CreateMaterial("Aaravali_Roofs", new Color(0.24f, 0.18f, 0.13f));
             Material road = CreateMaterial("Aaravali_Dirt_Road", new Color(0.48f, 0.39f, 0.27f));
+            terrain.materialTemplate = ground;
 
             CreateVillage(root.transform, wall, roof);
             CreateRockOutcrops(root.transform, rock);
