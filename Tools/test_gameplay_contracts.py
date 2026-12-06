@@ -126,6 +126,12 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("MagazineAmmo.Value", code)
         self.assertIn("PlayerStateSync", code)
 
+    def test_battle_hud_displays_safe_zone_radius(self):
+        code = source("Assets/Scripts/UI/BattleRoyaleHUD.cs")
+        self.assertIn("BattleRoyaleZoneController safeZone", code)
+        self.assertIn("safeZone.Radius.Value", code)
+        self.assertIn("SAFE ZONE:", code)
+
     def test_editor_validator_checks_scene_networkobject_requirements(self):
         code = source("Assets/Editor/AaravaliProjectValidator.cs")
         self.assertIn("requires a NetworkObject", code)
