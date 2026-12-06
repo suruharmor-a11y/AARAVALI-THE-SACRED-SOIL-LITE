@@ -80,11 +80,14 @@ namespace Aaravali.Lite.Network
                                 assignment.Port == null || assignment.Port <= 0 || assignment.Port > ushort.MaxValue)
                                 throw new InvalidOperationException("Matchmaker returned an invalid server address.");
 
-                            if (trustedServerCertificate == null || string.IsNullOrWhiteSpace(trustedServerCertificate.text))
+                            TextAsset trustCertificate = trustedServerCertificate != null
+                                ? trustedServerCertificate
+                                : Resources.Load<TextAsset>("Network/AaravaliServerCertificate");
+                            if (trustCertificate == null || string.IsNullOrWhiteSpace(trustCertificate.text))
                                 throw new InvalidOperationException("Dedicated server trust certificate is missing. Secure DTLS connection is required; refusing plaintext UDP.");
                             if (string.IsNullOrWhiteSpace(serverCommonName))
                                 throw new InvalidOperationException("Dedicated server certificate common name is not configured.");
-                            transport.SetClientSecrets(serverCommonName.Trim(), trustedServerCertificate.text);
+                            transport.SetClientSecrets(serverCommonName.Trim(), trustCertificate.text);
                             transport.UseEncryption = true;
                             transport.SetConnectionData(assignment.Ip, (ushort)assignment.Port.Value);
                             string playerAccessToken = AuthenticationService.Instance.AccessToken;
