@@ -35,6 +35,13 @@ namespace Aaravali.Lite.UI
             if (rig != null) rig.SetAimState(aiming, selectedScope);
         }
 
+        public void NextScopePressed()
+        {
+            int next = ((int)selectedScope + 1) % AimSensitivitySettings.ScopeCount;
+            SelectScope(next);
+        }
+
+        public void SetScopeIndex(int scopeIndex) => SelectScope(scopeIndex);
         public void SetToggleAim(bool enabled) => toggleAim = enabled;
 
         private void ResolveRig()
