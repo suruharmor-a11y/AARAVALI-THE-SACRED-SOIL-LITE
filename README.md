@@ -15,7 +15,8 @@ Unity 6 online Battle Royale project — evolving source foundation.
 
 1. Open `01_MainMenu` and run `Aaravali > Build Online Main Menu`. Save the scene. This creates the persistent NetworkManager/UnityTransport root, player prefab and online Lobby UI.
 2. Open `03_BattleRoyale_Aravalli` and run `Aaravali > Generate Aravalli Greybox World`. Save the scene. This creates a 1.2 km Aravalli terrain, village blocks, rock outcrops, dirt roads, 60 spawn markers, 36 scene loot pickups and gameplay NetworkObjects.
-3. Do not create a second NetworkManager in the gameplay scene. The menu scene's network root persists and host room creation loads the gameplay scene through NGO.
+3. Run `Aaravali > Build Mobile Gameplay HUD` in the gameplay scene and save it. This creates the HUD, virtual joystick, touch-look area and mobile action buttons.
+4. Do not create a second NetworkManager in the gameplay scene. The menu scene's network root persists and host room creation loads the gameplay scene through NGO.
 
 The map is a greybox foundation, not final art or a finished production map.
 
