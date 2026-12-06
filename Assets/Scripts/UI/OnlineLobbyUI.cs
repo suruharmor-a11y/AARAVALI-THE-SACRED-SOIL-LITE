@@ -153,7 +153,7 @@ namespace Aaravali.Lite.UI
             if (leaveButton != null) leaveButton.interactable = relay != null &&
                 relay.CurrentLobby != null && !busy;
             if (matchmakeButton != null) matchmakeButton.interactable = ready && !busy &&
-                (matchmaker == null || !matchmaker.IsSearching);
+                matchmaker != null && !matchmaker.IsSearching;
             if (cancelMatchmakingButton != null) cancelMatchmakingButton.interactable =
                 matchmaker != null && matchmaker.IsSearching;
         }
