@@ -156,6 +156,7 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("playerNetworkObject.IsOwner", code)
         self.assertIn("combat.RequestFire", code)
         self.assertIn("combat.RequestReload", code)
+        self.assertIn("combat.RequestNextWeapon", code)
 
     def test_mobile_loot_input_requests_server_validated_pickup(self):
         code = source("Assets/Scripts/UI/MobileLootPickupInput.cs")
