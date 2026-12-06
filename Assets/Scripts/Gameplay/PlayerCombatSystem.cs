@@ -127,6 +127,13 @@ namespace Aaravali.Lite.Gameplay
             if (target == null || target == GetComponent<PlayerHealthArmorSystem>()) return;
             if (target.IsEliminated.Value) return;
 
+            SquadAssignmentSystem shooterSquad = GetComponent<SquadAssignmentSystem>();
+            SquadAssignmentSystem targetSquad = hit.collider.GetComponentInParent<SquadAssignmentSystem>();
+            if (shooterSquad != null && targetSquad != null &&
+                shooterSquad.SquadId.Value != SquadAssignmentSystem.Unassigned &&
+                shooterSquad.SquadId.Value == targetSquad.SquadId.Value)
+                return; // Prevent friendly fire inside a four-player squad.
+
             target.ApplyDamageServer(Mathf.Max(0, settings.damagePerShot));
             if (target.IsEliminated.Value)
             {
