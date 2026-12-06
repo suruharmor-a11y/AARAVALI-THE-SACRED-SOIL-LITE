@@ -482,7 +482,7 @@ class GameplayContractTests(unittest.TestCase):
         server = source("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
         client = source("Assets/Scripts/Network/MatchmakerClient.cs")
         self.assertIn("GetPayloadAllocationFromJsonAs<MatchmakingResults>", server)
-        self.assertIn("results.MatchProperties.Players", server)
+        self.assertIn("results?.MatchProperties?.Players", server)
         self.assertIn("expectedPlayerIds.Contains(playerId)", server)
         self.assertIn("admittedPlayerIds.Contains(playerId)", server)
         self.assertIn("TryValidatePlayerToken", server)
