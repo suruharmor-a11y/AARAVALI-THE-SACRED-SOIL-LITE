@@ -8,7 +8,7 @@
 | Unity compilation | No Unity Editor compile log | Not tested |
 | Scene/prefab integrity | Editor generator source can create terrain, 60 spawn markers, 36 ammo/armor/health loot pickups, NetworkManager/UnityTransport, capsule player prefab and gameplay NetworkObjects; generator has not been executed in Unity | Partial tooling; Editor execution/inspection required |
 | Lobby/Relay | Relay-backed Lobby create/quick-join/invite-code source and Lobby UI controller; no Unity Dashboard or device test evidence | Source only; not service-tested |
-| Combat and player lifecycle | Server RPC hitscan requests, ammo/reload state, health/armor, per-player elimination placement, spawn assignment and match winner source | Source foundation; not PlayMode-tested |
+| Combat and player lifecycle | Server RPC hitscan requests, three weapon profiles and switching with per-weapon ammo, reload state, health/armor, per-player elimination placement, spawn assignment and match winner source | Source foundation; not PlayMode-tested |
 | Safe zone | Server-side radius shrink, horizontal distance checks, fractional damage and throttled radius replication | Source foundation; not PlayMode-tested |
 | Dedicated server | Unity Multiplay allocation/deallocation bootstrap, SQP updates, 60-connection approval cap and Linux Dedicated Server build entry point added; no fleet deployment or Matchmaker allocation test | Source foundation; not deployed or load-tested |
 | World/map/art | Procedural 1.2 km Aravalli terrain and greybox generator source with village blocks, rock outcrops, dirt roads, 60 spawn markers and 36 loot pickups; generator has not been run in Unity and art is prototype geometry | Partial tooling; final world/art not ready |
