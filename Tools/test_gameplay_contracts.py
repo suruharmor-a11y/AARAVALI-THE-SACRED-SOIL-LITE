@@ -92,6 +92,14 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("Radius.Value = initialRadius", code)
         self.assertIn("fractionalDamage.Clear()", code)
 
+    def test_safe_zone_center_drifts_and_replicates_to_clients(self):
+        code = source("Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs")
+        self.assertIn("NetworkVariable<Vector3> Center", code)
+        self.assertIn("maximumCenterShift", code)
+        self.assertIn("targetCenter = initialCenter", code)
+        self.assertIn("Center.Value = Vector3.Lerp(initialCenter, targetCenter, t)", code)
+        self.assertIn("Vector3 center = Center.Value", code)
+
     def test_loot_pickups_are_server_validated_and_distance_checked(self):
         code = source("Assets/Scripts/Gameplay/WorldLootPickup.cs")
         self.assertIn("[Rpc(SendTo.Server)]", code)
