@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "com.unity.netcode.gameobjects": "2.1.1",
+    "com.unity.services.authentication": "3.3.3",
+    "com.unity.services.core": "1.13.0",
+    "com.unity.services.lobby": "1.2.2",
+    "com.unity.services.relay": "1.1.1",
+    "com.unity.services.multiplay": "1.2.3",
+    "com.unity.inputsystem": "1.11.2",
+    "com.unity.render-pipelines.universal": "17.0.3",
+    "com.unity.ugui": "2.0.0",
+    "com.unity.textmeshpro": "3.0.9",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.modules.vehicles": "1.0.0"
+  }
+}
