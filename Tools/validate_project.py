@@ -38,6 +38,7 @@ for scene in ["01_MainMenu", "02_Lobby", "03_BattleRoyale_Aravalli"]:
         errors.append(f"Scene not listed in build settings: {scene}")
 
 required_scripts = [
+    "Assets/Editor/AaravaliProjectValidator.cs",
     "Assets/Scripts/Network/UnityServicesBootstrap.cs",
     "Assets/Scripts/Network/PlayerStateSync.cs",
     "Assets/Scripts/Network/RoomRelayManager.cs",
