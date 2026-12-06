@@ -181,6 +181,19 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("Physics.Raycast", code)
         self.assertIn("pickup.RequestPickup()", code)
 
+    def test_jal_zameen_jungle_objectives_are_server_authoritative(self):
+        code = source("Assets/Scripts/Gameplay/MissionObjectiveController.cs")
+        self.assertIn("Physics.OverlapSphereNonAlloc", code)
+        self.assertIn("NetworkVariable<byte> ControllingSquad", code)
+        self.assertIn("NetworkVariable<float> CaptureProgress", code)
+        self.assertIn("health.IsEliminated.Value", code)
+        self.assertIn("ObjectivePoints.Value += 5", code)
+        builder = source("Assets/Editor/AaravaliWorldBuilder.cs")
+        self.assertIn("CreateMissionObjectives(root.transform)", builder)
+        self.assertIn('"JAL", new Vector3(220f, 0f, 410f)', builder)
+        self.assertIn('"ZAMEEN", new Vector3(710f, 0f, 600f)', builder)
+        self.assertIn('"JUNGLE", new Vector3(420f, 0f, 350f)', builder)
+
     def test_match_assigns_elimination_by_client_identity(self):
         code = source("Assets/Scripts/Gameplay/MatchStateManager.cs")
         self.assertIn("Dictionary<ulong, Action> eliminationHandlers", code)
