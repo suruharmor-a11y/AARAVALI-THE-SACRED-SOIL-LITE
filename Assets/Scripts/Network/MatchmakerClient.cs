@@ -16,6 +16,7 @@ namespace Aaravali.Lite.Network
     public sealed class MatchmakerClient : MonoBehaviour
     {
         public const string QueueName = "AARAVALI_BR_60";
+        private static readonly TimeSpan MaximumSearchDuration = TimeSpan.FromMinutes(2);
         public bool IsSearching { get; private set; }
         public event Action<string> StatusChanged;
 
@@ -57,9 +58,13 @@ namespace Aaravali.Lite.Network
                 var options = new CreateTicketOptions(QueueName, new Dictionary<string, object>());
                 TicketResponse ticket = await MatchmakerService.Instance.CreateTicketAsync(players, options);
                 currentTicketId = ticket.Id;
+                var searchTimer = System.Diagnostics.Stopwatch.StartNew();
 
                 while (!cancellation.IsCancellationRequested)
                 {
+                    if (searchTimer.Elapsed >= MaximumSearchDuration)
+                        throw new TimeoutException("No dedicated server became available within 2 minutes. Please try again.");
+
                     TicketStatusResponse status = await MatchmakerService.Instance.GetTicketAsync(currentTicketId);
                     if (status.Type == typeof(MultiplayAssignment))
                     {
