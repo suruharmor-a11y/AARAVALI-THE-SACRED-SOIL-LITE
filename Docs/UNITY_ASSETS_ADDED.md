@@ -4,7 +4,8 @@ The working branch contains an initial online Battle Royale source foundation un
 
 ## Runtime systems
 - Unity Services initialization and anonymous Authentication sign-in.
-- Relay-backed Lobby create, quick-join, heartbeat, match-start metadata and leave cleanup. Player-hosted Relay rooms are intentionally capped at 16.
+- Relay-backed Lobby create, quick-join, invite-code join, heartbeat, match-start metadata, host-disconnect cleanup and leave handling. Player-hosted Relay rooms are intentionally capped at 16.
+- Online Lobby UI controller for create, quick join, invite-code join, leave and status display.
 - Server-write-only replicated player kills, placement, alive and team state.
 - Server-authoritative health, armor, elimination and alive-state synchronization.
 - Server-authoritative CharacterController movement driven by owner-submitted, rate-limited mobile joystick/look/jump input.
@@ -26,7 +27,7 @@ The working branch contains an initial online Battle Royale source foundation un
 3. The world generator creates a capsule player prefab with NetworkObject, NetworkTransform, CharacterController, health/armor, player state, combat and mobile input components. Inspect it and add final character art/animation/camera.
 4. The world generator creates scene NetworkObjects for MatchStateManager, BattleRoyaleZoneController and BattleRoyaleSpawnManager, and assigns 60 spawn transforms. Inspect their serialized values and tune them to the final map.
 5. Create networked loot prefabs with NetworkObject, collider and WorldLootPickup; register them for spawning.
-6. Build the gameplay Canvas and assign TMP labels to BattleRoyaleHUD; wire fire/reload/pickup buttons to the mobile input bridge methods.
+6. Build the online menu Canvas and assign fields/buttons to OnlineLobbyUI; build the gameplay Canvas and assign TMP labels to BattleRoyaleHUD; wire joystick/look/jump/fire/reload/pickup controls to the mobile input bridge methods.
 7. Configure Unity Dashboard project linkage, Authentication, Lobby and Relay; perform two-device tests.
 8. Author the complete Aravalli map, player visuals/animation, weapons, loot distribution, audio, menus, settings, touch movement/aim, Android build and optimization.
 9. Implement and deploy the separate dedicated-server path before attempting the 60-player target.
