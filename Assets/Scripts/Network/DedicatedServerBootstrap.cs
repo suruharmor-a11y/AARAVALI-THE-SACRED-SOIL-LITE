@@ -1,0 +1,167 @@
+#if UNITY_SERVER
+using System;
+using System.Threading.Tasks;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using Unity.Services.Multiplay;
+using UnityEngine;
+
+namespace Aaravali.Lite.Network
+{
+    /// <summary>
+    /// Unity Multiplay Hosting dedicated-server lifecycle. This code is compiled only
+    /// for Dedicated Server builds and must run on a deployed Multiplay server.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class DedicatedServerBootstrap : MonoBehaviour
+    {
+        public const int MaximumPlayers = 60;
+        private IMultiplayService multiplay;
+        private IServerEvents serverEvents;
+        private IServerQueryHandler queryHandler;
+        private NetworkManager networkManager;
+        private bool serverStarted;
+        private bool startupInProgress;
+        private float nextQueryUpdate;
+
+        private async void Start()
+        {
+            if (!Application.isBatchMode) return;
+            if (startupInProgress) return;
+            startupInProgress = true;
+
+            try
+            {
+                UnityServicesBootstrap services = UnityServicesBootstrap.Instance;
+                if (services == null)
+                    throw new InvalidOperationException("UnityServicesBootstrap is missing from the dedicated server scene.");
+                await services.InitializeAsync();
+                if (!services.IsReady)
+                    throw new InvalidOperationException("Unity Gaming Services initialization failed.");
+
+                networkManager = NetworkManager.Singleton;
+                if (networkManager == null)
+                    throw new InvalidOperationException("NetworkManager is missing from the dedicated server scene.");
+
+                UnityTransport transport = networkManager.GetComponent<UnityTransport>();
+                if (transport == null)
+                    throw new InvalidOperationException("UnityTransport is missing from NetworkManager.");
+
+                networkManager.NetworkConfig.ConnectionApproval = true;
+                networkManager.ConnectionApprovalCallback += ApproveConnection;
+
+                multiplay = MultiplayService.Instance;
+                var callbacks = new MultiplayEventCallbacks();
+                callbacks.Allocate += HandleAllocate;
+                callbacks.Deallocate += HandleDeallocate;
+                callbacks.Error += HandleMultiplayError;
+                callbacks.SubscriptionStateChanged += HandleSubscriptionStateChanged;
+                serverEvents = await multiplay.SubscribeToServerEventsAsync(callbacks);
+
+                queryHandler = await multiplay.StartServerQueryHandlerAsync(
+                    MaximumPlayers, "AARAVALI: THE SACRED SOIL LITE",
+                    "battle_royale", Application.version, "aravalli");
+
+                ServerConfig config = multiplay.ServerConfig;
+                if (!string.IsNullOrWhiteSpace(config.AllocationId))
+                    await StartAllocatedServerAsync(config);
+
+                Debug.Log("[Aaravali Dedicated Server] Multiplay lifecycle initialized.");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[Aaravali Dedicated Server] Startup failed: {ex}");
+            }
+            finally
+            {
+                startupInProgress = false;
+            }
+        }
+
+        private void Update()
+        {
+            if (queryHandler == null || Time.unscaledTime < nextQueryUpdate) return;
+            nextQueryUpdate = Time.unscaledTime + 1f;
+            if (networkManager != null)
+                queryHandler.CurrentPlayers = (ushort)Mathf.Clamp(networkManager.ConnectedClients.Count, 0, MaximumPlayers);
+            queryHandler.UpdateServerCheck();
+        }
+
+        private void ApproveConnection(NetworkManager.ConnectionApprovalRequest request,
+            NetworkManager.ConnectionApprovalResponse response)
+        {
+            bool hasCapacity = networkManager != null &&
+                networkManager.ConnectedClients.Count < MaximumPlayers;
+            response.Approved = hasCapacity;
+            response.CreatePlayerObject = hasCapacity;
+            response.Pending = false;
+            if (!hasCapacity) response.Reason = "AARAVALI match is full.";
+        }
+
+        private async void HandleAllocate(MultiplayAllocation allocation)
+        {
+            if (serverStarted) return;
+            try
+            {
+                await StartAllocatedServerAsync(multiplay.ServerConfig);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[Aaravali Dedicated Server] Allocation startup failed: {ex}");
+            }
+        }
+
+        private async Task StartAllocatedServerAsync(ServerConfig config)
+        {
+            if (serverStarted || networkManager == null) return;
+            UnityTransport transport = networkManager.GetComponent<UnityTransport>();
+            if (transport == null) throw new InvalidOperationException("UnityTransport is missing.");
+
+            transport.SetConnectionData("0.0.0.0", config.Port, "0.0.0.0");
+            if (!networkManager.StartServer())
+                throw new InvalidOperationException("Netcode failed to start the dedicated server.");
+
+            serverStarted = true;
+            await multiplay.ReadyServerForPlayersAsync();
+            Debug.Log($"[Aaravali Dedicated Server] Ready on port {config.Port}; capacity {MaximumPlayers}.");
+        }
+
+        private async void HandleDeallocate(MultiplayDeallocation deallocation)
+        {
+            try
+            {
+                if (networkManager != null && networkManager.IsListening)
+                    networkManager.Shutdown();
+                serverStarted = false;
+                if (multiplay != null) await multiplay.UnreadyServerAsync();
+                Debug.Log("[Aaravali Dedicated Server] Allocation released.");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[Aaravali Dedicated Server] Deallocation cleanup failed: {ex}");
+            }
+        }
+
+        private void HandleMultiplayError(MultiplayError error)
+        {
+            Debug.LogError($"[Aaravali Dedicated Server] Multiplay error: {error.Reason} - {error.Detail}");
+        }
+
+        private void HandleSubscriptionStateChanged(MultiplayServerSubscriptionState state)
+        {
+            Debug.Log($"[Aaravali Dedicated Server] Subscription state: {state}");
+        }
+
+        private async void OnDestroy()
+        {
+            if (networkManager != null)
+                networkManager.ConnectionApprovalCallback -= ApproveConnection;
+            if (serverEvents != null)
+            {
+                try { await serverEvents.UnsubscribeAsync(); }
+                catch (Exception ex) { Debug.LogWarning($"[Aaravali Dedicated Server] Event unsubscribe: {ex.Message}"); }
+            }
+        }
+    }
+}
+#endif
