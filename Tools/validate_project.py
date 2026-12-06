@@ -91,7 +91,7 @@ if aim_settings_path.is_file():
     aim_source = aim_settings_path.read_text(encoding="utf-8")
     for contract in ["Scope2X", "Scope3X", "Scope4X", "Scope6X", "Scope8X",
                      "SetLook", "SetAds", "SetGyro", "GyroscopeMode",
-                     "ResetToDefaults", "PlayerPrefs.Save", "SystemInfo.supportsGyroscope", "GyroscopeMode.ScopeOnly"]:
+                     "ResetToDefaults", "PlayerPrefs.Save", "SystemInfo.supportsGyroscope", "GyroscopeMode.ScopeOnly", "FreeLookSensitivity", "SetFreeLookSensitivity"]:
         if contract not in aim_source:
             errors.append(f"Aim/gyro settings contract missing: {contract}")
 
@@ -99,7 +99,7 @@ camera_path = ROOT / "Assets/Scripts/Gameplay/ThirdPersonCameraRig.cs"
 if camera_path.is_file():
     camera_source = camera_path.read_text(encoding="utf-8")
     for contract in ["SetAimState", "AimSensitivitySettings.Ads",
-                     "AimSensitivitySettings.Gyro", "rotationRateUnbiased", "sensitivityBlend"]:
+                     "AimSensitivitySettings.Gyro", "rotationRateUnbiased", "sensitivityBlend", "ScopeFieldOfView", "firstPersonMode"]:
         if contract not in camera_source:
             errors.append(f"Camera sensitivity integration missing: {contract}")
 
