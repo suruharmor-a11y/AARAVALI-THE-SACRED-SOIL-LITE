@@ -16,7 +16,7 @@ namespace Aaravali.Lite.Network
     [DisallowMultipleComponent]
     public sealed class MatchmakerClient : MonoBehaviour
     {
-        [Serializable] private sealed class ConnectionAuthPayload
+        [Serializable] public sealed class ConnectionAuthPayload
         {
             public string playerId;
             public string accessToken;
