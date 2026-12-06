@@ -30,7 +30,7 @@ Open with Unity `6000.0.28f1`, restore packages, inspect Console errors, and con
 - Authored spawn transforms, collision layers, weapon presentation/input, map geometry, lighting and gameplay UI.
 - Unity Dashboard project linkage, Multiplay fleet/build configuration, Matchmaker allocation setup and server deployment.
 
-Then run Unity compilation, PlayMode tests, two-device Relay tests, and Android build/signing.
+Build menus: `Aaravali > Build Android Development APK` creates a debug/development ARM64 APK; `Aaravali > Build Linux Dedicated Server` creates a headless server build. Both require the matching Unity Hub build modules and a successful Unity compile. The Android output is not a signed store release.\n\nThen run Unity compilation, PlayMode tests, two-device Relay tests, and Android release signing.
 
 ## Release status
 
