@@ -6,7 +6,7 @@ Unity 6 online Battle Royale project — evolving source foundation.
 
 - Default branch: `main`.
 - Working branch: `feature/unity6-online-foundation`.
-- Runtime source currently includes Unity Services authentication bootstrap, Relay Lobby create/quick-join, replicated player state, health/armor/elimination, server-authoritative hitscan combat and reload requests, server-side health/armor/ammo loot pickup, spawn assignment, match countdown/winner/placement tracking, and a shrinking safe zone with fractional damage accumulation. A TMP-based replicated HUD presenter and mobile fire/reload/loot interaction bridges are included. An Editor menu validator audits the active scene and player prefab setup.
+- Runtime source currently includes Unity Services authentication bootstrap, Relay Lobby create/quick-join, replicated player state, health/armor/elimination, server-authoritative player movement, hitscan combat/reload, health/armor/ammo loot pickup, spawn assignment, match countdown/winner/placement tracking, and a shrinking safe zone with fractional damage accumulation. A TMP-based replicated HUD presenter and mobile fire/reload/loot interaction bridges are included. An Editor menu validator audits the active scene and player prefab setup.
 - Three minimal scene bootstrap files and Unity project metadata/build settings are present. These scenes are not yet a complete authored world or configured playable scene.
 - Static validation and gameplay source-contract tests run in GitHub Actions. These tests inspect source contracts; they are not a Unity Editor compile or PlayMode simulation.
 - Relay-hosted rooms remain capped at 16 players. The dedicated-server 60-player deployment path is not yet implemented, load-tested, or proven.
@@ -15,8 +15,8 @@ Unity 6 online Battle Royale project — evolving source foundation.
 
 Open with Unity `6000.0.28f1`, restore packages, inspect Console errors, and configure:
 - NetworkManager, UnityTransport, player NetworkObject prefab and NetworkTransform.
-- PlayerHealthArmorSystem, PlayerStateSync, PlayerCombatSystem and MobileCombatInput on the player prefab.
-- BattleRoyaleHUD labels, MobileCombatInput button callbacks and MobileLootPickupInput interaction callback in the gameplay UI.
+- PlayerHealthArmorSystem, PlayerStateSync, PlayerCombatSystem, NetworkPlayerMovement, CharacterController, MobilePlayerMovementInput and MobileCombatInput on the player prefab.
+- BattleRoyaleHUD labels, virtual joystick/look callbacks, MobileCombatInput fire/reload buttons and MobileLootPickupInput interaction callback in the gameplay UI.
 - BattleRoyaleSpawnManager and BattleRoyaleZoneController on server-owned scene NetworkObjects.
 - Authored spawn transforms, collision layers, weapon presentation/input, map geometry, lighting and gameplay UI.
 - Unity Dashboard project linkage and service configuration.
