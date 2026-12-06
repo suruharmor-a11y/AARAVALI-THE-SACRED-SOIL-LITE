@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Unity.Services.CloudCode.Apis;
 using Unity.Services.CloudCode.Apis.Matchmaker;
+using Unity.Services.CloudCode.Apis.Extensions;
 using Unity.Services.CloudCode.Core;
 
 namespace Aaravali.RocketScienceAllocator;
