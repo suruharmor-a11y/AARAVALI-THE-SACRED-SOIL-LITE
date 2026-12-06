@@ -11,9 +11,20 @@ namespace Aaravali.Lite.UI
         private NetworkVehicleController activeVehicle;
         private Vector2 driveInput;
 
+        private Unity.Netcode.NetworkObject LocalPlayer
+        {
+            get
+            {
+                Unity.Netcode.NetworkManager manager = Unity.Netcode.NetworkManager.Singleton;
+                return manager != null && manager.LocalClient != null ? manager.LocalClient.PlayerObject : null;
+            }
+        }
+
         public void EnterExitPressed()
         {
-            if (activeVehicle != null && activeVehicle.IsSpawned && activeVehicle.DriverClientId.Value == Unity.Netcode.NetworkManager.Singleton.LocalClientId)
+            Unity.Netcode.NetworkManager manager = Unity.Netcode.NetworkManager.Singleton;
+            if (manager == null || LocalPlayer == null) return;
+            if (activeVehicle != null && activeVehicle.IsSpawned && activeVehicle.DriverClientId.Value == manager.LocalClientId)
             {
                 activeVehicle.RequestExit();
                 activeVehicle = null;
@@ -21,14 +32,15 @@ namespace Aaravali.Lite.UI
                 return;
             }
 
-            Collider[] nearby = Physics.OverlapSphere(transform.position, searchRadius, vehicleMask, QueryTriggerInteraction.Ignore);
+            Vector3 playerPosition = LocalPlayer.transform.position;
+            Collider[] nearby = Physics.OverlapSphere(playerPosition, searchRadius, vehicleMask, QueryTriggerInteraction.Ignore);
             float nearest = float.MaxValue;
             NetworkVehicleController candidate = null;
             foreach (Collider collider in nearby)
             {
                 NetworkVehicleController vehicle = collider.GetComponentInParent<NetworkVehicleController>();
                 if (vehicle == null || !vehicle.IsSpawned || vehicle.IsOccupied) continue;
-                float distance = (vehicle.transform.position - transform.position).sqrMagnitude;
+                float distance = (vehicle.transform.position - playerPosition).sqrMagnitude;
                 if (distance < nearest) { nearest = distance; candidate = vehicle; }
             }
             if (candidate == null)
@@ -60,8 +72,9 @@ namespace Aaravali.Lite.UI
 
         private void Update()
         {
-            if (activeVehicle != null && (!activeVehicle.IsSpawned ||
-                activeVehicle.DriverClientId.Value != Unity.Netcode.NetworkManager.Singleton.LocalClientId))
+            Unity.Netcode.NetworkManager manager = Unity.Netcode.NetworkManager.Singleton;
+            if (activeVehicle != null && (!activeVehicle.IsSpawned || manager == null ||
+                activeVehicle.DriverClientId.Value != manager.LocalClientId))
             {
                 activeVehicle = null;
                 driveInput = Vector2.zero;
