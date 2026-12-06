@@ -92,6 +92,15 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("Radius.Value = initialRadius", code)
         self.assertIn("fractionalDamage.Clear()", code)
 
+    def test_safe_zone_visual_uses_replicated_circle_and_world_builder_wires_it(self):
+        code = source("Assets/Scripts/Gameplay/BattleRoyaleZoneVisual.cs")
+        self.assertIn("zone.Center.Value", code)
+        self.assertIn("zone.Radius.Value", code)
+        self.assertIn("line.SetPosition(i", code)
+        builder = source("Assets/Editor/AaravaliWorldBuilder.cs")
+        self.assertIn("Undo.AddComponent<BattleRoyaleZoneVisual>(zoneObject)", builder)
+        self.assertIn("zoneLine.positionCount = 72", builder)
+
     def test_safe_zone_center_drifts_and_replicates_to_clients(self):
         code = source("Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs")
         self.assertIn("NetworkVariable<Vector3> Center", code)
