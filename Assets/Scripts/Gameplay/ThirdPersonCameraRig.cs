@@ -17,6 +17,8 @@ namespace Aaravali.Lite.Gameplay
         private Camera localCamera;
         private bool ownsCamera;
         private float yaw;
+        private float bodyYaw;
+        private bool freeLook;
         private float pitch = 12f;
         private Vector2 pendingLook;
         private AimScopeLevel activeScope = AimScopeLevel.ThirdPerson;
@@ -25,7 +27,14 @@ namespace Aaravali.Lite.Gameplay
         private bool gyroWasEnabled;
         private readonly RaycastHit[] cameraHits = new RaycastHit[16];
 
-        public float CurrentYaw => yaw;
+        public float CurrentYaw => freeLook ? bodyYaw : yaw;
+        public bool IsFreeLooking => freeLook;
+
+        public void SetFreeLook(bool enabled)
+        {
+            freeLook = enabled;
+            if (!enabled) bodyYaw = yaw;
+        }
         public AimScopeLevel ActiveScopeLevel => activeScope;
         public bool IsAiming => isAiming;
 
@@ -41,6 +50,7 @@ namespace Aaravali.Lite.Gameplay
         {
             if (!IsOwner) return;
             yaw = transform.eulerAngles.y;
+            bodyYaw = yaw;
             AimSensitivitySettings.Load();
             localCamera = Camera.main;
             if (localCamera == null)
@@ -100,6 +110,11 @@ namespace Aaravali.Lite.Gameplay
             }
 
             yaw += lookDelta.x;
+            if (!freeLook) bodyYaw = yaw;
+            else if (!Input.GetMouseButton(0) && !Application.isMobilePlatform)
+                bodyYaw = yaw;
+            if (!freeLook)
+                yaw = Mathf.LerpAngle(yaw, bodyYaw, 1f - Mathf.Exp(-8f * Time.unscaledDeltaTime));
             pitch = Mathf.Clamp(pitch - lookDelta.y, minimumPitch, maximumPitch);
 
             Vector3 pivot = transform.position + Vector3.up * height;
