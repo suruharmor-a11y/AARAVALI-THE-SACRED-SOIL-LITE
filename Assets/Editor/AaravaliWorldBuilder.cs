@@ -306,21 +306,31 @@ namespace Aaravali.Lite.Editor
 
         private static Transform[] CreateSpawnPoints(Transform root)
         {
-            Transform group = new GameObject("BR_Spawn_Points_60").transform;
+            Transform group = new GameObject("BR_Spawn_Points_15_SQUADS").transform;
             group.SetParent(root, false);
             var points = new Transform[60];
-            for (int i = 0; i < 60; i++)
+            const float goldenAngle = 2.39996323f;
+
+            for (int squad = 0; squad < 15; squad++)
             {
-                float angle = i * Mathf.PI * (3f - Mathf.Sqrt(5f));
-                float radius = 390f + (i % 4) * 22f;
-                float x = WorldSize * 0.5f + Mathf.Cos(angle) * radius;
-                float z = WorldSize * 0.5f + Mathf.Sin(angle) * radius;
-                GameObject marker = new GameObject($"Spawn_{i + 1:00}");
-                marker.transform.SetParent(group, false);
-                marker.transform.position = new Vector3(x, SampleApproxHeight(x, z), z);
-                marker.transform.rotation = Quaternion.LookRotation(
-                    new Vector3(WorldSize * 0.5f - x, 0f, WorldSize * 0.5f - z));
-                points[i] = marker.transform;
+                float angle = squad * goldenAngle;
+                float radius = 390f + (squad % 3) * 24f;
+                float anchorX = WorldSize * 0.5f + Mathf.Cos(angle) * radius;
+                float anchorZ = WorldSize * 0.5f + Mathf.Sin(angle) * radius;
+
+                for (int member = 0; member < 4; member++)
+                {
+                    int index = squad * 4 + member;
+                    float slotAngle = member * Mathf.PI * 0.5f + angle * 0.17f;
+                    float x = anchorX + Mathf.Cos(slotAngle) * 9f;
+                    float z = anchorZ + Mathf.Sin(slotAngle) * 9f;
+                    GameObject marker = new GameObject($"Squad_{squad + 1:00}_Spawn_{member + 1}");
+                    marker.transform.SetParent(group, false);
+                    marker.transform.position = new Vector3(x, SampleApproxHeight(x, z), z);
+                    marker.transform.rotation = Quaternion.LookRotation(
+                        new Vector3(WorldSize * 0.5f - x, 0f, WorldSize * 0.5f - z));
+                    points[index] = marker.transform;
+                }
             }
             return points;
         }
