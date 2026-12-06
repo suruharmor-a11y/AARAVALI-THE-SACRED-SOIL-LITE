@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -31,7 +32,7 @@ namespace Aaravali.Lite.UI
         private int selectedSlot;
         private HudDraggableControl selected;
         private bool editMode;
-        private Text status;
+        private TMP_Text status;
 
         private void Start()
         {
@@ -96,7 +97,7 @@ namespace Aaravali.Lite.UI
             AddButton(bar.transform, "OPACITY +", 6, () => AdjustSelected(1f, 0.08f));
             AddButton(bar.transform, "OPACITY -", 7, () => AdjustSelected(1f, -0.08f));
             AddButton(bar.transform, "RESET DEFAULT", 8, ResetDefaults);
-            status = AddButton(bar.transform, "EDIT: OFF", 9, () => { }).GetComponentInChildren<Text>();
+            status = AddButton(bar.transform, "EDIT: OFF", 9, () => { }).GetComponentInChildren<TMP_Text>();
         }
 
         private Button AddButton(Transform parent, string label, int index, UnityEngine.Events.UnityAction action)
@@ -114,17 +115,17 @@ namespace Aaravali.Lite.UI
             image.color = new Color(0.82f, 0.62f, 0.25f, 0.96f);
             Button button = go.GetComponent<Button>();
             button.targetGraphic = image;
-            GameObject textObject = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            GameObject textObject = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
             textObject.transform.SetParent(go.transform, false);
             RectTransform textRect = textObject.GetComponent<RectTransform>();
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
             textRect.offsetMin = textRect.offsetMax = Vector2.zero;
-            Text text = textObject.GetComponent<Text>();
+            TMP_Text text = textObject.GetComponent<TMP_Text>();
             text.text = label;
-            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            text.fontSize = 16;
-            text.alignment = TextAnchor.MiddleCenter;
+            text.font = TMP_Settings.defaultFontAsset;
+            text.fontSize = 18f;
+            text.alignment = TextAlignmentOptions.Center;
             text.color = new Color(0.04f, 0.07f, 0.12f);
             button.onClick.AddListener(action);
             return button;
