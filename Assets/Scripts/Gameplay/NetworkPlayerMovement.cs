@@ -90,6 +90,23 @@ namespace Aaravali.Lite.Gameplay
             }
         }
 
+        public void ResetStanceForVehicle()
+        {
+            if (!IsServer) return;
+            serverMoveInput = Vector2.zero;
+            jumpRequested = false;
+            sprinting = false;
+            crouched = false;
+            prone = false;
+            peekDirection = 0;
+            PeekDirectionState.Value = 0;
+            if (controller != null)
+            {
+                controller.height = standingHeight;
+                controller.center = standingCenter;
+            }
+        }
+
         public void SubmitInput(Vector2 move, float yaw, bool jump)
         {
             if (!IsOwner || !IsSpawned) return;
@@ -114,7 +131,13 @@ namespace Aaravali.Lite.Gameplay
 
         private void Update()
         {
-            if (!IsServer || !IsSpawned || controller == null || !controller.enabled) return;
+            if (!IsServer || !IsSpawned || controller == null) return;
+            if (!controller.enabled)
+            {
+                serverMoveInput = Vector2.zero;
+                jumpRequested = false;
+                return;
+            }
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
             if (health == null || health.IsEliminated.Value)
             {
