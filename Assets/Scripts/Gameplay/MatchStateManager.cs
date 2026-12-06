@@ -16,32 +16,63 @@ namespace Aaravali.Lite.Gameplay
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer) { Phase.Value = MatchPhase.Waiting; AlivePlayers.Value = NetworkManager.Singleton.ConnectedClients.Count; }
+            if (IsServer)
+            {
+                Phase.Value = MatchPhase.Waiting;
+                AlivePlayers.Value = NetworkManager.Singleton != null ? NetworkManager.Singleton.ConnectedClients.Count : 0;
+            }
         }
 
         private void Update()
         {
             if (!IsServer || !IsSpawned || Time.time < nextTick) return;
             nextTick = Time.time + 1f;
-            int connected = NetworkManager.Singleton != null ? NetworkManager.Singleton.ConnectedClients.Count : 0;
+
+            var manager = NetworkManager.Singleton;
+            int connected = manager != null ? manager.ConnectedClients.Count : 0;
+
             if (Phase.Value == MatchPhase.Waiting)
             {
                 AlivePlayers.Value = connected;
-                if (connected >= minimumPlayers) { Phase.Value = MatchPhase.Starting; Countdown.Value = countdownSeconds; }
+                if (connected >= minimumPlayers)
+                {
+                    Phase.Value = MatchPhase.Starting;
+                    Countdown.Value = countdownSeconds;
+                }
+                return;
             }
-            else if (Phase.Value == MatchPhase.Starting)
+
+            if (Phase.Value == MatchPhase.Starting)
             {
-                if (connected < minimumPlayers) { Phase.Value = MatchPhase.Waiting; Countdown.Value = 0; }
+                if (connected < minimumPlayers)
+                {
+                    Phase.Value = MatchPhase.Waiting;
+                    Countdown.Value = 0;
+                }
                 else if (Countdown.Value > 0) Countdown.Value--;
                 else Phase.Value = MatchPhase.InProgress;
+                return;
             }
-            else if (Phase.Value == MatchPhase.InProgress && AlivePlayers.Value <= 1)
-                Phase.Value = MatchPhase.Finished;
+
+            if (Phase.Value == MatchPhase.InProgress)
+            {
+                AlivePlayers.Value = CountAlivePlayers(manager);
+                if (AlivePlayers.Value <= 1) Phase.Value = MatchPhase.Finished;
+            }
         }
 
-        public void SetAlivePlayerCountServer(int count)
+        private static int CountAlivePlayers(NetworkManager manager)
         {
-            if (IsServer && Phase.Value == MatchPhase.InProgress) AlivePlayers.Value = Mathf.Max(0, count);
+            if (manager == null) return 0;
+            int alive = 0;
+            foreach (var client in manager.ConnectedClientsList)
+            {
+                var player = client.PlayerObject;
+                if (player == null || !player.IsSpawned) continue;
+                var health = player.GetComponent<PlayerHealthArmorSystem>();
+                if (health != null && !health.IsEliminated.Value) alive++;
+            }
+            return alive;
         }
     }
 }
