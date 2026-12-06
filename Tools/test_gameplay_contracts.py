@@ -11,6 +11,15 @@ def source(path: str) -> str:
 
 
 class GameplayContractTests(unittest.TestCase):
+    def test_three_weapon_loadout_switches_server_side_and_keeps_ammo_per_weapon(self):
+        code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
+        self.assertIn('displayName = "Assault Rifle"', code)
+        self.assertIn('displayName = "SMG"', code)
+        self.assertIn('displayName = "Sniper Rifle"', code)
+        self.assertIn("SwitchWeaponRequestRpc", code)
+        self.assertIn("magazineAmmoByWeapon", code)
+        self.assertIn("reserveAmmoByWeapon", code)
+
     def test_combat_requests_are_server_rpc_and_owner_only(self):
         code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
         self.assertIn('[Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]', code)
@@ -50,6 +59,7 @@ class GameplayContractTests(unittest.TestCase):
         code = source("Assets/Scripts/UI/BattleRoyaleHUD.cs")
         self.assertIn("MatchStateManager", code)
         self.assertIn("AlivePlayers.Value", code)
+        self.assertIn("CurrentWeaponName", code)
         self.assertIn("MagazineAmmo.Value", code)
         self.assertIn("PlayerStateSync", code)
 
@@ -73,6 +83,7 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("Build Mobile Gameplay HUD", code)
         self.assertIn("BattleRoyaleHUD", code)
         self.assertIn("MobileVirtualJoystick", code)
+        self.assertIn("Weapon_Switch_Button", code)
         self.assertIn("MobileTouchLookArea", code)
         self.assertIn("UnityEventTools.AddPersistentListener", code)
 
