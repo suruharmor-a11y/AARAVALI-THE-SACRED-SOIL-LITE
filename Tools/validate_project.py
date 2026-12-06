@@ -43,6 +43,7 @@ required_scripts = [
     "Assets/Editor/AaravaliWorldBuilder.cs",
     "Assets/Editor/AaravaliMenuBuilder.cs",
     "Assets/Editor/AaravaliGameplayUIBuilder.cs",
+    "Assets/Editor/AaravaliBuildAutomation.cs",
     "Assets/Scripts/Network/UnityServicesBootstrap.cs",
     "Assets/Scripts/Network/PlayerStateSync.cs",
     "Assets/Scripts/Network/RoomRelayManager.cs",
