@@ -59,7 +59,7 @@ namespace Aaravali.Lite.Gameplay
                 case LootPickupType.Armor:
                     PlayerHealthArmorSystem armorTarget = player.GetComponent<PlayerHealthArmorSystem>();
                     if (armorTarget != null && !armorTarget.IsEliminated.Value &&
-                        armorTarget.Armor.Value < 100)
+                        armorTarget.Armor.Value < armorTarget.MaximumArmor)
                     {
                         armorTarget.AddArmorServer(amount);
                         applied = true;
@@ -69,7 +69,7 @@ namespace Aaravali.Lite.Gameplay
                 case LootPickupType.Health:
                     PlayerHealthArmorSystem healthTarget = player.GetComponent<PlayerHealthArmorSystem>();
                     if (healthTarget != null && !healthTarget.IsEliminated.Value &&
-                        healthTarget.Health.Value < 100)
+                        healthTarget.Health.Value < healthTarget.MaximumHealth)
                     {
                         healthTarget.AddHealthServer(amount);
                         applied = true;
