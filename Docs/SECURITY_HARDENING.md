@@ -16,13 +16,15 @@ This hardening reduces packet/state tampering and common speed, fire-rate, picku
 - **Loot:** One-time server-owned collected state, sender-to-player resolution, alive/range/line-of-sight checks, server inventory/ammo/health/armor mutation, and per-pickup request cooldown.
 - **Doors:** Sender-to-player resolution, alive/range/line-of-sight checks, per-client interaction cooldown, and server-owned replicated open state.
 - **Zone, match and objectives:** Existing safe-zone damage, match lifecycle/winner, squad assignment, and mission capture are computed on the server and replicated as read-only state.
+- **Transport encryption:** Direct dedicated-server UDP now requires Unity Transport DTLS. The server loads `ARAVALI_SERVER_CERTIFICATE_PEM` and `ARAVALI_SERVER_PRIVATE_KEY_PEM` from server environment variables and refuses to start without them. The client requires a pinned public certificate TextAsset and matching `serverCommonName`, enables `UseEncryption`, and refuses plaintext fallback. Relay continues to use `dtls` in its RelayServerData.
 - **Credentials:** Rocket Science API key, fleet ID, build configuration and region are read from Unity Cloud Code Secret Manager. No provider API key is embedded in Assets/Scripts client code. Provider response bodies are not returned to clients or copied into logs.
 
 ## Explicitly not implemented / not claimed
 
 - There is currently no XP, account progression, or persistent player inventory/progression service in this repository. No client-writable XP value is exposed. Add progression only together with authenticated server-side persistence (for example a secured Cloud Code/player-data flow); do not award or persist XP locally.
 - NGO server authority is not transport encryption. Relay uses its secured Relay transport path, but the direct dedicated-server UnityTransport UDP path must be separately configured and verified for authenticated encryption before claiming packet confidentiality/integrity against on-path attackers. Do not invent a custom cipher or assume server validation encrypts packets.
-- No commercial anti-cheat SDK, binary attestation, kernel-level protection, dedicated-server transport encryption verification, lag-compensated server rewind, or machine-learning cheat detection is present.
+- Matchmaker membership admission is not yet cryptographically bound to the dedicated-server connection. DTLS authenticates/encrypts the server transport but does not by itself prove a connecting client owns a valid Matchmaker ticket. Before public launch, add a short-lived one-time server-verifiable admission credential or retrieve and enforce the expected Matchmaker player list on the server. Do not send raw Unity Authentication tokens in NGO connection payloads: NGO connection-approval payloads are not independently encrypted/authenticated.
+- No commercial anti-cheat SDK, binary attestation, kernel-level protection, lag-compensated server rewind, or machine-learning cheat detection is present.
 - Unity Relay is a small-session path; the 60-player target requires the dedicated-server/Matchmaker hosting path and real load tests.
 - The current source checks are static contracts only. They do not prove Unity compilation, network simulation, Android behavior, or production security.
 
@@ -30,7 +32,8 @@ This hardening reduces packet/state tampering and common speed, fire-rate, picku
 
 1. Compile all Unity scripts with the exact Unity 6 editor and pinned package set.
 2. Run server/client multi-instance tests with malformed vectors, oversized movement input, rapid fire/reload/switch spam, duplicate pickup, distant/occluded pickup, door spam, unauthorized vehicle drive/exit, and vehicle collision impulses.
-3. Verify slope/step movement, jump apex, crouch/prone, vehicle hill/impact behavior and packet loss to tune thresholds without false positives.
-4. Confirm all player gameplay NetworkObjects use server-authoritative NetworkTransform/NetworkRigidbody settings and that clients cannot spawn/own authoritative gameplay objects.
-5. Deploy Cloud Code secrets outside source control, verify provider key permissions/rotation, then test dedicated-server allocation and staged load (2, 8, 16, 32, 60).
-6. Do not enable persistent XP/rewards until server-side account identity, idempotent reward ledger, replay protection and durable storage are implemented.
+3. Generate or obtain a server certificate whose subject common name matches the client's `MatchmakerClient.serverCommonName`; pin its public certificate in the client `trustedServerCertificate` TextAsset. Inject the certificate and private key into the dedicated-server environment variables `ARAVALI_SERVER_CERTIFICATE_PEM` and `ARAVALI_SERVER_PRIVATE_KEY_PEM`. Keep the private key out of Git and all client builds.
+4. Verify slope/step movement, jump apex, crouch/prone, vehicle hill/impact behavior and packet loss to tune thresholds without false positives.
+5. Confirm all player gameplay NetworkObjects use server-authoritative NetworkTransform/NetworkRigidbody settings and that clients cannot spawn/own authoritative gameplay objects.
+6. Deploy Cloud Code secrets outside source control, verify provider key permissions/rotation, then test dedicated-server allocation and staged load (2, 8, 16, 32, 60).
+7. Do not enable persistent XP/rewards until server-side account identity, idempotent reward ledger, replay protection and durable storage are implemented.
