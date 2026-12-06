@@ -8,7 +8,8 @@ errors = []
 try:
     manifest = json.loads((ROOT / "Packages/manifest.json").read_text(encoding="utf-8"))
     required = ["com.unity.netcode.gameobjects", "com.unity.services.authentication",
-                "com.unity.services.core", "com.unity.services.lobby", "com.unity.services.relay"]
+                "com.unity.services.core", "com.unity.services.lobby", "com.unity.services.relay",
+                "com.unity.services.multiplay"]
     for package in required:
         if package not in manifest.get("dependencies", {}):
             errors.append(f"Missing package: {package}")
@@ -43,6 +44,7 @@ required_scripts = [
     "Assets/Scripts/Network/UnityServicesBootstrap.cs",
     "Assets/Scripts/Network/PlayerStateSync.cs",
     "Assets/Scripts/Network/RoomRelayManager.cs",
+    "Assets/Scripts/Network/DedicatedServerBootstrap.cs",
     "Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs",
     "Assets/Scripts/Gameplay/MatchStateManager.cs",
     "Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs",
