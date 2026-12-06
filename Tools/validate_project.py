@@ -31,7 +31,7 @@ for scene in ["01_MainMenu", "02_Lobby", "03_BattleRoyale_Aravalli"]:
     if not meta_path.is_file():
         errors.append(f"Missing scene meta: {scene}")
         continue
-    match = re.search(r"guid:\\s*([0-9a-f]+)", meta_path.read_text(encoding="utf-8"))
+    match = re.search(r"guid:\s*([0-9a-f]+)", meta_path.read_text(encoding="utf-8"))
     if not match or match.group(1) not in build:
         errors.append(f"Scene GUID not registered: {scene}")
     if f"Assets/Scenes/{scene}.unity" not in build:
@@ -51,7 +51,7 @@ for relative in required_scripts:
 scripts = list((ROOT / "Assets").rglob("*.cs"))
 for path in scripts:
     source = path.read_text(encoding="utf-8-sig", errors="replace")
-    clean = re.sub(r"/\\*.*?\\*/|//[^\\n]*|\\"(?:\\\\.|[^\\"\\\\])*\\"|'(?:\\\\.|[^'\\\\])*'", "", source, flags=re.S)
+    clean = re.sub(r"/\*.*?\*/|//[^\n]*", "", source, flags=re.S)
     for left, right in [("{", "}"), ("(", ")"), ("[", "]")]:
         depth = 0
         for char in clean:
