@@ -21,6 +21,8 @@ namespace Aaravali.Lite.Gameplay
         private bool crouched;
         private bool prone;
         private sbyte peekDirection;
+        public readonly NetworkVariable<sbyte> PeekDirectionState = new(
+            0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         private float standingHeight;
         private Vector3 standingCenter;
 
@@ -67,6 +69,7 @@ namespace Aaravali.Lite.Gameplay
             crouched = !prone && isCrouched;
             sprinting = run && !crouched && !prone;
             peekDirection = peek;
+            PeekDirectionState.Value = peek;
             if (controller != null)
             {
                 float targetHeight = prone ? 0.85f : crouched ? 1.25f : standingHeight;
