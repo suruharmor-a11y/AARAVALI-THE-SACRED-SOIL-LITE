@@ -5,6 +5,7 @@ The working branch contains an initial online Battle Royale source foundation un
 ## Runtime systems
 - Unity Services initialization and anonymous Authentication sign-in.
 - Relay-backed Lobby create, quick-join, invite-code join, heartbeat, match-start metadata, host-disconnect cleanup and leave handling. Player-hosted Relay rooms are intentionally capped at 16.
+- Dedicated Server build bootstrap using Unity Multiplay Hosting allocation/deallocation events, server query protocol updates, server-side connection approval and a 60-player connection cap.
 - Online Lobby UI controller for create, quick join, invite-code join, leave and status display.
 - Server-write-only replicated player kills, placement, alive and team state.
 - Server-authoritative health, armor, elimination and alive-state synchronization.
@@ -32,7 +33,7 @@ The working branch contains an initial online Battle Royale source foundation un
 6. Build the online menu Canvas and assign fields/buttons to OnlineLobbyUI; build the gameplay Canvas and assign TMP labels to BattleRoyaleHUD; wire joystick/look/jump/fire/reload/pickup controls to the mobile input bridge methods.
 7. Configure Unity Dashboard project linkage, Authentication, Lobby and Relay; perform two-device tests.
 8. Author the complete Aravalli map, player visuals/animation, weapons, loot distribution, audio, menus, settings, touch movement/aim, Android build and optimization.
-9. Implement and deploy the separate dedicated-server path before attempting the 60-player target.
+9. Link the Unity project to a Multiplay fleet/build configuration, deploy a Linux Dedicated Server build, configure Matchmaker allocations and verify server readiness, deallocation and two-device joins. The source bootstrap is present, but deployment and load testing remain unverified.
 
 ## Verification boundary
 
