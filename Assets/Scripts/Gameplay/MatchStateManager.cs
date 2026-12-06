@@ -115,11 +115,11 @@ namespace Aaravali.Lite.Gameplay
             foreach (ulong clientId in manager.ConnectedClientsIds)
                 if (!trackedPlayers.ContainsKey(clientId)) TryTrackPlayer(clientId);
 
-            int connected = manager.ConnectedClients.Count;
+            int readyPlayers = CountAlivePlayers(manager);
+            AlivePlayers.Value = readyPlayers;
             if (Phase.Value == MatchPhase.Waiting)
             {
-                AlivePlayers.Value = CountAlivePlayers(manager);
-                if (connected >= minimumPlayers)
+                if (readyPlayers >= minimumPlayers)
                 {
                     Phase.Value = MatchPhase.Starting;
                     Countdown.Value = countdownSeconds;
@@ -129,7 +129,7 @@ namespace Aaravali.Lite.Gameplay
 
             if (Phase.Value == MatchPhase.Starting)
             {
-                if (connected < minimumPlayers)
+                if (readyPlayers < minimumPlayers)
                 {
                     Phase.Value = MatchPhase.Waiting;
                     Countdown.Value = 0;
@@ -149,7 +149,9 @@ namespace Aaravali.Lite.Gameplay
             AlivePlayers.Value = CountAlivePlayers(manager);
             if (AlivePlayers.Value <= 1)
             {
-                WinnerClientId.Value = FindLastSurvivor(manager);
+                // Zero survivors is a draw/empty server, never award a phantom winner.
+                WinnerClientId.Value = AlivePlayers.Value == 1
+                    ? FindLastSurvivor(manager) : ulong.MaxValue;
                 if (WinnerClientId.Value != ulong.MaxValue &&
                     manager.ConnectedClients.TryGetValue(WinnerClientId.Value, out NetworkClient winner) &&
                     winner.PlayerObject != null)
@@ -159,7 +161,7 @@ namespace Aaravali.Lite.Gameplay
                 }
                 Phase.Value = MatchPhase.Finished;
                 var lobby = FindFirstObjectByType<RoomRelayManager>();
-                if (lobby != null) _ = lobby.SetMatchStartedAsync(true);
+                if (lobby != null) _ = lobby.SetMatchStartedAsync(false);
             }
         }
 
