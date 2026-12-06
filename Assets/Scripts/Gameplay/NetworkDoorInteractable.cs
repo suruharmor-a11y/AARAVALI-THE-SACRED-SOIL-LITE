@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -14,12 +15,16 @@ namespace Aaravali.Lite.Gameplay
             false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         private Quaternion closedRotation;
         private Quaternion openRotation;
+        private readonly Dictionary<ulong, float> nextInteractionAt = new();
+        private const float InteractionCooldown = 0.35f;
 
         private void Awake()
         {
             closedRotation = transform.localRotation;
             openRotation = closedRotation * Quaternion.Euler(0f, openAngle, 0f);
         }
+
+        public override void OnNetworkDespawn() => nextInteractionAt.Clear();
 
         public void RequestToggle()
         {
@@ -30,11 +35,20 @@ namespace Aaravali.Lite.Gameplay
         private void ToggleRequestRpc(RpcParams rpcParams = default)
         {
             if (!IsServer || !IsSpawned || NetworkManager.Singleton == null) return;
-            if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(
-                    rpcParams.Receive.SenderClientId, out NetworkClient client)) return;
+            ulong senderId = rpcParams.Receive.SenderClientId;
+            if (nextInteractionAt.TryGetValue(senderId, out float nextAllowed) && Time.time < nextAllowed) return;
+            if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(senderId, out NetworkClient client)) return;
             NetworkObject player = client.PlayerObject;
             if (player == null || !player.IsSpawned ||
                 Vector3.Distance(player.transform.position, transform.position) > interactionRange) return;
+            PlayerHealthArmorSystem health = player.GetComponent<PlayerHealthArmorSystem>();
+            if (health == null || health.IsEliminated.Value) return;
+            Vector3 eye = player.transform.position + Vector3.up * 1.35f;
+            Vector3 delta = transform.position - eye;
+            if (Physics.Raycast(eye, delta.normalized, out RaycastHit obstruction,
+                    delta.magnitude, ~0, QueryTriggerInteraction.Ignore) &&
+                obstruction.collider.GetComponentInParent<NetworkDoorInteractable>() != this) return;
+            nextInteractionAt[senderId] = Time.time + InteractionCooldown;
             IsOpen.Value = !IsOpen.Value;
         }
 
