@@ -97,6 +97,11 @@ namespace Aaravali.Lite.Editor
             MobileCombatInput combat = canvasObject.AddComponent<MobileCombatInput>();
             MobileLootPickupInput loot = canvasObject.AddComponent<MobileLootPickupInput>();
             MobileJumpInputRouter jump = canvasObject.AddComponent<MobileJumpInputRouter>();
+            MobileAimInput aim = canvasObject.AddComponent<MobileAimInput>();
+            var aimSerialized = new SerializedObject(aim);
+            aimSerialized.FindProperty("toggleAim").boolValue = true;
+            aimSerialized.ApplyModifiedPropertiesWithoutUndo();
+            canvasObject.AddComponent<AimSensitivitySettingsBridge>();
 
             Button fireButton = CreateButton(canvasObject.transform, "Fire_Button", "FIRE",
                 new Vector2(-170f, 250f), new Vector2(185f, 185f), new Vector2(1f, 0f));
@@ -108,12 +113,15 @@ namespace Aaravali.Lite.Editor
                 new Vector2(-390f, 455f), new Vector2(170f, 110f), new Vector2(1f, 0f));
             Button weaponButton = CreateButton(canvasObject.transform, "Weapon_Switch_Button", "NEXT WEAPON",
                 new Vector2(-390f, 600f), new Vector2(210f, 100f), new Vector2(1f, 0f));
+            Button aimButton = CreateButton(canvasObject.transform, "Aim_Toggle_Button", "AIM / SCOPE",
+                new Vector2(-170f, 600f), new Vector2(185f, 110f), new Vector2(1f, 0f));
 
             UnityEventTools.AddPersistentListener(fireButton.onClick, combat.FirePressed);
             UnityEventTools.AddPersistentListener(reloadButton.onClick, combat.ReloadPressed);
             UnityEventTools.AddPersistentListener(pickupButton.onClick, loot.PickupPressed);
             UnityEventTools.AddPersistentListener(jumpButton.onClick, jump.JumpPressed);
             UnityEventTools.AddPersistentListener(weaponButton.onClick, combat.NextWeaponPressed);
+            UnityEventTools.AddPersistentListener(aimButton.onClick, aim.AimPressed);
 
             EditorUtility.SetDirty(canvasObject);
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
