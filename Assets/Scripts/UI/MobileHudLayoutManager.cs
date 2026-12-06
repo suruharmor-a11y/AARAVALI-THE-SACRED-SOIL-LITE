@@ -251,6 +251,7 @@ namespace Aaravali.Lite.UI
             canvas = GetComponentInParent<Canvas>();
         }
 
+        public bool IsDraggable => draggable;
         public void SetDraggable(bool enabled) => draggable = enabled;
 
         public void OnPointerDown(PointerEventData eventData)
