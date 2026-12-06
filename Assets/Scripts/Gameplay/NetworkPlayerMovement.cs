@@ -72,7 +72,9 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SubmitStanceRpc(bool run, bool isCrouched, bool isProne, sbyte peek)
         {
+            PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
             if (!IsServer || !IsSpawned || controller == null || !controller.enabled ||
+                health == null || health.IsEliminated.Value ||
                 Time.time - lastStanceReceivedAt < StanceRpcInterval) return;
             lastStanceReceivedAt = Time.time;
             prone = isProne;
@@ -97,7 +99,9 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SubmitInputRpc(Vector2 move, float yaw, bool jump)
         {
-            if (!IsServer || !IsSpawned || controller == null || !controller.enabled || float.IsNaN(move.x) || float.IsNaN(move.y) ||
+            PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
+            if (!IsServer || !IsSpawned || controller == null || !controller.enabled ||
+                health == null || health.IsEliminated.Value || float.IsNaN(move.x) || float.IsNaN(move.y) ||
                 float.IsInfinity(move.x) || float.IsInfinity(move.y) ||
                 float.IsNaN(yaw) || float.IsInfinity(yaw) || move.sqrMagnitude > 1.10f)
                 return;
@@ -111,6 +115,14 @@ namespace Aaravali.Lite.Gameplay
         private void Update()
         {
             if (!IsServer || !IsSpawned || controller == null || !controller.enabled) return;
+            PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
+            if (health == null || health.IsEliminated.Value)
+            {
+                serverMoveInput = Vector2.zero;
+                jumpRequested = false;
+                sprinting = false;
+                return;
+            }
 
             if (Time.time - lastInputReceivedAt > InputTimeout)
             {
