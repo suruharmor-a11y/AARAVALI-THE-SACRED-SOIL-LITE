@@ -1,5 +1,7 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Aaravali.Lite.UI
 {
@@ -11,8 +13,11 @@ namespace Aaravali.Lite.UI
         private const string Key = "ARAVALI.Controls.FireMode";
         public MobileFireButtonMode Mode { get; private set; }
 
-        private void Awake() => Mode = (MobileFireButtonMode)Mathf.Clamp(
-            PlayerPrefs.GetInt(Key, 1), 0, 1);
+        private void Awake()
+        {
+            Mode = (MobileFireButtonMode)Mathf.Clamp(PlayerPrefs.GetInt(Key, 1), 0, 1);
+            UpdateLabel();
+        }
 
         public void ToggleMode()
         {
@@ -20,6 +25,19 @@ namespace Aaravali.Lite.UI
                 ? MobileFireButtonMode.Hold : MobileFireButtonMode.Tap;
             PlayerPrefs.SetInt(Key, (int)Mode);
             PlayerPrefs.Save();
+            UpdateLabel();
+        }
+
+        private void UpdateLabel()
+        {
+            Button[] buttons = GetComponentsInChildren<Button>(true);
+            foreach (Button button in buttons)
+            {
+                if (button.name != "Fire_Mode_Button") continue;
+                TMP_Text label = button.GetComponentInChildren<TMP_Text>();
+                if (label != null) label.text = Mode == MobileFireButtonMode.Tap ? "FIRE: TAP" : "FIRE: HOLD";
+                break;
+            }
         }
     }
 
