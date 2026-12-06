@@ -182,10 +182,13 @@ namespace Aaravali.Lite.Network
             }
         }
 
-        private async Task LoadExpectedMatchPlayersAsync()
+        private async Task LoadExpectedMatchPlayersAsync(string allocationId)
         {
             if (expectedMatchPlayersLoaded) return;
             MatchmakingResults results = await multiplay.GetPayloadAllocationFromJsonAs<MatchmakingResults>();
+            if (results == null || string.IsNullOrWhiteSpace(results.MatchId) ||
+                !string.Equals(results.MatchId, allocationId, StringComparison.Ordinal))
+                throw new InvalidOperationException("Matchmaker payload MatchId does not match this server allocation.");
             List<Unity.Services.Matchmaker.Models.Player> players = results?.MatchProperties?.Players;
             if (players == null || players.Count == 0 || players.Count > MaximumPlayers)
                 throw new InvalidOperationException("Matchmaker allocation payload has no valid expected-player list.");
@@ -341,7 +344,7 @@ namespace Aaravali.Lite.Network
             {
                 // Matchmaker payload is server-to-server allocation data. Only its player
                 // IDs are admitted after their Unity Authentication JWT is verified.
-                await LoadExpectedMatchPlayersAsync();
+                await LoadExpectedMatchPlayersAsync(config.AllocationId);
                 await RefreshPlayerAuthSigningKeysAsync();
 
                 UnityTransport transport = networkManager.GetComponent<UnityTransport>();
