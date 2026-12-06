@@ -1,0 +1,231 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using Unity.Networking.Transport.Relay;
+using Unity.Services.Lobbies;
+using Unity.Services.Lobbies.Models;
+using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
+using UnityEngine;
+
+namespace Aaravali.Lite.Network
+{
+    /// <summary>
+    /// Relay-backed player-hosted rooms. Relay host rooms are intentionally limited to 16 players.
+    /// This is not the dedicated-server/60-player deployment path.
+    /// </summary>
+    public sealed class RoomRelayManager : MonoBehaviour
+    {
+        private const int RelayRoomLimit = 16;
+        private const string GameModeKey = "GameMode";
+        private const string MatchStartedKey = "MatchStarted";
+        private const string RelayCodeKey = "RelayJoinCode";
+        private const string GameModeValue = "BR_LITE_RELAY";
+
+        [SerializeField, Min(2)] private int roomPlayerLimit = 16;
+        [SerializeField] private string roomNamePrefix = "AARAVALI";
+        private Lobby currentLobby;
+        private bool isLobbyHost;
+        private Coroutine heartbeatRoutine;
+        private bool operationInProgress;
+
+        public Lobby CurrentLobby => currentLobby;
+        public bool IsBusy => operationInProgress;
+        public event Action<string> StatusChanged;
+
+        public async Task<bool> CreateRoomAsync(string displayName)
+        {
+            if (operationInProgress) return false;
+            operationInProgress = true;
+            try
+            {
+                if (!ServicesReady()) throw new InvalidOperationException("Unity Services sign-in is not ready.");
+                var manager = RequireNetworkManager();
+                var transport = RequireTransport(manager);
+                int capacity = Mathf.Clamp(roomPlayerLimit, 2, RelayRoomLimit);
+
+                Allocation allocation = await RelayService.Instance.CreateAllocationAsync(capacity - 1);
+                string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+                transport.SetRelayServerData(new RelayServerData(allocation, "dtls"));
+
+                var options = new CreateLobbyOptions
+                {
+                    IsPrivate = false,
+                    Data = new Dictionary<string, DataObject>
+                    {
+                        { GameModeKey, new DataObject(DataObject.VisibilityOptions.Public, GameModeValue, DataObject.IndexOptions.S1) },
+                        { MatchStartedKey, new DataObject(DataObject.VisibilityOptions.Public, "false", DataObject.IndexOptions.S2) },
+                        { RelayCodeKey, new DataObject(DataObject.VisibilityOptions.Member, joinCode) }
+                    }
+                };
+
+                currentLobby = await LobbyService.Instance.CreateLobbyAsync(
+                    BuildRoomName(displayName), capacity, options);
+
+                if (!manager.StartHost())
+                {
+                    await LobbyService.Instance.DeleteLobbyAsync(currentLobby.Id);
+                    currentLobby = null;
+                    throw new InvalidOperationException("Netcode could not start the Relay host.");
+                }
+
+                isLobbyHost = true;
+                heartbeatRoutine = StartCoroutine(HeartbeatLoop());
+                StatusChanged?.Invoke("Room created. Share the lobby invite with friends.");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Create Relay room failed: {ex}");
+                StatusChanged?.Invoke(ex.Message);
+                return false;
+            }
+            finally { operationInProgress = false; }
+        }
+
+        public async Task<bool> QuickJoinAsync()
+        {
+            if (operationInProgress) return false;
+            operationInProgress = true;
+            try
+            {
+                if (!ServicesReady()) throw new InvalidOperationException("Unity Services sign-in is not ready.");
+                var manager = RequireNetworkManager();
+                var transport = RequireTransport(manager);
+
+                var query = await LobbyService.Instance.QueryLobbiesAsync(new QueryLobbiesOptions
+                {
+                    Count = 25,
+                    Filters = new List<QueryFilter>
+                    {
+                        new QueryFilter(QueryFilter.FieldOptions.AvailableSlots, QueryFilter.OpOptions.GT, "0"),
+                        new QueryFilter(QueryFilter.FieldOptions.S1, QueryFilter.OpOptions.EQ, GameModeValue),
+                        new QueryFilter(QueryFilter.FieldOptions.S2, QueryFilter.OpOptions.EQ, "false")
+                    }
+                });
+
+                if (query.Results == null || query.Results.Count == 0)
+                    throw new InvalidOperationException("No open Relay room was found.");
+
+                Lobby candidate = query.Results[0];
+                currentLobby = await LobbyService.Instance.JoinLobbyByIdAsync(candidate.Id);
+                if (currentLobby.Data == null || !currentLobby.Data.TryGetValue(RelayCodeKey, out DataObject relayCode) ||
+                    string.IsNullOrWhiteSpace(relayCode.Value))
+                    throw new InvalidOperationException("The room did not provide a Relay join code.");
+
+                JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(relayCode.Value);
+                transport.SetRelayServerData(new RelayServerData(allocation, "dtls"));
+
+                if (!manager.StartClient())
+                    throw new InvalidOperationException("Netcode could not start the Relay client.");
+
+                isLobbyHost = false;
+                StatusChanged?.Invoke("Joined room. Connecting to host...");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Quick join failed: {ex}");
+                StatusChanged?.Invoke(ex.Message);
+                if (currentLobby != null && !isLobbyHost)
+                {
+                    try { await LobbyService.Instance.RemovePlayerAsync(currentLobby.Id, AuthenticationPlayerId()); }
+                    catch (Exception cleanupError) { Debug.LogWarning(cleanupError.Message); }
+                    currentLobby = null;
+                }
+                return false;
+            }
+            finally { operationInProgress = false; }
+        }
+
+        public async Task LeaveRoomAsync()
+        {
+            if (operationInProgress) return;
+            operationInProgress = true;
+            try
+            {
+                if (heartbeatRoutine != null) { StopCoroutine(heartbeatRoutine); heartbeatRoutine = null; }
+                if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+                    NetworkManager.Singleton.Shutdown();
+
+                if (currentLobby != null)
+                {
+                    if (isLobbyHost) await LobbyService.Instance.DeleteLobbyAsync(currentLobby.Id);
+                    else await LobbyService.Instance.RemovePlayerAsync(currentLobby.Id, AuthenticationPlayerId());
+                }
+            }
+            catch (Exception ex) { Debug.LogWarning($"Leave room cleanup: {ex.Message}"); }
+            finally
+            {
+                currentLobby = null;
+                isLobbyHost = false;
+                operationInProgress = false;
+                StatusChanged?.Invoke("Left room.");
+            }
+        }
+
+        private IEnumerator HeartbeatLoop()
+        {
+            var wait = new WaitForSecondsRealtime(15f);
+            while (currentLobby != null && isLobbyHost)
+            {
+                yield return wait;
+                _ = SendHeartbeatAsync();
+            }
+        }
+
+        private async Task SendHeartbeatAsync()
+        {
+            try
+            {
+                if (currentLobby != null && isLobbyHost)
+                    await LobbyService.Instance.SendHeartbeatPingAsync(currentLobby.Id);
+            }
+            catch (Exception ex) { Debug.LogWarning($"Lobby heartbeat failed: {ex.Message}"); }
+        }
+
+        private static bool ServicesReady() =>
+            UnityServicesBootstrap.Instance != null && UnityServicesBootstrap.Instance.IsReady;
+
+        private static string AuthenticationPlayerId() =>
+            Unity.Services.Authentication.AuthenticationService.Instance.PlayerId;
+
+        private static NetworkManager RequireNetworkManager()
+        {
+            if (NetworkManager.Singleton == null)
+                throw new InvalidOperationException("Add and configure a Netcode NetworkManager first.");
+            return NetworkManager.Singleton;
+        }
+
+        private static UnityTransport RequireTransport(NetworkManager manager)
+        {
+            var transport = manager.GetComponent<UnityTransport>();
+            if (transport == null)
+                throw new InvalidOperationException("Add UnityTransport to the NetworkManager GameObject.");
+            return transport;
+        }
+
+        private string BuildRoomName(string displayName)
+        {
+            string suffix = string.IsNullOrWhiteSpace(displayName) ? "Player" : displayName.Trim();
+            string name = $"{roomNamePrefix}-{suffix}";
+            return name.Length > 32 ? name.Substring(0, 32) : name;
+        }
+
+        private async void OnDestroy()
+        {
+            if (heartbeatRoutine != null) StopCoroutine(heartbeatRoutine);
+            if (currentLobby == null) return;
+            try
+            {
+                if (isLobbyHost) await LobbyService.Instance.DeleteLobbyAsync(currentLobby.Id);
+                else if (Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)
+                    await LobbyService.Instance.RemovePlayerAsync(currentLobby.Id, AuthenticationPlayerId());
+            }
+            catch (Exception ex) { Debug.LogWarning($"Room shutdown cleanup failed: {ex.Message}"); }
+        }
+    }
+}
