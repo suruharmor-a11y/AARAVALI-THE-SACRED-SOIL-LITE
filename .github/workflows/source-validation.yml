@@ -5,6 +5,7 @@ on:
     branches: [main, "feature/**"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   validate-source:
@@ -18,7 +19,7 @@ jobs:
         run: |
           if [ -d Assets ]; then
             python Tools/validate_project.py
-            python -m unittest Tools/test_gameplay_contracts.py -v
+            python -m unittest Tools.test_gameplay_contracts -v
           else
             echo "::notice::This branch currently contains repository setup scaffolding only; Unity Assets are not staged yet."
           fi
