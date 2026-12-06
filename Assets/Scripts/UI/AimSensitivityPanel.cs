@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Aaravali.Lite.Gameplay;
 using TMPro;
 using UnityEngine;
@@ -17,8 +16,9 @@ namespace Aaravali.Lite.UI
 
         private Canvas canvas;
         private GameObject panel;
-        private TMP_Dropdown scopeDropdown;
-        private TMP_Dropdown gyroModeDropdown;
+        private Button scopeDropdown;
+        private Button gyroModeDropdown;
+        private int gyroModeIndex;
         private Slider lookSlider;
         private Slider adsSlider;
         private Slider gyroSlider;
@@ -63,17 +63,15 @@ namespace Aaravali.Lite.UI
                 new Vector2(120f, 60f), new Vector2(0.5f, 1f));
             close.onClick.AddListener(() => panel.SetActive(false));
 
-            scopeDropdown = MakeDropdown(panel.transform, new Vector2(0f, -145f), ScopeNames);
-            scopeDropdown.onValueChanged.AddListener(SelectScope);
+            scopeDropdown = MakeButton(panel.transform, "OPTIC: TPP Camera", new Vector2(0f, -145f), new Vector2(650f, 68f), new Vector2(0.5f, 1f));
+            scopeDropdown.onClick.AddListener(() => { selectedScope = (selectedScope + 1) % ScopeNames.Length; scopeDropdown.GetComponentInChildren<TMP_Text>().text = "OPTIC: " + ScopeNames[selectedScope]; RefreshScopeValues(); });
 
             lookSlider = MakeSlider(panel.transform, "CAMERA / LOOK", -260f, out lookValue);
             adsSlider = MakeSlider(panel.transform, "ADS / FIRING", -410f, out adsValue);
             gyroSlider = MakeSlider(panel.transform, "GYROSCOPE", -560f, out gyroValue);
 
-            gyroModeDropdown = MakeDropdown(panel.transform, new Vector2(0f, -700f),
-                new[] { "Gyro Off", "Gyro Always On", "Gyro Scope Only" });
-            gyroModeDropdown.onValueChanged.AddListener(value =>
-                AimSensitivitySettings.SetGyroMode((GyroscopeMode)value));
+            gyroModeDropdown = MakeButton(panel.transform, "GYRO: OFF", new Vector2(0f, -700f), new Vector2(650f, 68f), new Vector2(0.5f, 1f));
+            gyroModeDropdown.onClick.AddListener(() => { gyroModeIndex = (gyroModeIndex + 1) % 3; AimSensitivitySettings.SetGyroMode((GyroscopeMode)gyroModeIndex); gyroModeDropdown.GetComponentInChildren<TMP_Text>().text = "GYRO: " + new[] { "OFF", "ALWAYS ON", "SCOPE ONLY" }[gyroModeIndex]; });
 
             scopeGyroButton = MakeButton(panel.transform, "SCOPE GYRO", new Vector2(-230f, -800f),
                 new Vector2(230f, 70f), new Vector2(0.5f, 1f));
@@ -111,7 +109,8 @@ namespace Aaravali.Lite.UI
             {
                 AimSensitivitySettings.ResetToDefaults();
                 scopeGyro = true; invertX = false; invertY = false;
-                gyroModeDropdown.SetValueWithoutNotify(0);
+                gyroModeIndex = 0;
+                gyroModeDropdown.GetComponentInChildren<TMP_Text>().text = "GYRO: OFF";
                 RefreshScopeValues();
                 RefreshToggleLabels();
             });
@@ -119,7 +118,9 @@ namespace Aaravali.Lite.UI
             scopeGyro = AimSensitivitySettings.ScopeGyroEnabled;
             invertX = AimSensitivitySettings.InvertGyroX;
             invertY = AimSensitivitySettings.InvertGyroY;
-            gyroModeDropdown.SetValueWithoutNotify((int)AimSensitivitySettings.GyroMode);
+            gyroModeIndex = (int)AimSensitivitySettings.GyroMode;
+            gyroModeDropdown.GetComponentInChildren<TMP_Text>().text = "GYRO: " + new[] { "OFF", "ALWAYS ON", "SCOPE ONLY" }[gyroModeIndex];
+            scopeDropdown.GetComponentInChildren<TMP_Text>().text = "OPTIC: " + ScopeNames[selectedScope];
             lookSlider.onValueChanged.AddListener(value => SetValue(0, value));
             adsSlider.onValueChanged.AddListener(value => SetValue(1, value));
             gyroSlider.onValueChanged.AddListener(value => SetValue(2, value));
@@ -140,6 +141,7 @@ namespace Aaravali.Lite.UI
             if (channel == 0) AimSensitivitySettings.SetLook(scope, value);
             else if (channel == 1) AimSensitivitySettings.SetAds(scope, value);
             else AimSensitivitySettings.SetGyro(scope, value);
+            UpdateValueLabels();
         }
 
         private void RefreshScopeValues()
@@ -203,25 +205,6 @@ namespace Aaravali.Lite.UI
             label.rectTransform.anchoredPosition = Vector2.zero;
             label.color = new Color(0.04f, 0.07f, 0.12f);
             return button;
-        }
-
-        private TMP_Dropdown MakeDropdown(Transform parent, Vector2 position, string[] options)
-        {
-            GameObject go = new GameObject("Settings_Selector", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(TMP_Dropdown));
-            go.transform.SetParent(parent, false);
-            RectTransform rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
-            rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = position;
-            rect.sizeDelta = new Vector2(650f, 68f);
-            Image image = go.GetComponent<Image>();
-            image.color = new Color(0.15f, 0.23f, 0.34f);
-            TMP_Dropdown dropdown = go.GetComponent<TMP_Dropdown>();
-            dropdown.targetGraphic = image;
-            dropdown.captionText = MakeText(go.transform, options[0], new Vector2(0f, -4f), new Vector2(610f, 60f), 22f);
-            dropdown.template = null;
-            dropdown.AddOptions(new List<string>(options));
-            return dropdown;
         }
 
         private Slider MakeSlider(Transform parent, string label, float y, out TMP_Text valueLabel)
