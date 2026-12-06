@@ -19,7 +19,8 @@ namespace Aaravali.Lite.UI
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (background == null || handle == null || ResolveMovementInput() == null) return;
+            HudDraggableControl hudControl = GetComponent<HudDraggableControl>();
+            if ((hudControl != null && hudControl.IsDraggable) || background == null || handle == null || ResolveMovementInput() == null) return;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     background, eventData.position, eventData.pressEventCamera, out Vector2 localPoint))
                 return;
