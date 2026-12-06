@@ -160,6 +160,16 @@ if setup_path.is_file():
         if contract not in setup_source:
             errors.append(f"One-click setup contract missing: {contract}")
 
+admission_path = ROOT / "Assets/Scripts/Network/DedicatedServerBootstrap.cs"
+if admission_path.is_file():
+    admission_source = admission_path.read_text(encoding="utf-8", errors="replace")
+    for contract in ["GetPayloadAllocationFromJsonAs<MatchmakingResults>",
+                     "expectedPlayerIds.Contains(playerId)", "TryValidatePlayerToken",
+                     "RSASignaturePadding.Pkcs1", "HashAlgorithmName.SHA256",
+                     "PlayerAuthJwksUrl", "claims.exp <= now"]:
+        if contract not in admission_source:
+            errors.append(f"Dedicated-server admission security contract missing: {contract}")
+
 transport_server_path = ROOT / "Assets/Scripts/Network/DedicatedServerBootstrap.cs"
 transport_client_path = ROOT / "Assets/Scripts/Network/MatchmakerClient.cs"
 if transport_server_path.is_file():
