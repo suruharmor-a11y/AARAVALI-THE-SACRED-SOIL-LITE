@@ -1,0 +1,201 @@
+#if UNITY_EDITOR
+using Aaravali.Lite.UI;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Aaravali.Lite.Editor
+{
+    /// <summary>Builds an Inspector-wired portrait online main menu using UGUI and TextMeshPro.</summary>
+    public static class AaravaliMenuBuilder
+    {
+        private const string CanvasName = "AARAVALI_ONLINE_MENU_CANVAS";
+
+        [MenuItem("Aaravali/Build Online Main Menu")]
+        public static void BuildOnlineMainMenu()
+        {
+            AaravaliWorldBuilder.EnsureNetworkingBootstrap();
+
+            GameObject old = GameObject.Find(CanvasName);
+            if (old != null) Undo.DestroyObjectImmediate(old);
+
+            EnsureEventSystem();
+
+            GameObject canvasObject = new GameObject(CanvasName,
+                typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Undo.RegisterCreatedObjectUndo(canvasObject, "Build Aaravali online menu");
+
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080f, 1920f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            GameObject panel = CreatePanel(canvasObject.transform, "Main_Menu_Panel",
+                new Vector2(900f, 1500f), new Color(0.025f, 0.065f, 0.12f, 0.96f));
+
+            CreateText(panel.transform, "Game_Title",
+                "AARAVALI\nTHE SACRED SOIL", new Vector2(0f, 570f),
+                new Vector2(780f, 190f), 58f, new Color(0.96f, 0.78f, 0.32f));
+
+            TMP_InputField displayName = CreateInput(panel.transform, "Player_Name_Input",
+                "PLAYER NAME", new Vector2(0f, 360f));
+            Button create = CreateButton(panel.transform, "Create_Room_Button",
+                "CREATE ONLINE ROOM", new Vector2(0f, 205f));
+            Button quickJoin = CreateButton(panel.transform, "Quick_Join_Button",
+                "QUICK JOIN", new Vector2(0f, 70f));
+            TMP_InputField lobbyCode = CreateInput(panel.transform, "Lobby_Code_Input",
+                "ENTER FRIEND ROOM CODE", new Vector2(0f, -75f));
+            Button joinCode = CreateButton(panel.transform, "Join_Code_Button",
+                "JOIN WITH CODE", new Vector2(0f, -210f));
+            TMP_Text status = CreateText(panel.transform, "Online_Status",
+                "CONNECTING TO ONLINE SERVICES...", new Vector2(0f, -365f),
+                new Vector2(760f, 150f), 26f, Color.white);
+            Button leave = CreateButton(panel.transform, "Leave_Room_Button",
+                "LEAVE ROOM", new Vector2(0f, -535f));
+
+            OnlineLobbyUI controller = panel.AddComponent<OnlineLobbyUI>();
+            var serialized = new SerializedObject(controller);
+            serialized.FindProperty("displayNameInput").objectReferenceValue = displayName;
+            serialized.FindProperty("lobbyCodeInput").objectReferenceValue = lobbyCode;
+            serialized.FindProperty("statusLabel").objectReferenceValue = status;
+            serialized.FindProperty("createButton").objectReferenceValue = create;
+            serialized.FindProperty("quickJoinButton").objectReferenceValue = quickJoin;
+            serialized.FindProperty("joinCodeButton").objectReferenceValue = joinCode;
+            serialized.FindProperty("leaveButton").objectReferenceValue = leave;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            EditorUtility.SetDirty(controller);
+            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+            Selection.activeGameObject = canvasObject;
+            Debug.Log("Aaravali online menu created. Save the scene, then connect its gameplay scene in Build Settings.");
+        }
+
+        private static void EnsureEventSystem()
+        {
+            if (Object.FindFirstObjectByType<EventSystem>() != null) return;
+            GameObject eventObject = new GameObject("Aaravali_EventSystem",
+                typeof(EventSystem), typeof(InputSystemUIInputModule));
+            Undo.RegisterCreatedObjectUndo(eventObject, "Create Aaravali EventSystem");
+            InputSystemUIInputModule input = eventObject.GetComponent<InputSystemUIInputModule>();
+            input.AssignDefaultActions();
+        }
+
+        private static GameObject CreatePanel(Transform parent, string name, Vector2 size, Color color)
+        {
+            GameObject panel = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            panel.transform.SetParent(parent, false);
+            RectTransform rect = panel.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = size;
+            rect.anchoredPosition = Vector2.zero;
+            panel.GetComponent<Image>().color = color;
+            return panel;
+        }
+
+        private static TMP_Text CreateText(Transform parent, string name, string value,
+            Vector2 position, Vector2 size, float fontSize, Color color)
+        {
+            GameObject textObject = new GameObject(name,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            textObject.transform.SetParent(parent, false);
+            RectTransform rect = textObject.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = size;
+            rect.anchoredPosition = position;
+
+            TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
+            text.text = value;
+            text.font = TMP_Settings.defaultFontAsset;
+            text.fontSize = fontSize;
+            text.color = color;
+            text.alignment = TextAlignmentOptions.Center;
+            text.enableWordWrapping = true;
+            return text;
+        }
+
+        private static TMP_InputField CreateInput(Transform parent, string name, string placeholder,
+            Vector2 position)
+        {
+            GameObject root = new GameObject(name,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(TMP_InputField));
+            root.transform.SetParent(parent, false);
+            RectTransform rootRect = root.GetComponent<RectTransform>();
+            rootRect.anchorMin = rootRect.anchorMax = new Vector2(0.5f, 0.5f);
+            rootRect.pivot = new Vector2(0.5f, 0.5f);
+            rootRect.sizeDelta = new Vector2(680f, 100f);
+            rootRect.anchoredPosition = position;
+            Image background = root.GetComponent<Image>();
+            background.color = new Color(0.08f, 0.14f, 0.22f, 1f);
+
+            GameObject viewportObject = new GameObject("Text_Viewport",
+                typeof(RectTransform), typeof(RectMask2D));
+            viewportObject.transform.SetParent(root.transform, false);
+            RectTransform viewport = viewportObject.GetComponent<RectTransform>();
+            viewport.anchorMin = Vector2.zero;
+            viewport.anchorMax = Vector2.one;
+            viewport.offsetMin = new Vector2(22f, 8f);
+            viewport.offsetMax = new Vector2(-22f, -8f);
+
+            TMP_Text text = CreateText(viewport, "Input_Text", string.Empty,
+                Vector2.zero, new Vector2(620f, 80f), 28f, Color.white);
+            RectTransform textRect = text.rectTransform;
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = Vector2.zero;
+            textRect.offsetMax = Vector2.zero;
+            text.alignment = TextAlignmentOptions.MidlineLeft;
+
+            TMP_Text placeholderText = CreateText(viewport, "Placeholder", placeholder,
+                Vector2.zero, new Vector2(620f, 80f), 26f, new Color(0.68f, 0.74f, 0.82f));
+            RectTransform placeholderRect = placeholderText.rectTransform;
+            placeholderRect.anchorMin = Vector2.zero;
+            placeholderRect.anchorMax = Vector2.one;
+            placeholderRect.offsetMin = Vector2.zero;
+            placeholderRect.offsetMax = Vector2.zero;
+            placeholderText.alignment = TextAlignmentOptions.MidlineLeft;
+
+            TMP_InputField input = root.GetComponent<TMP_InputField>();
+            input.textViewport = viewport;
+            input.textComponent = text;
+            input.placeholder = placeholderText;
+            input.targetGraphic = background;
+            input.contentType = TMP_InputField.ContentType.Standard;
+            return input;
+        }
+
+        private static Button CreateButton(Transform parent, string name, string label, Vector2 position)
+        {
+            GameObject root = new GameObject(name,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            root.transform.SetParent(parent, false);
+            RectTransform rect = root.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(680f, 100f);
+            rect.anchoredPosition = position;
+
+            Image image = root.GetComponent<Image>();
+            image.color = new Color(0.72f, 0.52f, 0.16f, 1f);
+            Button button = root.GetComponent<Button>();
+            button.targetGraphic = image;
+
+            TMP_Text text = CreateText(root.transform, "Label", label,
+                Vector2.zero, new Vector2(650f, 90f), 30f, new Color(0.04f, 0.07f, 0.12f));
+            text.rectTransform.anchorMin = Vector2.zero;
+            text.rectTransform.anchorMax = Vector2.one;
+            text.rectTransform.offsetMin = Vector2.zero;
+            text.rectTransform.offsetMax = Vector2.zero;
+            return button;
+        }
+    }
+}
+#endif
