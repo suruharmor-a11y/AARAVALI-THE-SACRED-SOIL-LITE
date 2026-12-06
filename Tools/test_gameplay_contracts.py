@@ -529,6 +529,8 @@ class GameplayContractTests(unittest.TestCase):
         vehicle = source("Assets/Scripts/Gameplay/NetworkVehicleController.cs")
         self.assertIn("health.IsEliminated.Value", movement)
         self.assertIn("driverHealth.IsEliminated.Value", vehicle)
+        self.assertIn("ResetStanceForVehicle()", vehicle)
+        self.assertIn("public void ResetStanceForVehicle()", movement)
         self.assertIn("matchState.Phase.Value != MatchPhase.InProgress", vehicle)
         self.assertIn("ReleaseDriver()", vehicle)
 
