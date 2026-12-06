@@ -176,7 +176,7 @@ namespace Aaravali.Lite.Gameplay
                         shooterSquadForVehicle.SquadId.Value == vehicleSquad.SquadId.Value)
                         return; // Preserve the same four-player squad friendly-fire rule for occupied vehicles.
                 }
-                vehicleTarget.ApplyDamageServer(Mathf.Max(0, settings.damagePerShot));
+                vehicleTarget.ApplyDamageServer(Mathf.Max(0, settings.damagePerShot), OwnerClientId);
                 return;
             }
 
