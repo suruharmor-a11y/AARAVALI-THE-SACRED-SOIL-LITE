@@ -25,6 +25,12 @@ namespace Aaravali.Lite.Gameplay
             0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         private float standingHeight;
         private Vector3 standingCenter;
+        private float lastInputReceivedAt = -100f;
+        private float lastStanceReceivedAt = -100f;
+        private const float InputRpcInterval = 1f / 30f;
+        private const float StanceRpcInterval = 1f / 20f;
+        private const float InputTimeout = 0.30f;
+        private const float MovementTolerance = 0.45f;
 
         public bool IsSprinting => sprinting;
         public bool IsCrouched => crouched;
@@ -52,6 +58,8 @@ namespace Aaravali.Lite.Gameplay
                 crouched = false;
                 prone = false;
                 peekDirection = 0;
+                lastInputReceivedAt = Time.time;
+                lastStanceReceivedAt = Time.time;
             }
         }
 
@@ -64,7 +72,8 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SubmitStanceRpc(bool run, bool isCrouched, bool isProne, sbyte peek)
         {
-            if (!IsServer || !IsSpawned) return;
+            if (!IsServer || !IsSpawned || Time.time - lastStanceReceivedAt < StanceRpcInterval) return;
+            lastStanceReceivedAt = Time.time;
             prone = isProne;
             crouched = !prone && isCrouched;
             sprinting = run && !crouched && !prone;
@@ -89,8 +98,10 @@ namespace Aaravali.Lite.Gameplay
         {
             if (!IsServer || !IsSpawned || float.IsNaN(move.x) || float.IsNaN(move.y) ||
                 float.IsInfinity(move.x) || float.IsInfinity(move.y) ||
-                float.IsNaN(yaw) || float.IsInfinity(yaw))
+                float.IsNaN(yaw) || float.IsInfinity(yaw) || move.sqrMagnitude > 1.10f)
                 return;
+            if (Time.time - lastInputReceivedAt < InputRpcInterval) return;
+            lastInputReceivedAt = Time.time;
             serverMoveInput = Vector2.ClampMagnitude(move, 1f);
             serverYaw = Mathf.Repeat(yaw, 360f);
             jumpRequested |= jump;
@@ -99,6 +110,12 @@ namespace Aaravali.Lite.Gameplay
         private void Update()
         {
             if (!IsServer || !IsSpawned || controller == null || !controller.enabled) return;
+
+            if (Time.time - lastInputReceivedAt > InputTimeout)
+            {
+                serverMoveInput = Vector2.zero;
+                jumpRequested = false;
+            }
 
             Quaternion targetRotation = Quaternion.Euler(0f, serverYaw, 0f);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation,
@@ -112,7 +129,22 @@ namespace Aaravali.Lite.Gameplay
 
             Vector3 planar = transform.forward * serverMoveInput.y + transform.right * serverMoveInput.x;
             float stanceSpeed = prone ? moveSpeed * 0.22f : crouched ? moveSpeed * 0.48f : sprinting ? moveSpeed * 1.45f : moveSpeed;
-            controller.Move((planar * stanceSpeed + Vector3.up * verticalVelocity) * Time.deltaTime);
+            Vector3 beforeMove = transform.position;
+            float frameDelta = Mathf.Clamp(Time.deltaTime, 0f, 0.1f);
+            controller.Move((planar * stanceSpeed + Vector3.up * verticalVelocity) * frameDelta);
+            Vector3 displacement = transform.position - beforeMove;
+            Vector3 planarDisplacement = new Vector3(displacement.x, 0f, displacement.z);
+            float allowedPlanarDistance = Mathf.Min(moveSpeed * 1.5f, stanceSpeed) * frameDelta + MovementTolerance;
+            if (planarDisplacement.sqrMagnitude > allowedPlanarDistance * allowedPlanarDistance)
+            {
+                // Never trust a client-reported position. Revert only impossible server-side displacement;
+                // normal slopes and CharacterController step offsets remain handled by Unity physics.
+                controller.enabled = false;
+                transform.position = beforeMove;
+                controller.enabled = true;
+                serverMoveInput = Vector2.zero;
+                Debug.LogWarning($"[AntiCheat] Reverted abnormal server movement displacement for client {OwnerClientId}.");
+            }
         }
     }
 }
