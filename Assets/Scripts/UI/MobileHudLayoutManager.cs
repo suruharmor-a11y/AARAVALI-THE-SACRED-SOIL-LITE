@@ -139,7 +139,11 @@ namespace Aaravali.Lite.UI
         {
             editMode = enabled;
             foreach (HudDraggableControl control in controls)
+            {
                 control.SetDraggable(enabled);
+                Button button = control.GetComponent<Button>();
+                if (button != null) button.interactable = !enabled;
+            }
             if (status != null) status.text = enabled ? "EDIT: ON" : "EDIT: OFF";
         }
 
