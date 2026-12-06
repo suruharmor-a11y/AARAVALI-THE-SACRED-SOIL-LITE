@@ -117,6 +117,8 @@ namespace Aaravali.Lite.Editor
                 new Vector2(-390f, 600f), new Vector2(210f, 100f), new Vector2(1f, 0f));
             Button aimButton = CreateButton(canvasObject.transform, "Aim_Toggle_Button", "AIM / SCOPE",
                 new Vector2(-170f, 600f), new Vector2(185f, 110f), new Vector2(1f, 0f));
+            Button opticButton = CreateButton(canvasObject.transform, "Optic_Cycle_Button", "NEXT OPTIC",
+                new Vector2(-390f, 745f), new Vector2(210f, 100f), new Vector2(1f, 0f));
 
             UnityEventTools.AddPersistentListener(fireButton.onClick, combat.FirePressed);
             UnityEventTools.AddPersistentListener(reloadButton.onClick, combat.ReloadPressed);
@@ -124,6 +126,7 @@ namespace Aaravali.Lite.Editor
             UnityEventTools.AddPersistentListener(jumpButton.onClick, jump.JumpPressed);
             UnityEventTools.AddPersistentListener(weaponButton.onClick, combat.NextWeaponPressed);
             UnityEventTools.AddPersistentListener(aimButton.onClick, aim.AimPressed);
+            UnityEventTools.AddPersistentListener(opticButton.onClick, aim.NextScopePressed);
 
             EditorUtility.SetDirty(canvasObject);
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
