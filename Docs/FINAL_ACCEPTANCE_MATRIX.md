@@ -10,7 +10,7 @@
 | Lobby/Relay | Relay-backed Lobby create/quick-join/invite-code source and Lobby UI controller; no Unity Dashboard or device test evidence | Source only; not service-tested |
 | Combat and player lifecycle | Server RPC hitscan requests, ammo/reload state, health/armor, per-player elimination placement, spawn assignment and match winner source | Source foundation; not PlayMode-tested |
 | Safe zone | Server-side radius shrink, horizontal distance checks, fractional damage and throttled radius replication | Source foundation; not PlayMode-tested |
-| Dedicated server | 60-player target remains a future dedicated-server deployment path; Relay host is capped at 16 | Not ready |
+| Dedicated server | Unity Multiplay allocation/deallocation bootstrap, SQP updates and 60-connection approval cap source added; no fleet/build deployment or Matchmaker allocation test | Source foundation; not deployed or load-tested |
 | World/map/art | Procedural 1.2 km Aravalli terrain and greybox generator source with village blocks, rock outcrops, dirt roads, 60 spawn markers and 36 loot pickups; generator has not been run in Unity and art is prototype geometry | Partial tooling; final world/art not ready |
 | Mobile UI/controls | Online Lobby UI controller, TMP HUD presenter and button-callable movement/fire/reload/loot bridges exist; UGUI virtual joystick and touch-look handler scripts exist but no authored Canvas/layout, menus or settings integration | Partial source; Unity scene wiring required |
 | Android APK | No APK artifact | Not built |
