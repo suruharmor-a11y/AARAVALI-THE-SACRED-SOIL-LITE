@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Multiplay;
+using UnityEngine.SceneManagement;
 #endif
 
 namespace Aaravali.Lite.Network
@@ -41,6 +42,7 @@ namespace Aaravali.Lite.Network
                 if (!services.IsReady)
                     throw new InvalidOperationException("Unity Gaming Services initialization failed.");
 
+                await EnsureGameplaySceneLoadedAsync();
                 networkManager = NetworkManager.Singleton;
                 if (networkManager == null)
                     throw new InvalidOperationException("NetworkManager is missing from the dedicated server scene.");
@@ -78,6 +80,17 @@ namespace Aaravali.Lite.Network
             {
                 startupInProgress = false;
             }
+        }
+
+        private static async Task EnsureGameplaySceneLoadedAsync()
+        {
+            const string gameplayScene = "03_BattleRoyale_Aravalli";
+            if (SceneManager.GetActiveScene().name == gameplayScene) return;
+
+            AsyncOperation load = SceneManager.LoadSceneAsync(gameplayScene, LoadSceneMode.Single);
+            if (load == null)
+                throw new InvalidOperationException($"Could not load dedicated-server scene {gameplayScene}.");
+            while (!load.isDone) await Task.Yield();
         }
 
         private void Update()
