@@ -146,6 +146,13 @@ namespace Aaravali.Lite.Network
                 return;
             }
 
+            bool alreadyReserved = reservedClientIds.Contains(request.ClientNetworkId);
+            if (!alreadyReserved && reservedClientIds.Count >= MaximumPlayers)
+            {
+                response.Reason = "AARAVALI match is full.";
+                return;
+            }
+
             ConnectionAuthPayload payload;
             try
             {
