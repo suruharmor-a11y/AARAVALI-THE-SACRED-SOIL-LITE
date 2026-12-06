@@ -185,14 +185,6 @@ namespace Aaravali.Lite.Network
                 return;
             }
 
-            bool alreadyReserved = reservedClientIds.Contains(request.ClientNetworkId);
-            bool hasCapacity = alreadyReserved || reservedClientIds.Count < MaximumPlayers;
-            if (!hasCapacity)
-            {
-                response.Reason = "AARAVALI match is full.";
-                return;
-            }
-
             // Keep NGO's approval pending while Unity Authentication confirms that this
             // signed token belongs to the claimed Player ID and the account is not disabled.
             reservedClientIds.Add(request.ClientNetworkId);
