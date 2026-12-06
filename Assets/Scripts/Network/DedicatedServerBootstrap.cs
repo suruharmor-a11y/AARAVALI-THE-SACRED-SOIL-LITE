@@ -161,13 +161,23 @@ namespace Aaravali.Lite.Network
                 if (networkManager != null && networkManager.IsListening)
                     networkManager.Shutdown();
                 serverStarted = false;
+                await ReloadGameplaySceneAsync();
                 if (multiplay != null) await multiplay.ReadyServerForPlayersAsync();
-                Debug.Log("[Aaravali Dedicated Server] Allocation released; process returned to ready pool.");
+                Debug.Log("[Aaravali Dedicated Server] Allocation released; world reset and process returned to ready pool.");
             }
             catch (Exception ex)
             {
                 Debug.LogError($"[Aaravali Dedicated Server] Deallocation cleanup failed: {ex}");
             }
+        }
+
+        private static async Task ReloadGameplaySceneAsync()
+        {
+            const string gameplayScene = "03_BattleRoyale_Aravalli";
+            AsyncOperation load = SceneManager.LoadSceneAsync(gameplayScene, LoadSceneMode.Single);
+            if (load == null)
+                throw new InvalidOperationException($"Could not reset dedicated-server scene {gameplayScene}.");
+            while (!load.isDone) await Task.Yield();
         }
 
         private void HandleMultiplayError(MultiplayError error)
