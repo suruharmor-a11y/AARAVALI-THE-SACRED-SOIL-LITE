@@ -7,12 +7,12 @@
 | Static source validation | GitHub Actions runs Python source integrity and gameplay contract tests | Static checks only |
 | Unity compilation | No Unity Editor compile log | Not tested |
 | Scene/prefab integrity | Editor generator source can create terrain, 60 spawn markers, NetworkManager/UnityTransport, capsule player prefab and gameplay NetworkObjects; generator has not been executed in Unity | Partial tooling; Editor execution/inspection required |
-| Lobby/Relay | Relay-backed Lobby create/quick-join source; no Unity Dashboard or device test evidence | Source only; not service-tested |
+| Lobby/Relay | Relay-backed Lobby create/quick-join/invite-code source and Lobby UI controller; no Unity Dashboard or device test evidence | Source only; not service-tested |
 | Combat and player lifecycle | Server RPC hitscan requests, ammo/reload state, health/armor, per-player elimination placement, spawn assignment and match winner source | Source foundation; not PlayMode-tested |
 | Safe zone | Server-side radius shrink, horizontal distance checks, fractional damage and throttled radius replication | Source foundation; not PlayMode-tested |
 | Dedicated server | 60-player target remains a future dedicated-server deployment path; Relay host is capped at 16 | Not ready |
 | World/map/art | Procedural 1.2 km Aravalli terrain and greybox generator source with village blocks, rock outcrops, dirt roads and 60 spawn markers; generator has not been run in Unity and art is prototype geometry | Partial tooling; final world/art not ready |
-| Mobile UI/controls | TMP HUD presenter plus button-callable movement, fire/reload and loot bridges exist; no authored Canvas, virtual joystick, camera rig, menus or settings integration | Partial source; Unity scene wiring required |
+| Mobile UI/controls | Online Lobby UI controller, TMP HUD presenter and button-callable movement/fire/reload/loot bridges exist; no authored Canvas, virtual joystick, camera rig, menus or settings integration | Partial source; Unity scene wiring required |
 | Android APK | No APK artifact | Not built |
 | Two-device multiplayer | No device test report | Not tested |
 | 60-client capacity | No 60-client run or telemetry | Not proven |
