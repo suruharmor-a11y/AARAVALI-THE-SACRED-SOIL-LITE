@@ -111,6 +111,44 @@ namespace Aaravali.Lite.Editor
                     errors.Add("Wildlife agent " + animal.name + " requires NetworkTransform.");
             }
 
+            NetworkVehicleController[] vehicles =
+                Object.FindObjectsByType<NetworkVehicleController>(FindObjectsSortMode.None);
+            if (vehicles.Length < 1)
+                warnings.Add("No generated network vehicles found; regenerate the Aravalli greybox world.");
+            foreach (NetworkVehicleController vehicle in vehicles)
+            {
+                if (vehicle.GetComponent<NetworkObject>() == null)
+                    errors.Add("Vehicle " + vehicle.name + " requires NetworkObject.");
+                if (vehicle.GetComponent<NetworkTransform>() == null)
+                    errors.Add("Vehicle " + vehicle.name + " requires NetworkTransform.");
+                if (vehicle.GetComponent<NetworkRigidbody>() == null)
+                    errors.Add("Vehicle " + vehicle.name + " requires NetworkRigidbody.");
+            }
+
+            NetworkDoorInteractable[] doors =
+                Object.FindObjectsByType<NetworkDoorInteractable>(FindObjectsSortMode.None);
+            if (doors.Length < 1)
+                warnings.Add("No generated network doors found; regenerate the Aravalli greybox world.");
+            foreach (NetworkDoorInteractable door in doors)
+            {
+                if (door.GetComponent<NetworkObject>() == null)
+                    errors.Add("Door " + door.name + " requires NetworkObject.");
+                if (door.GetComponent<NetworkTransform>() == null)
+                    errors.Add("Door " + door.name + " requires NetworkTransform.");
+            }
+
+            if (SceneManager.GetActiveScene().name.Contains("BattleRoyale"))
+            {
+                if (Object.FindFirstObjectByType<MobileHudLayoutManager>() == null)
+                    warnings.Add("MobileHudLayoutManager is missing; rebuild the gameplay HUD.");
+                if (Object.FindFirstObjectByType<AimSensitivityPanel>() == null)
+                    warnings.Add("AimSensitivityPanel is missing; rebuild the gameplay HUD.");
+                if (Object.FindFirstObjectByType<MobileFireButtonSettings>() == null)
+                    warnings.Add("Tap/hold fire settings are missing; rebuild the gameplay HUD.");
+                if (Object.FindFirstObjectByType<MobileVehicleInput>() == null)
+                    warnings.Add("Vehicle enter/exit controls are missing; rebuild the gameplay HUD.");
+            }
+
             string sceneName = SceneManager.GetActiveScene().name;
             string report = $"Scene: {sceneName}\nErrors: {errors.Count}\nWarnings: {warnings.Count}";
             foreach (string error in errors) Debug.LogError("[Aaravali Validator] " + error);
