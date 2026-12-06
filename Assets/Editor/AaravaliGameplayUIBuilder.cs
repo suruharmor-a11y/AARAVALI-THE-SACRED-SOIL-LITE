@@ -104,6 +104,7 @@ namespace Aaravali.Lite.Editor
             aimSerialized.ApplyModifiedPropertiesWithoutUndo();
             canvasObject.AddComponent<AimSensitivitySettingsBridge>();
             canvasObject.AddComponent<AimSensitivityPanel>();
+            canvasObject.AddComponent<MobileHudLayoutManager>();
 
             Button fireButton = CreateButton(canvasObject.transform, "Fire_Button", "FIRE",
                 new Vector2(-170f, 250f), new Vector2(185f, 185f), new Vector2(1f, 0f));
