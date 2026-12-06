@@ -152,6 +152,12 @@ namespace Aaravali.Lite.Network
                 UnityTransport transport = networkManager.GetComponent<UnityTransport>();
                 if (transport == null) throw new InvalidOperationException("UnityTransport is missing.");
 
+                string serverCertificate = Environment.GetEnvironmentVariable("ARAVALI_SERVER_CERTIFICATE_PEM");
+                string serverPrivateKey = Environment.GetEnvironmentVariable("ARAVALI_SERVER_PRIVATE_KEY_PEM");
+                if (string.IsNullOrWhiteSpace(serverCertificate) || string.IsNullOrWhiteSpace(serverPrivateKey))
+                    throw new InvalidOperationException("Secure DTLS certificate/key environment variables are missing; refusing plaintext dedicated-server startup.");
+                transport.SetServerSecrets(serverCertificate, serverPrivateKey);
+                transport.UseEncryption = true;
                 transport.SetConnectionData("0.0.0.0", config.Port, "0.0.0.0");
                 if (!networkManager.StartServer())
                     throw new InvalidOperationException("Netcode failed to start the dedicated server.");
