@@ -15,13 +15,14 @@ namespace Aaravali.Lite.UI
 
         public void OnPointerDown(PointerEventData eventData)
         {
+            if (GetComponent<HudDraggableControl>() != null && GetComponent<HudDraggableControl>().IsDraggable) return;
             previousPosition = eventData.position;
             tracking = true;
         }
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (!tracking || ResolveMovementInput() == null) return;
+            if (!tracking || (GetComponent<HudDraggableControl>() != null && GetComponent<HudDraggableControl>().IsDraggable) || ResolveMovementInput() == null) return;
             Vector2 delta = (eventData.position - previousPosition) * sensitivity;
             previousPosition = eventData.position;
             movementInput.SetLookInput(delta);
