@@ -47,6 +47,14 @@ namespace Aaravali.Lite.Editor
                         errors.Add("Player prefab is missing PlayerStateSync.");
                     if (playerPrefab.GetComponent<PlayerCombatSystem>() == null)
                         errors.Add("Player prefab is missing PlayerCombatSystem.");
+                    if (playerPrefab.GetComponent<NetworkPlayerMovement>() == null)
+                        errors.Add("Player prefab is missing NetworkPlayerMovement.");
+                    if (playerPrefab.GetComponent<CharacterController>() == null)
+                        errors.Add("Player prefab is missing CharacterController.");
+                    if (playerPrefab.GetComponent<MobilePlayerMovementInput>() == null)
+                        warnings.Add("Player prefab has no MobilePlayerMovementInput bridge.");
+                    if (playerPrefab.GetComponent<MobileCombatInput>() == null)
+                        warnings.Add("Player prefab has no MobileCombatInput bridge.");
                     if (playerPrefab.GetComponent<NetworkTransform>() == null)
                         warnings.Add("Player prefab has no NetworkTransform; server spawn placement may not replicate.");
                 }
