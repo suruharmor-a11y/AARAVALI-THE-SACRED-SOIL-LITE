@@ -4,6 +4,7 @@ using Aaravali.Lite.Gameplay;
 using Aaravali.Lite.Network;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
+using Unity.Netcode.Components;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
