@@ -31,6 +31,13 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("Mathf.FloorToInt(carry)", code)
         self.assertIn("health.ApplyDamageServer(damage)", code)
 
+    def test_loot_pickups_are_server_validated_and_distance_checked(self):
+        code = source("Assets/Scripts/Gameplay/WorldLootPickup.cs")
+        self.assertIn("[Rpc(SendTo.Server)]", code)
+        self.assertIn("rpcParams.Receive.SenderClientId", code)
+        self.assertIn("Vector3.Distance", code)
+        self.assertIn("NetworkObject.Despawn(true)", code)
+
     def test_elimination_updates_alive_state(self):
         code = source("Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs")
         self.assertIn("IsEliminated.Value = true", code)
