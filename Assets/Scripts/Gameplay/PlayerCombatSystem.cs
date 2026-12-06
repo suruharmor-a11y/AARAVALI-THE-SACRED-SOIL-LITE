@@ -200,9 +200,6 @@ namespace Aaravali.Lite.Gameplay
             if (!IsServer || !IsSpawned || IsReloading.Value || weaponLoadout == null || weaponLoadout.Length < 2 ||
                 Time.time < nextWeaponSwitchTime)
                 return;
-            PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
-            if (health == null || health.IsEliminated.Value) return;
-
             CharacterController playerController = GetComponent<CharacterController>();
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
             if (health == null || health.IsEliminated.Value || playerController == null || !playerController.enabled) return;
