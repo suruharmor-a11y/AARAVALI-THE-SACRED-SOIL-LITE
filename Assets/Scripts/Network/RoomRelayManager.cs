@@ -51,6 +51,7 @@ namespace Aaravali.Lite.Network
 
                 Allocation allocation = await RelayService.Instance.CreateAllocationAsync(capacity - 1);
                 string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+                transport.UseEncryption = false; // RelayServerData selects its own DTLS mode.
                 transport.SetRelayServerData(new RelayServerData(allocation, "dtls"));
 
                 var options = new CreateLobbyOptions
