@@ -39,6 +39,7 @@ for scene in ["01_MainMenu", "02_Lobby", "03_BattleRoyale_Aravalli"]:
 
 required_scripts = [
     "Assets/Editor/AaravaliProjectValidator.cs",
+    "Assets/Editor/AaravaliWorldBuilder.cs",
     "Assets/Scripts/Network/UnityServicesBootstrap.cs",
     "Assets/Scripts/Network/PlayerStateSync.cs",
     "Assets/Scripts/Network/RoomRelayManager.cs",
