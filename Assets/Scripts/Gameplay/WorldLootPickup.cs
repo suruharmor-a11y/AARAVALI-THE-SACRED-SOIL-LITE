@@ -44,12 +44,21 @@ namespace Aaravali.Lite.Gameplay
                 Vector3.Distance(player.transform.position, transform.position) > pickupRange)
                 return;
 
+            PlayerHealthArmorSystem playerHealth = player.GetComponent<PlayerHealthArmorSystem>();
+            if (playerHealth == null || playerHealth.IsEliminated.Value) return;
+
+            Vector3 sightOrigin = player.transform.position + Vector3.up * 1.35f;
+            Vector3 sightDelta = transform.position - sightOrigin;
+            if (Physics.Raycast(sightOrigin, sightDelta.normalized, out RaycastHit obstruction,
+                    sightDelta.magnitude, ~0, QueryTriggerInteraction.Ignore))
+                return;
+
             bool applied = false;
             switch (pickupType)
             {
                 case LootPickupType.Ammunition:
                     PlayerCombatSystem combat = player.GetComponent<PlayerCombatSystem>();
-                    if (combat != null)
+                    if (combat != null && combat.ReserveAmmo.Value < 999)
                     {
                         combat.AddReserveAmmoServer(amount);
                         applied = true;
@@ -57,9 +66,8 @@ namespace Aaravali.Lite.Gameplay
                     break;
 
                 case LootPickupType.Armor:
-                    PlayerHealthArmorSystem armorTarget = player.GetComponent<PlayerHealthArmorSystem>();
-                    if (armorTarget != null && !armorTarget.IsEliminated.Value &&
-                        armorTarget.Armor.Value < armorTarget.MaximumArmor)
+                    PlayerHealthArmorSystem armorTarget = playerHealth;
+                    if (armorTarget.Armor.Value < armorTarget.MaximumArmor)
                     {
                         armorTarget.AddArmorServer(amount);
                         applied = true;
@@ -67,9 +75,8 @@ namespace Aaravali.Lite.Gameplay
                     break;
 
                 case LootPickupType.Health:
-                    PlayerHealthArmorSystem healthTarget = player.GetComponent<PlayerHealthArmorSystem>();
-                    if (healthTarget != null && !healthTarget.IsEliminated.Value &&
-                        healthTarget.Health.Value < healthTarget.MaximumHealth)
+                    PlayerHealthArmorSystem healthTarget = playerHealth;
+                    if (healthTarget.Health.Value < healthTarget.MaximumHealth)
                     {
                         healthTarget.AddHealthServer(amount);
                         applied = true;
