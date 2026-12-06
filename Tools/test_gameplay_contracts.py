@@ -329,6 +329,8 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("TimeSpan.FromSeconds(25)", code)
         self.assertIn("Task.WhenAny", code)
         self.assertIn("DeleteTicketAsync", code)
+        self.assertIn("MaximumSearchDuration = TimeSpan.FromMinutes(2)", code)
+        self.assertIn("searchTimer.Elapsed >= MaximumSearchDuration", code)
 
     def test_main_menu_exposes_matchmaking_and_cancel_buttons(self):
         menu = source("Assets/Editor/AaravaliMenuBuilder.cs")
