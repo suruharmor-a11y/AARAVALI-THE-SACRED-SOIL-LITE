@@ -19,6 +19,7 @@ namespace Aaravali.Lite.Gameplay
         private float yaw;
         private float bodyYaw;
         private bool freeLook;
+        private bool returningFromFreeLook;
         private float pitch = 12f;
         private Vector2 pendingLook;
         private AimScopeLevel activeScope = AimScopeLevel.ThirdPerson;
@@ -32,8 +33,17 @@ namespace Aaravali.Lite.Gameplay
 
         public void SetFreeLook(bool enabled)
         {
-            freeLook = enabled;
-            if (!enabled) bodyYaw = yaw;
+            if (enabled)
+            {
+                bodyYaw = yaw;
+                freeLook = true;
+                returningFromFreeLook = false;
+            }
+            else
+            {
+                freeLook = false;
+                returningFromFreeLook = true;
+            }
         }
         public AimScopeLevel ActiveScopeLevel => activeScope;
         public bool IsAiming => isAiming;
@@ -110,11 +120,19 @@ namespace Aaravali.Lite.Gameplay
             }
 
             yaw += lookDelta.x;
-            if (!freeLook) bodyYaw = yaw;
-            else if (!Input.GetMouseButton(0) && !Application.isMobilePlatform)
-                bodyYaw = yaw;
             if (!freeLook)
-                yaw = Mathf.LerpAngle(yaw, bodyYaw, 1f - Mathf.Exp(-8f * Time.unscaledDeltaTime));
+            {
+                if (returningFromFreeLook)
+                {
+                    yaw = Mathf.LerpAngle(yaw, bodyYaw, 1f - Mathf.Exp(-8f * Time.unscaledDeltaTime));
+                    if (Mathf.Abs(Mathf.DeltaAngle(yaw, bodyYaw)) < 0.25f)
+                    {
+                        yaw = bodyYaw;
+                        returningFromFreeLook = false;
+                    }
+                }
+                else bodyYaw = yaw;
+            }
             pitch = Mathf.Clamp(pitch - lookDelta.y, minimumPitch, maximumPitch);
 
             Vector3 pivot = transform.position + Vector3.up * height;
