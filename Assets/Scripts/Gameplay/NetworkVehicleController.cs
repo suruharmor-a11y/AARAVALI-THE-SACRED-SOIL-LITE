@@ -66,6 +66,12 @@ namespace Aaravali.Lite.Gameplay
                 Vector3.Distance(player.transform.position, transform.position) > enterDistance) return;
             CharacterController capsule = player.GetComponent<CharacterController>();
             if (capsule == null || !capsule.enabled) return;
+            Vector3 eye = player.transform.position + Vector3.up * 1.35f;
+            Vector3 vehicleTarget = transform.position + Vector3.up * 0.55f;
+            Vector3 sight = vehicleTarget - eye;
+            if (Physics.Raycast(eye, sight.normalized, out RaycastHit obstruction,
+                    sight.magnitude, ~0, QueryTriggerInteraction.Ignore) &&
+                obstruction.collider.GetComponentInParent<NetworkVehicleController>() != this) return;
 
             driverPlayer = player;
             DriverClientId.Value = sender;
@@ -139,6 +145,14 @@ namespace Aaravali.Lite.Gameplay
                 CharacterController capsule = driverPlayer.GetComponent<CharacterController>();
                 Transform exit = exitPoint != null ? exitPoint : transform;
                 Vector3 position = exit.position + (exitPoint == null ? transform.right * 2f : Vector3.zero);
+                if (capsule != null)
+                {
+                    float radius = Mathf.Max(0.1f, capsule.radius * 0.9f);
+                    Vector3 bottom = position + Vector3.up * radius;
+                    Vector3 top = position + Vector3.up * Mathf.Max(radius, capsule.height - radius);
+                    if (Physics.CheckCapsule(bottom, top, radius, ~0, QueryTriggerInteraction.Ignore))
+                        return; // Stay seated rather than ejecting through a wall or solid obstacle.
+                }
                 driverPlayer.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
                 if (capsule != null) capsule.enabled = true;
             }
