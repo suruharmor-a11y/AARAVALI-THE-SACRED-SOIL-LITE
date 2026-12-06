@@ -21,19 +21,22 @@ The working branch contains an initial online Battle Royale source foundation un
 - Mobile UI button bridges for fire, reload and loot pickup.
 
 ## Unity Editor tooling
-- `Aaravali/Generate Aravalli Greybox World` creates a procedural 1.2 km terrain, village blockout, rock outcrops, dirt-road blockout, 60 spawn markers, registered ammo/armor/health loot prefabs and 36 scattered loot pickups, NetworkManager/UnityTransport, a registered capsule player prefab with CharacterController, movement and camera scripts, and scene NetworkObjects for spawn, zone and match managers. It is a greybox, not final art.
+- `Aaravali/Build Online Main Menu` creates the persistent NetworkManager/UnityTransport root, services and Relay managers, a registered capsule player prefab with CharacterController/movement/camera components, EventSystem and a working create/quick-join/invite-code/leave menu.
+- `Aaravali/Generate Aravalli Greybox World` creates a procedural 1.2 km terrain, village blockout, rock outcrops, dirt-road blockout, 60 spawn markers, registered ammo/armor/health loot prefabs and 36 scattered scene pickups, plus scene NetworkObjects for spawn, zone and match managers. It is a greybox, not final art.
 - `Aaravali/Validate Active Scene Setup` audits the active scene's NetworkManager, transport, player prefab components and gameplay managers.
 
 ## Integration still required
 1. Open with the Unity version recorded in `ProjectSettings/ProjectVersion.txt` and restore packages.
-2. Create and configure a NetworkManager with UnityTransport, a registered player NetworkObject prefab and server-authoritative NetworkTransform.
-3. The world generator creates a capsule player prefab with NetworkObject, NetworkTransform, CharacterController, health/armor, player state, combat and mobile input components. Inspect it and add final character art/animation/camera.
-4. The world generator creates scene NetworkObjects for MatchStateManager, BattleRoyaleZoneController and BattleRoyaleSpawnManager, and assigns 60 spawn transforms. Inspect their serialized values and tune them to the final map.
-5. Create networked loot prefabs with NetworkObject, collider and WorldLootPickup; register them for spawning.
+2. Open `01_MainMenu` and run `Aaravali > Build Online Main Menu`; save the scene. This creates the single persistent NetworkManager root and menu UI.
+3. Open `03_BattleRoyale_Aravalli` and run `Aaravali > Generate Aravalli Greybox World`; save the scene. Do not add a second NetworkManager to this gameplay scene.
+4. Inspect the generated player prefab and server-authoritative NetworkTransform; add final character art, animation and camera polish.
+5. Inspect the generated scene NetworkObjects, spawn transforms, safe-zone radius and loot placements.
+6. Build the gameplay Canvas and wire the HUD, virtual joystick, touch-look, jump, fire, reload and pickup controls.
+7. Confirm the host menu scene loads the gameplay scene through NGO scene management; test clients joining from the menu.
 6. Build the online menu Canvas and assign fields/buttons to OnlineLobbyUI; build the gameplay Canvas and assign TMP labels to BattleRoyaleHUD; wire joystick/look/jump/fire/reload/pickup controls to the mobile input bridge methods.
-7. Configure Unity Dashboard project linkage, Authentication, Lobby and Relay; perform two-device tests.
-8. Author the complete Aravalli map, player visuals/animation, weapons, loot distribution, audio, menus, settings, touch movement/aim, Android build and optimization.
-9. Link the Unity project to a Multiplay fleet/build configuration, deploy a Linux Dedicated Server build, configure Matchmaker allocations and verify server readiness, deallocation and two-device joins. The source bootstrap is present, but deployment and load testing remain unverified.
+9. Deploy a Linux Dedicated Server build, configure Matchmaker allocation and perform two-device/60-client tests.
+10. Replace greybox geometry with final Aravalli art; add full weapons/animation/audio, settings, optimization and Android release signing.
+11. Verify server readiness/deallocation, two-device joins and 60-client capacity. The source bootstrap is present, but deployment and load testing remain unverified.
 
 ## Verification boundary
 
