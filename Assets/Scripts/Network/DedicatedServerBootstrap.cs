@@ -31,6 +31,7 @@ namespace Aaravali.Lite.Network
         private bool serverStarted;
         private bool startupInProgress;
         private bool serverStartInProgress;
+        private bool expectedMatchPlayersLoaded;
         private readonly HashSet<ulong> reservedClientIds = new();
         private readonly HashSet<string> expectedPlayerIds = new(StringComparer.Ordinal);
         private readonly HashSet<string> admittedPlayerIds = new(StringComparer.Ordinal);
@@ -183,6 +184,7 @@ namespace Aaravali.Lite.Network
 
         private async Task LoadExpectedMatchPlayersAsync()
         {
+            if (expectedMatchPlayersLoaded) return;
             MatchmakingResults results = await multiplay.GetPayloadAllocationFromJsonAs<MatchmakingResults>();
             List<Unity.Services.Matchmaker.Models.Player> players = results?.MatchProperties?.Players;
             if (players == null || players.Count == 0 || players.Count > MaximumPlayers)
@@ -195,6 +197,7 @@ namespace Aaravali.Lite.Network
                     !expectedPlayerIds.Add(player.Id))
                     throw new InvalidOperationException("Matchmaker payload contains an invalid or duplicate player identity.");
             }
+            expectedMatchPlayersLoaded = true;
         }
 
         private async Task RefreshPlayerAuthSigningKeysAsync()
@@ -369,6 +372,7 @@ namespace Aaravali.Lite.Network
                 serverStarted = false;
                 reservedClientIds.Clear();
                 expectedPlayerIds.Clear();
+                expectedMatchPlayersLoaded = false;
                 admittedPlayerIds.Clear();
                 authenticatedPlayerIdsByClientId.Clear();
                 await ReloadGameplaySceneAsync();
