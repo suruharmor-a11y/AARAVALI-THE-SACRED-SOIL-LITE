@@ -64,7 +64,7 @@ namespace Aaravali.Lite.Network
                 serverEvents = await multiplay.SubscribeToServerEventsAsync(callbacks);
 
                 queryHandler = await multiplay.StartServerQueryHandlerAsync(
-                    MaximumPlayers, "AARAVALI: THE SACRED SOIL LITE",
+                    MaximumPlayers, "ARAVALI: THE SACRED SOIL - Lite",
                     "battle_royale", Application.version, "aravalli");
 
                 // Multiplay will not allocate an idle process until it has been marked ready.
