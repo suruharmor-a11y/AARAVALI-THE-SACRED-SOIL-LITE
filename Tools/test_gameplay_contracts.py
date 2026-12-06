@@ -433,8 +433,10 @@ class GameplayContractTests(unittest.TestCase):
         allocator = source("CloudCode/RocketScienceAllocator/Project/RocketScienceAllocator.cs")
         server_bootstrap = source("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
         self.assertIn("#if UNITY_SERVER", server_bootstrap[:200])
-        client_stub = server_bootstrap.split("#else", 1)[1]
-        self.assertNotIn("Authorization = new AuthenticationHeaderValue", client_stub)
+        server_only_block = server_bootstrap.split("#if UNITY_SERVER", 1)[1].rsplit("#endif", 1)[0]
+        client_shell = server_bootstrap.rsplit("#endif", 1)[1]
+        self.assertIn("Authorization = new AuthenticationHeaderValue", server_only_block)
+        self.assertNotIn("Authorization = new AuthenticationHeaderValue", client_shell)
         self.assertIn("gameApiClient.SecretManager.GetSecret", allocator)
         self.assertIn("ROCKET_SCIENCE_MULTIPLAY_API_KEY", allocator)
         client_sources = "\\n".join(path.read_text(encoding="utf-8", errors="replace")
