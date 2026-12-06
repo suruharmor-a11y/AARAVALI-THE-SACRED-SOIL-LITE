@@ -3,7 +3,7 @@
 | Area | Current evidence | Acceptance |
 |---|---|---|
 | Repository setup | Unity 6 metadata, package manifest, build settings, docs and validator | Foundation present |
-| Unity Assets source | Services bootstrap, Relay Lobby, player state, health/armor, combat/reload, server-validated ammo/armor/health loot, spawn assignment, match winner/placement and safe-zone scripts; three minimal scene files and an Editor setup audit; three minimal scene files | Partial source; Unity integration still required |
+| Unity Assets source | Services bootstrap, Relay Lobby, player state, health/armor, combat/reload, server-validated ammo/armor/health loot, spawn assignment, match winner/placement and safe-zone scripts; three minimal scene files, Editor setup audit, replicated HUD presenter and mobile fire/reload/loot input bridges; three minimal scene files | Partial source; Unity integration still required |
 | Static source validation | GitHub Actions runs Python source integrity and gameplay contract tests | Static checks only |
 | Unity compilation | No Unity Editor compile log | Not tested |
 | Scene/prefab integrity | Three minimal scene bootstrap files; no complete map, configured player prefab or Unity Editor inspection | Not ready |
@@ -12,7 +12,7 @@
 | Safe zone | Server-side radius shrink and per-player fractional damage accumulation | Source foundation; not PlayMode-tested |
 | Dedicated server | 60-player target remains a future dedicated-server deployment path; Relay host is capped at 16 | Not ready |
 | World/map/art | No complete authored Aravalli world or production environment art in branch | Not ready |
-| Mobile UI/controls | No complete mobile HUD, touch controls, menus or settings integration | Not ready |
+| Mobile UI/controls | TMP HUD presenter and button-callable fire/reload/loot bridges exist; no authored Canvas, touch layout, menus or settings integration | Partial source; Unity scene wiring required |
 | Android APK | No APK artifact | Not built |
 | Two-device multiplayer | No device test report | Not tested |
 | 60-client capacity | No 60-client run or telemetry | Not proven |
