@@ -53,11 +53,20 @@ namespace Aaravali.Lite.UI
                 if (missionObjectives == null || missionObjectives.Length == 0)
                     missionObjectives = FindObjectsByType<MissionObjectiveController>(FindObjectsSortMode.None);
                 int securedSites = 0;
+                int missionPoints = 0;
+                string captureStatus = string.Empty;
                 if (missionObjectives != null)
                     foreach (MissionObjectiveController objective in missionObjectives)
-                        if (objective != null && objective.ControllingSquad.Value != MissionObjectiveController.NeutralSquad)
+                    {
+                        if (objective == null) continue;
+                        missionPoints += objective.ObjectivePoints.Value;
+                        if (objective.ControllingSquad.Value != MissionObjectiveController.NeutralSquad)
                             securedSites++;
-                Set(phaseLabel, PhaseText(match.Phase.Value) + $" | MISSION: {securedSites}/3");
+                        else if (objective.CaptureProgress.Value > 0f)
+                            captureStatus = $" | {objective.ObjectiveName}: {objective.CaptureProgress.Value:P0}";
+                    }
+                Set(phaseLabel, PhaseText(match.Phase.Value) +
+                    $" | SITES: {securedSites}/3 | MISSION PTS: {missionPoints}" + captureStatus);
                 Set(aliveLabel, $"ALIVE: {match.AlivePlayers.Value}");
                 Set(countdownLabel, match.Phase.Value == MatchPhase.Starting
                     ? match.Countdown.Value.ToString() : string.Empty);
