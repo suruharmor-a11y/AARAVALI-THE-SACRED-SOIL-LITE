@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Aaravali.Lite.Network;
 using Unity.Netcode;
@@ -19,6 +20,7 @@ namespace Aaravali.Lite.Gameplay
         public readonly NetworkVariable<ulong> WinnerClientId = new(ulong.MaxValue, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         private readonly Dictionary<ulong, PlayerHealthArmorSystem> trackedPlayers = new();
+        private readonly Dictionary<ulong, Action> eliminationHandlers = new();
         private readonly HashSet<ulong> eliminatedClients = new();
         private float nextTick;
 
@@ -47,8 +49,10 @@ namespace Aaravali.Lite.Gameplay
                 NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
             }
             foreach (var pair in trackedPlayers)
-                if (pair.Value != null) pair.Value.Eliminated -= HandlePlayerEliminated;
+                if (pair.Value != null && eliminationHandlers.TryGetValue(pair.Key, out Action handler))
+                    pair.Value.Eliminated -= handler;
             trackedPlayers.Clear();
+            eliminationHandlers.Clear();
             eliminatedClients.Clear();
         }
 
@@ -56,9 +60,11 @@ namespace Aaravali.Lite.Gameplay
 
         private void HandleClientDisconnected(ulong clientId)
         {
-            if (trackedPlayers.TryGetValue(clientId, out PlayerHealthArmorSystem health) && health != null)
-                health.Eliminated -= HandlePlayerEliminated;
+            if (trackedPlayers.TryGetValue(clientId, out PlayerHealthArmorSystem health) &&
+                health != null && eliminationHandlers.TryGetValue(clientId, out Action handler))
+                health.Eliminated -= handler;
             trackedPlayers.Remove(clientId);
+            eliminationHandlers.Remove(clientId);
             eliminatedClients.Remove(clientId);
         }
 
@@ -72,28 +78,21 @@ namespace Aaravali.Lite.Gameplay
             if (health == null || (trackedPlayers.TryGetValue(clientId, out var existing) && existing == health))
                 return;
 
-            if (trackedPlayers.TryGetValue(clientId, out existing) && existing != null)
-                existing.Eliminated -= HandlePlayerEliminated;
+            if (trackedPlayers.TryGetValue(clientId, out existing) && existing != null &&
+                eliminationHandlers.TryGetValue(clientId, out Action oldHandler))
+                existing.Eliminated -= oldHandler;
 
+            Action handler = () => HandlePlayerEliminated(clientId);
             trackedPlayers[clientId] = health;
-            health.Eliminated += HandlePlayerEliminated;
-            if (health.IsEliminated.Value) HandlePlayerEliminatedFor(clientId);
+            eliminationHandlers[clientId] = handler;
+            health.Eliminated += handler;
+            if (health.IsEliminated.Value) HandlePlayerEliminated(clientId);
         }
 
-        private void HandlePlayerEliminated() 
+        private void HandlePlayerEliminated(ulong clientId)
         {
-            if (!IsServer || NetworkManager.Singleton == null) return;
-            foreach (var pair in trackedPlayers)
-                if (pair.Value != null && pair.Value.IsEliminated.Value && !eliminatedClients.Contains(pair.Key))
-                {
-                    HandlePlayerEliminatedFor(pair.Key);
-                    break;
-                }
-        }
-
-        private void HandlePlayerEliminatedFor(ulong clientId)
-        {
-            if (!eliminatedClients.Add(clientId) || NetworkManager.Singleton == null) return;
+            if (!IsServer || NetworkManager.Singleton == null || !eliminatedClients.Add(clientId))
+                return;
 
             int alive = CountAlivePlayers(NetworkManager.Singleton);
             if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient eliminated) &&
