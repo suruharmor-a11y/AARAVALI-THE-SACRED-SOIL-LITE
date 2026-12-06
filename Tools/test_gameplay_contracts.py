@@ -67,6 +67,13 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("controller.Move", code)
         self.assertIn("if (!IsServer", code)
 
+    def test_third_person_camera_is_owner_local_and_uses_collision_avoidance(self):
+        code = source("Assets/Scripts/Gameplay/ThirdPersonCameraRig.cs")
+        self.assertIn("if (!IsOwner)", code)
+        self.assertIn("Physics.SphereCast", code)
+        self.assertIn("CurrentYaw", code)
+        self.assertIn("AddLookInput", code)
+
     def test_mobile_movement_sends_throttled_input_and_jump(self):
         code = source("Assets/Scripts/UI/MobilePlayerMovementInput.cs")
         self.assertIn("sendInterval", code)
