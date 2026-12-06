@@ -1,5 +1,6 @@
 using Aaravali.Lite.Gameplay;
 using UnityEngine;
+using Unity.Netcode;
 using UnityEngine.EventSystems;
 
 namespace Aaravali.Lite.UI
@@ -18,7 +19,7 @@ namespace Aaravali.Lite.UI
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (background == null || handle == null || movementInput == null) return;
+            if (background == null || handle == null || ResolveMovementInput() == null) return;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     background, eventData.position, eventData.pressEventCamera, out Vector2 localPoint))
                 return;
@@ -29,11 +30,22 @@ namespace Aaravali.Lite.UI
             movementInput.SetMoveInput(Value);
         }
 
+        private MobilePlayerMovementInput ResolveMovementInput()
+        {
+            if (movementInput != null) return movementInput;
+            NetworkManager manager = NetworkManager.Singleton;
+            NetworkObject player = manager != null && manager.LocalClient != null
+                ? manager.LocalClient.PlayerObject : null;
+            if (player != null) movementInput = player.GetComponent<MobilePlayerMovementInput>();
+            return movementInput;
+        }
+
         public void OnPointerUp(PointerEventData eventData)
         {
             Value = Vector2.zero;
             if (handle != null) handle.anchoredPosition = Vector2.zero;
-            if (movementInput != null) movementInput.ClearMoveInput();
+            MobilePlayerMovementInput input = ResolveMovementInput();
+            if (input != null) input.ClearMoveInput();
         }
     }
 }
