@@ -1,4 +1,4 @@
-# AARAVALI: THE SACRED SOIL LITE
+# ARAVALI: THE SACRED SOIL – Lite
 
 Unity 6 online Battle Royale project — evolving source foundation.
 
