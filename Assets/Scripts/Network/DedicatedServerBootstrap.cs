@@ -43,8 +43,10 @@ namespace Aaravali.Lite.Network
         private const string PlayerAuthJwksUrl = "https://player-auth.services.api.unity.com/.well-known/jwks.json";
         private const string PlayerAuthIssuer = "https://player-auth.services.api.unity.com";
         private const int MaximumConnectionPayloadBytes = 8192;
-        private static readonly HttpClient PlayerAuthHttpClient = new() { Timeout = TimeSpan.FromSeconds(10) };
+        private static readonly HttpClient PlayerAuthHttpClient = new() { Timeout = TimeSpan.FromSeconds(8) };
         private static readonly SemaphoreSlim PlayerAuthRequestGate = new(12, 12);
+        private static readonly SemaphoreSlim PlayerAuthRateGate = new(1, 1);
+        private static DateTime nextPlayerAuthRequestUtc = DateTime.MinValue;
         private float nextQueryUpdate;
 
         private async void Start()
@@ -248,10 +250,22 @@ namespace Aaravali.Lite.Network
             string projectId = Application.cloudProjectId;
             if (string.IsNullOrWhiteSpace(projectId)) return false;
 
-            bool acquired = await PlayerAuthRequestGate.WaitAsync(TimeSpan.FromSeconds(8));
+            bool acquired = await PlayerAuthRequestGate.WaitAsync(TimeSpan.FromSeconds(6));
             if (!acquired) return false;
             try
             {
+                await PlayerAuthRateGate.WaitAsync();
+                try
+                {
+                    TimeSpan delay = nextPlayerAuthRequestUtc - DateTime.UtcNow;
+                    if (delay > TimeSpan.Zero) await Task.Delay(delay);
+                    nextPlayerAuthRequestUtc = DateTime.UtcNow.AddMilliseconds(70);
+                }
+                finally
+                {
+                    PlayerAuthRateGate.Release();
+                }
+
                 string url = "https://player-auth.services.api.unity.com/v1/users/" +
                     Uri.EscapeDataString(playerId);
                 using var request = new HttpRequestMessage(HttpMethod.Get, url);
