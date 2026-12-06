@@ -4,7 +4,7 @@ Unity 6 online Battle Royale project — evolving source foundation.
 
 ## Multiplayer security
 
-Server-authoritative combat, movement, vehicles, loot, doors, match state and Cloud Code secret handling are documented in [Docs/SECURITY_HARDENING.md](Docs/SECURITY_HARDENING.md). This is source-level hardening, not a claim of commercial anti-cheat or verified production security.
+Server-authoritative combat, movement, vehicles, loot, doors, match state and Cloud Code secret handling are documented in [Docs/SECURITY_HARDENING.md](Docs/SECURITY_HARDENING.md). Direct dedicated-server DTLS certificate setup is documented in [Docs/DEDICATED_SERVER_DTLS_SETUP.md](Docs/DEDICATED_SERVER_DTLS_SETUP.md). This is source-level hardening, not a claim of commercial anti-cheat or verified production security.
 
 ## Current verified repository state
 
