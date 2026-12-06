@@ -75,8 +75,8 @@ namespace Aaravali.Lite.Editor
 
             GameObject touchArea = CreateImage(canvasObject.transform, "Touch_Look_Area",
                 new Color(1f, 1f, 1f, 0.015f), Vector2.zero, new Vector2(0.46f, 0f),
-                new Vector2(1f, 0.72f), new Vector2(0.5f, 0f));
-            MobileTouchLookArea look = touchArea.AddComponent<MobileTouchLookArea>();
+                new Vector2(1f, 0.72f), new Vector2(0.5f, 0f), Vector2.zero);
+            touchArea.AddComponent<MobileTouchLookArea>();
 
             GameObject joystick = CreateImage(canvasObject.transform, "Movement_Joystick",
                 new Color(0.12f, 0.18f, 0.26f, 0.72f), new Vector2(165f, 230f),
