@@ -28,6 +28,10 @@ This hardening reduces packet/state tampering and common speed, fire-rate, picku
 - Unity Relay is a small-session path; the 60-player target requires the dedicated-server/Matchmaker hosting path and real load tests.
 - The current source checks are static contracts only. They do not prove Unity compilation, network simulation, Android behavior, or production security.
 
+## Direct dedicated-server DTLS setup
+
+Follow [Docs/DEDICATED_SERVER_DTLS_SETUP.md](DEDICATED_SERVER_DTLS_SETUP.md) to create/pin the public certificate and inject the private key only into server environment secrets.
+
 ## Verification required before release
 
 1. Compile all Unity scripts with the exact Unity 6 editor and pinned package set.
