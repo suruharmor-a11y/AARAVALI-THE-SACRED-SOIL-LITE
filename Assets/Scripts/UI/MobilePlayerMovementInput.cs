@@ -18,6 +18,10 @@ namespace Aaravali.Lite.UI
         private Vector2 moveInput;
         private float cameraYaw;
         private bool jumpQueued;
+        private bool sprinting;
+        private bool crouched;
+        private bool prone;
+        private sbyte peekDirection;
         private float nextSendTime;
 
         private void Awake()
@@ -34,7 +38,19 @@ namespace Aaravali.Lite.UI
             if (cameraRig != null) cameraRig.AddLookInput(delta);
         }
         public void JumpPressed() => jumpQueued = true;
+        public void SetSprint(bool value) { sprinting = value; SendStance(); }
+        public void ToggleSprint() { sprinting = !sprinting; SendStance(); }
+        public void ToggleCrouch() { crouched = !crouched; if (crouched) prone = false; SendStance(); }
+        public void ToggleProne() { prone = !prone; if (prone) { crouched = false; sprinting = false; } SendStance(); }
+        public void SetPeek(sbyte direction) { peekDirection = (sbyte)Mathf.Clamp(direction, -1, 1); SendStance(); }
         public void ClearMoveInput() => moveInput = Vector2.zero;
+
+        private void SendStance()
+        {
+            if (movement != null && playerNetworkObject != null &&
+                playerNetworkObject.IsSpawned && playerNetworkObject.IsOwner)
+                movement.SubmitStance(sprinting, crouched, prone, peekDirection);
+        }
 
         private void Update()
         {
@@ -46,6 +62,7 @@ namespace Aaravali.Lite.UI
             nextSendTime = Time.unscaledTime + Mathf.Max(0.02f, sendInterval);
             if (cameraRig != null) cameraYaw = cameraRig.CurrentYaw;
             movement.SubmitInput(moveInput, cameraYaw, jumpQueued);
+            movement.SubmitStance(sprinting, crouched, prone, peekDirection);
             jumpQueued = false;
         }
     }
