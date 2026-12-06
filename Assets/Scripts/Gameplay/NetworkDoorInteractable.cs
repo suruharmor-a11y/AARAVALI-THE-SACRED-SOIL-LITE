@@ -42,7 +42,8 @@ namespace Aaravali.Lite.Gameplay
             if (player == null || !player.IsSpawned ||
                 Vector3.Distance(player.transform.position, transform.position) > interactionRange) return;
             PlayerHealthArmorSystem health = player.GetComponent<PlayerHealthArmorSystem>();
-            if (health == null || health.IsEliminated.Value) return;
+            CharacterController playerController = player.GetComponent<CharacterController>();
+            if (health == null || health.IsEliminated.Value || playerController == null || !playerController.enabled) return;
             Vector3 eye = player.transform.position + Vector3.up * 1.35f;
             Vector3 delta = transform.position - eye;
             if (Physics.Raycast(eye, delta.normalized, out RaycastHit obstruction,
