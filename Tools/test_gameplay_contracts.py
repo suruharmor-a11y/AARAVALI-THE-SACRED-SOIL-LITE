@@ -57,6 +57,8 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("BuildHeights()", code)
         self.assertIn("CreateVillage", code)
         self.assertIn("CreateRockOutcrops", code)
+        self.assertIn("CreateLootField", code)
+        self.assertIn("CreateLootPrefab", code)
         self.assertIn("i < 60", code)
         self.assertIn("Generate Aravalli Greybox World", code)
 
