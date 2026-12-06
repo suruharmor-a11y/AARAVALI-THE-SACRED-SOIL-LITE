@@ -1,10 +1,15 @@
 using UnityEngine;
 #if UNITY_SERVER
 using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using RocketScience.Services.Multiplay;
+using Unity.Services.Matchmaker.Models;
 using UnityEngine.SceneManagement;
 #endif
 
@@ -26,7 +31,14 @@ namespace Aaravali.Lite.Network
         private bool serverStarted;
         private bool startupInProgress;
         private bool serverStartInProgress;
-        private readonly System.Collections.Generic.HashSet<ulong> reservedClientIds = new();
+        private readonly HashSet<ulong> reservedClientIds = new();
+        private readonly HashSet<string> expectedPlayerIds = new(StringComparer.Ordinal);
+        private readonly HashSet<string> admittedPlayerIds = new(StringComparer.Ordinal);
+        private readonly Dictionary<ulong, string> authenticatedPlayerIdsByClientId = new();
+        private readonly Dictionary<string, RSA> signingKeysById = new(StringComparer.Ordinal);
+        private const string PlayerAuthJwksUrl = "https://player-auth.services.api.unity.com/.well-known/jwks.json";
+        private const string PlayerAuthIssuer = "https://player-auth.services.api.unity.com";
+        private const int MaximumConnectionPayloadBytes = 8192;
         private float nextQueryUpdate;
 
         private async void Start()
@@ -54,6 +66,7 @@ namespace Aaravali.Lite.Network
                     throw new InvalidOperationException("UnityTransport is missing from NetworkManager.");
 
                 networkManager.NetworkConfig.ConnectionApproval = true;
+                networkManager.NetworkConfig.ClientConnectionBufferTimeout = 15;
                 networkManager.ConnectionApprovalCallback += ApproveConnection;
                 networkManager.OnClientDisconnectCallback += HandleClientDisconnected;
 
@@ -111,22 +124,192 @@ namespace Aaravali.Lite.Network
         private void ApproveConnection(NetworkManager.ConnectionApprovalRequest request,
             NetworkManager.ConnectionApprovalResponse response)
         {
-            // Reserve at approval time: simultaneous handshakes must not overbook 60 slots.
-            bool alreadyReserved = reservedClientIds.Contains(request.ClientNetworkId);
-            bool hasCapacity = networkManager != null &&
-                (alreadyReserved || reservedClientIds.Count < MaximumPlayers);
-            response.Approved = hasCapacity;
-            response.CreatePlayerObject = hasCapacity;
+            response.Approved = false;
+            response.CreatePlayerObject = false;
             response.Pending = false;
-            if (hasCapacity)
-                reservedClientIds.Add(request.ClientNetworkId);
-            else
+
+            // UTP DTLS is enabled before StartServer; the approval payload is therefore
+            // carried inside the encrypted transport, not sent as plaintext UDP.
+            if (networkManager == null || request.Payload == null ||
+                request.Payload.Length == 0 || request.Payload.Length > MaximumConnectionPayloadBytes)
+            {
+                response.Reason = "AARAVALI authentication payload is invalid.";
+                return;
+            }
+
+            string token = Encoding.UTF8.GetString(request.Payload);
+            if (!TryValidatePlayerToken(token, out string playerId))
+            {
+                response.Reason = "AARAVALI player authentication failed.";
+                return;
+            }
+
+            if (!expectedPlayerIds.Contains(playerId))
+            {
+                response.Reason = "Player is not assigned to this Matchmaker allocation.";
+                return;
+            }
+
+            if (admittedPlayerIds.Contains(playerId))
+            {
+                response.Reason = "This authenticated player is already connected.";
+                return;
+            }
+
+            bool alreadyReserved = reservedClientIds.Contains(request.ClientNetworkId);
+            bool hasCapacity = alreadyReserved || reservedClientIds.Count < MaximumPlayers;
+            if (!hasCapacity)
+            {
                 response.Reason = "AARAVALI match is full.";
+                return;
+            }
+
+            response.Approved = true;
+            response.CreatePlayerObject = true;
+            reservedClientIds.Add(request.ClientNetworkId);
+            admittedPlayerIds.Add(playerId);
+            authenticatedPlayerIdsByClientId[request.ClientNetworkId] = playerId;
         }
 
         private void HandleClientDisconnected(ulong clientId)
         {
             reservedClientIds.Remove(clientId);
+            if (authenticatedPlayerIdsByClientId.TryGetValue(clientId, out string playerId))
+            {
+                authenticatedPlayerIdsByClientId.Remove(clientId);
+                admittedPlayerIds.Remove(playerId);
+            }
+        }
+
+        private async Task LoadExpectedMatchPlayersAsync()
+        {
+            MatchmakingResults results = await multiplay.GetPayloadAllocationFromJsonAs<MatchmakingResults>();
+            List<Unity.Services.Matchmaker.Models.Player> players = results?.MatchProperties?.Players;
+            if (players == null || players.Count == 0 || players.Count > MaximumPlayers)
+                throw new InvalidOperationException("Matchmaker allocation payload has no valid expected-player list.");
+
+            expectedPlayerIds.Clear();
+            foreach (Unity.Services.Matchmaker.Models.Player player in players)
+            {
+                if (player == null || string.IsNullOrWhiteSpace(player.Id) ||
+                    !expectedPlayerIds.Add(player.Id))
+                    throw new InvalidOperationException("Matchmaker payload contains an invalid or duplicate player identity.");
+            }
+        }
+
+        private async Task RefreshPlayerAuthSigningKeysAsync()
+        {
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
+            string json = await client.GetStringAsync(PlayerAuthJwksUrl);
+            JwksDocument document = JsonUtility.FromJson<JwksDocument>(json);
+            if (document?.keys == null || document.keys.Length == 0)
+                throw new InvalidOperationException("Unity Authentication signing-key response was empty.");
+
+            var refreshed = new Dictionary<string, RSA>(StringComparer.Ordinal);
+            foreach (JwkEntry key in document.keys)
+            {
+                if (key == null || key.kty != "RSA" || key.use != "sig" ||
+                    key.alg != "RS256" || string.IsNullOrWhiteSpace(key.kid) ||
+                    string.IsNullOrWhiteSpace(key.n) || string.IsNullOrWhiteSpace(key.e))
+                    continue;
+
+                RSA rsa = RSA.Create();
+                try
+                {
+                    rsa.ImportParameters(new RSAParameters
+                    {
+                        Modulus = Base64UrlDecode(key.n),
+                        Exponent = Base64UrlDecode(key.e)
+                    });
+                    refreshed.Add(key.kid, rsa);
+                }
+                catch
+                {
+                    rsa.Dispose();
+                    throw;
+                }
+            }
+
+            if (refreshed.Count == 0)
+                throw new InvalidOperationException("Unity Authentication did not provide a supported RS256 signing key.");
+
+            foreach (RSA oldKey in signingKeysById.Values) oldKey.Dispose();
+            signingKeysById.Clear();
+            foreach (var pair in refreshed) signingKeysById.Add(pair.Key, pair.Value);
+        }
+
+        private bool TryValidatePlayerToken(string token, out string playerId)
+        {
+            playerId = null;
+            if (signingKeysById.Count == 0 || string.IsNullOrWhiteSpace(token)) return false;
+
+            string[] parts = token.Split('.');
+            if (parts.Length != 3) return false;
+
+            JwtHeader header;
+            JwtClaims claims;
+            byte[] signature;
+            try
+            {
+                header = JsonUtility.FromJson<JwtHeader>(Encoding.UTF8.GetString(Base64UrlDecode(parts[0])));
+                claims = JsonUtility.FromJson<JwtClaims>(Encoding.UTF8.GetString(Base64UrlDecode(parts[1])));
+                signature = Base64UrlDecode(parts[2]);
+            }
+            catch { return false; }
+
+            if (header == null || claims == null || header.alg != "RS256" ||
+                string.IsNullOrWhiteSpace(header.kid) ||
+                !signingKeysById.TryGetValue(header.kid, out RSA signingKey))
+                return false;
+
+            bool signatureValid;
+            try
+            {
+                signatureValid = signingKey.VerifyData(
+                    Encoding.ASCII.GetBytes(parts[0] + "." + parts[1]),
+                    signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+            }
+            catch { return false; }
+
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            if (!signatureValid || claims.iss != PlayerAuthIssuer ||
+                string.IsNullOrWhiteSpace(claims.sub) ||
+                claims.exp <= now || (claims.nbf > 0 && claims.nbf > now + 30))
+                return false;
+
+            playerId = claims.sub;
+            return true;
+        }
+
+        private static byte[] Base64UrlDecode(string value)
+        {
+            string base64 = value.Replace('-', '+').Replace('_', '/');
+            switch (base64.Length % 4)
+            {
+                case 2: base64 += "=="; break;
+                case 3: base64 += "="; break;
+                case 1: throw new FormatException("Invalid Base64URL length.");
+            }
+            return Convert.FromBase64String(base64);
+        }
+
+        [Serializable] private sealed class JwksDocument { public JwkEntry[] keys; }
+        [Serializable] private sealed class JwkEntry
+        {
+            public string kid;
+            public string kty;
+            public string alg;
+            public string use;
+            public string n;
+            public string e;
+        }
+        [Serializable] private sealed class JwtHeader { public string alg; public string kid; }
+        [Serializable] private sealed class JwtClaims
+        {
+            public string iss;
+            public string sub;
+            public long exp;
+            public long nbf;
         }
 
         private async void HandleAllocate(MultiplayAllocation allocation)
@@ -142,13 +325,18 @@ namespace Aaravali.Lite.Network
             }
         }
 
-        private Task StartAllocatedServerAsync(ServerConfig config)
+        private async Task StartAllocatedServerAsync(ServerConfig config)
         {
             if (serverStarted || serverStartInProgress || networkManager == null)
-                return Task.CompletedTask;
+                return;
             serverStartInProgress = true;
             try
             {
+                // Matchmaker payload is server-to-server allocation data. Only its player
+                // IDs are admitted after their Unity Authentication JWT is verified.
+                await LoadExpectedMatchPlayersAsync();
+                await RefreshPlayerAuthSigningKeysAsync();
+
                 UnityTransport transport = networkManager.GetComponent<UnityTransport>();
                 if (transport == null) throw new InvalidOperationException("UnityTransport is missing.");
 
@@ -159,12 +347,12 @@ namespace Aaravali.Lite.Network
                 transport.SetServerSecrets(serverCertificate, serverPrivateKey);
                 transport.UseEncryption = true;
                 transport.SetConnectionData("0.0.0.0", config.Port, "0.0.0.0");
+
                 if (!networkManager.StartServer())
                     throw new InvalidOperationException("Netcode failed to start the dedicated server.");
 
                 serverStarted = true;
-                Debug.Log($"[Aaravali Dedicated Server] Allocated on port {config.Port}; capacity {MaximumPlayers}.");
-                return Task.CompletedTask;
+                Debug.Log($"[Aaravali Dedicated Server] Secure allocation started on port {config.Port}; expected players {expectedPlayerIds.Count}/{MaximumPlayers}.");
             }
             finally
             {
@@ -180,6 +368,9 @@ namespace Aaravali.Lite.Network
                     networkManager.Shutdown();
                 serverStarted = false;
                 reservedClientIds.Clear();
+                expectedPlayerIds.Clear();
+                admittedPlayerIds.Clear();
+                authenticatedPlayerIdsByClientId.Clear();
                 await ReloadGameplaySceneAsync();
                 if (multiplay != null) await multiplay.ReadyServerForPlayersAsync();
                 Debug.Log("[Aaravali Dedicated Server] Allocation released; world reset and process returned to ready pool.");
@@ -216,6 +407,8 @@ namespace Aaravali.Lite.Network
                 networkManager.ConnectionApprovalCallback -= ApproveConnection;
                 networkManager.OnClientDisconnectCallback -= HandleClientDisconnected;
             }
+            foreach (RSA key in signingKeysById.Values) key.Dispose();
+            signingKeysById.Clear();
             if (multiplay != null)
             {
                 try { await multiplay.UnreadyServerAsync(); }
