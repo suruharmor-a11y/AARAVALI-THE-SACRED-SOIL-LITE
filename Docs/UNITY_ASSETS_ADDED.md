@@ -20,4 +20,4 @@ No Unity Editor compile or Android build is claimed by this commit.
 
 ## Relay Lobby source
 
-`RoomRelayManager` now provides a Relay-backed player-hosted room create flow, quick join filters for available slots and unstarted BR_LITE_RELAY rooms, host heartbeat, and leave/cleanup handling. This path is capped at 16 players and still requires Unity Dashboard configuration plus real multi-device service testing. It is not the dedicated-server 60-player path.
+`RoomRelayManager` now provides a Relay-backed player-hosted room create flow, quick join filters for available slots and unstarted BR_LITE_RELAY rooms, host heartbeat, match-start index updates, and leave/cleanup handling. This path is capped at 16 players and still requires Unity Dashboard configuration plus real multi-device service testing. It is not the dedicated-server 60-player path.
