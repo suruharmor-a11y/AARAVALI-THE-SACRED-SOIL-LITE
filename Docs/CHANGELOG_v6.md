@@ -2,7 +2,7 @@
 
 ## Fixed in this source revision
 - Fixed a match-flow blocker: the battle-scene spawner no longer starts the match immediately on network scene spawn. Previously, connection approval could switch out of Lobby before players had joined.
-- The host start action now begins the match only after the networked battle scene has loaded locally on the server.
+- The host start action now begins the match only after Netcode reports the networked battle-scene load has completed and synchronized.
 - Added a guard against starting the same match twice.
 - Match-end handling now distinguishes a single surviving player from a zero-survivor draw.
 - Added a lightweight source-package regression validator.
