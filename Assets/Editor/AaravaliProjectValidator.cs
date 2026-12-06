@@ -69,12 +69,23 @@ namespace Aaravali.Lite.Editor
             if (Object.FindFirstObjectByType<RoomRelayManager>() == null)
                 warnings.Add("RoomRelayManager is not present; online room buttons cannot work in this scene.");
 
-            if (Object.FindFirstObjectByType<MatchStateManager>() == null)
+            MatchStateManager match = Object.FindFirstObjectByType<MatchStateManager>();
+            if (match == null)
                 warnings.Add("MatchStateManager is missing from the active scene.");
-            if (Object.FindFirstObjectByType<BattleRoyaleZoneController>() == null)
+            else if (match.GetComponent<NetworkObject>() == null)
+                errors.Add("MatchStateManager requires a NetworkObject on the same GameObject.");
+
+            BattleRoyaleZoneController zone = Object.FindFirstObjectByType<BattleRoyaleZoneController>();
+            if (zone == null)
                 warnings.Add("BattleRoyaleZoneController is missing from the active scene.");
-            if (Object.FindFirstObjectByType<BattleRoyaleSpawnManager>() == null)
+            else if (zone.GetComponent<NetworkObject>() == null)
+                errors.Add("BattleRoyaleZoneController requires a NetworkObject on the same GameObject.");
+
+            BattleRoyaleSpawnManager spawns = Object.FindFirstObjectByType<BattleRoyaleSpawnManager>();
+            if (spawns == null)
                 warnings.Add("BattleRoyaleSpawnManager is missing from the active scene.");
+            else if (spawns.GetComponent<NetworkObject>() == null)
+                errors.Add("BattleRoyaleSpawnManager requires a NetworkObject on the same GameObject.");
 
             string sceneName = SceneManager.GetActiveScene().name;
             string report = $"Scene: {sceneName}\nErrors: {errors.Count}\nWarnings: {warnings.Count}";
