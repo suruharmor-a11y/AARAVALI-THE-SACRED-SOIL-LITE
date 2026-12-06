@@ -83,6 +83,12 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("IsEliminated.Value = true", code)
         self.assertIn("state.SetAlive(false)", code)
 
+    def test_relay_client_cleans_up_after_host_disconnect(self):
+        code = source("Assets/Scripts/Network/RoomRelayManager.cs")
+        self.assertIn("HandleNetworkDisconnect", code)
+        self.assertIn("clientId != manager.LocalClientId", code)
+        self.assertIn('StatusChanged?.Invoke("Host disconnected. Leaving the room...")', code)
+
     def test_relay_host_limit_is_not_claimed_as_60_player_capacity(self):
         code = source("Assets/Scripts/Network/RoomRelayManager.cs")
         self.assertIn("RelayRoomLimit = 16", code)
