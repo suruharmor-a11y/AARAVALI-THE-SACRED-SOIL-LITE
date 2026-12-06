@@ -69,6 +69,7 @@ namespace Aaravali.Lite.Editor
             CreateNetworkGameplayObjects(root.transform, spawnPoints);
             CreateLootField(root.transform);
             CreateMissionObjectives(root.transform);
+            CreateWildlifeAgents(root.transform);
 
             if (Object.FindFirstObjectByType<Light>() == null)
             {
@@ -400,6 +401,68 @@ namespace Aaravali.Lite.Editor
             Collider markerCollider = marker.GetComponent<Collider>();
             if (markerCollider != null) Object.DestroyImmediate(markerCollider);
             CreateMapLabel(site.transform, objectName, new Vector3(0f, 3f, 0f));
+        }
+
+        private static void CreateWildlifeAgents(Transform root)
+        {
+            Transform wildlifeRoot = new GameObject("Aravalli_Protected_Wildlife").transform;
+            wildlifeRoot.SetParent(root, false);
+            Material coat = CreateMaterial("Aravalli_Wildlife_Coat", new Color(0.48f, 0.31f, 0.18f));
+            Material dark = CreateMaterial("Aravalli_Wildlife_Detail", new Color(0.19f, 0.13f, 0.09f));
+            Vector3 habitat = new Vector3(420f, 0f, 350f);
+            Vector3[] offsets =
+            {
+                new Vector3(-18f, 0f, -12f), new Vector3(16f, 0f, -8f),
+                new Vector3(-9f, 0f, 19f), new Vector3(22f, 0f, 17f)
+            };
+
+            for (int i = 0; i < offsets.Length; i++)
+            {
+                Vector3 position = habitat + offsets[i];
+                position.y = SampleApproxHeight(position.x, position.z) + 1f;
+                GameObject animal = new GameObject($"Protected_Aravalli_Deer_{i + 1:00}");
+                animal.transform.SetParent(wildlifeRoot, false);
+                animal.transform.position = position;
+                Undo.AddComponent<NetworkObject>(animal);
+                Undo.AddComponent<NetworkTransform>(animal);
+                WildlifeHabitatAgent agent = Undo.AddComponent<WildlifeHabitatAgent>(animal);
+                var serialized = new SerializedObject(agent);
+                serialized.FindProperty("habitatCenter").vector3Value = habitat;
+                serialized.FindProperty("habitatRadius").floatValue = 85f;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+
+                CreateWildlifePart(animal.transform, "Body", PrimitiveType.Capsule,
+                    new Vector3(0f, 0.05f, 0f), new Vector3(0.65f, 1.15f, 0.65f),
+                    Quaternion.Euler(90f, 0f, 0f), coat);
+                CreateWildlifePart(animal.transform, "Head", PrimitiveType.Sphere,
+                    new Vector3(0f, 0.48f, 0.86f), new Vector3(0.42f, 0.48f, 0.42f),
+                    Quaternion.identity, coat);
+                CreateWildlifePart(animal.transform, "Muzzle", PrimitiveType.Sphere,
+                    new Vector3(0f, 0.30f, 1.12f), new Vector3(0.22f, 0.18f, 0.24f),
+                    Quaternion.identity, dark);
+                for (int leg = 0; leg < 4; leg++)
+                {
+                    float x = (leg % 2 == 0 ? -1f : 1f) * 0.22f;
+                    float z = (leg < 2 ? -0.62f : 0.62f);
+                    CreateWildlifePart(animal.transform, $"Leg_{leg + 1}", PrimitiveType.Capsule,
+                        new Vector3(x, -0.48f, z), new Vector3(0.13f, 0.48f, 0.13f),
+                        Quaternion.identity, dark);
+                }
+            }
+        }
+
+        private static void CreateWildlifePart(Transform parent, string partName, PrimitiveType primitive,
+            Vector3 localPosition, Vector3 localScale, Quaternion localRotation, Material material)
+        {
+            GameObject part = GameObject.CreatePrimitive(primitive);
+            part.name = partName;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = localScale;
+            part.transform.localRotation = localRotation;
+            part.GetComponent<Renderer>().sharedMaterial = material;
+            Collider collider = part.GetComponent<Collider>();
+            if (collider != null) Object.DestroyImmediate(collider);
         }
 
         private static void CreateLootField(Transform root)
