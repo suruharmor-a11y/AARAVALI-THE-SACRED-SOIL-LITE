@@ -19,6 +19,7 @@ namespace Aaravali.Lite.Gameplay
         private float yaw;
         private float pitch = 12f;
         private Vector2 pendingLook;
+        private readonly RaycastHit[] cameraHits = new RaycastHit[16];
 
         public float CurrentYaw => yaw;
 
@@ -62,9 +63,17 @@ namespace Aaravali.Lite.Gameplay
             Vector3 desiredDirection = rotation * Vector3.back;
             Vector3 desiredPosition = pivot + desiredDirection * distance;
 
-            if (Physics.SphereCast(pivot, 0.2f, desiredDirection, out RaycastHit hit,
-                    distance, collisionMask, QueryTriggerInteraction.Ignore))
-                desiredPosition = pivot + desiredDirection * Mathf.Max(0.5f, hit.distance - 0.15f);
+            int hitCount = Physics.SphereCastNonAlloc(pivot, 0.2f, desiredDirection,
+                cameraHits, distance, collisionMask, QueryTriggerInteraction.Ignore);
+            float nearestDistance = distance;
+            for (int i = 0; i < hitCount; i++)
+            {
+                Transform hitTransform = cameraHits[i].collider.transform;
+                if (hitTransform == transform || hitTransform.IsChildOf(transform)) continue;
+                nearestDistance = Mathf.Min(nearestDistance, cameraHits[i].distance);
+            }
+            if (nearestDistance < distance)
+                desiredPosition = pivot + desiredDirection * Mathf.Max(0.5f, nearestDistance - 0.15f);
 
             float blend = 1f - Mathf.Exp(-followSharpness * Time.unscaledDeltaTime);
             localCamera.transform.position = Vector3.Lerp(localCamera.transform.position, desiredPosition, blend);
