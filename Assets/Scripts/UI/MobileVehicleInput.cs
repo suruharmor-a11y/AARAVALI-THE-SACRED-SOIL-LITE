@@ -14,6 +14,8 @@ namespace Aaravali.Lite.UI
         private bool reverseHeld;
         private bool leftHeld;
         private bool rightHeld;
+        private bool pendingEntry;
+        private float pendingEntryDeadline;
 
         private Unity.Netcode.NetworkObject LocalPlayer
         {
@@ -57,6 +59,8 @@ namespace Aaravali.Lite.UI
             }
             if (candidate == null || candidate.IsOccupied) return;
             activeVehicle = candidate;
+            pendingEntry = true;
+            pendingEntryDeadline = Time.unscaledTime + 3f;
             activeVehicle.RequestEnter();
         }
 
@@ -79,13 +83,32 @@ namespace Aaravali.Lite.UI
         private void Update()
         {
             Unity.Netcode.NetworkManager manager = Unity.Netcode.NetworkManager.Singleton;
-            if (activeVehicle != null && (!activeVehicle.IsSpawned || manager == null ||
-                activeVehicle.DriverClientId.Value != manager.LocalClientId))
+            if (activeVehicle == null) return;
+            if (!activeVehicle.IsSpawned || manager == null)
             {
-                activeVehicle = null;
-                driveInput = Vector2.zero;
-                forwardHeld = reverseHeld = leftHeld = rightHeld = false;
+                ClearVehicleReference();
+                return;
             }
+
+            ulong driver = activeVehicle.DriverClientId.Value;
+            if (driver == manager.LocalClientId)
+            {
+                pendingEntry = false;
+                return;
+            }
+
+            if (pendingEntry && Time.unscaledTime < pendingEntryDeadline && !activeVehicle.IsOccupied)
+                return;
+
+            ClearVehicleReference();
+        }
+
+        private void ClearVehicleReference()
+        {
+            activeVehicle = null;
+            pendingEntry = false;
+            driveInput = Vector2.zero;
+            forwardHeld = reverseHeld = leftHeld = rightHeld = false;
         }
     }
 
