@@ -141,6 +141,28 @@ namespace Aaravali.Lite.Network
             finally { operationInProgress = false; }
         }
 
+        public async Task SetMatchStartedAsync(bool started)
+        {
+            if (!isLobbyHost || currentLobby == null) return;
+            try
+            {
+                currentLobby = await LobbyService.Instance.UpdateLobbyAsync(currentLobby.Id,
+                    new UpdateLobbyOptions
+                    {
+                        Data = new Dictionary<string, DataObject>
+                        {
+                            { MatchStartedKey, new DataObject(DataObject.VisibilityOptions.Public,
+                                started ? "true" : "false", DataObject.IndexOptions.S2) }
+                        }
+                    });
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Could not update lobby match state: {ex.Message}");
+                StatusChanged?.Invoke(ex.Message);
+            }
+        }
+
         public async Task LeaveRoomAsync()
         {
             if (operationInProgress) return;
