@@ -492,6 +492,8 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("claims.iss != PlayerAuthIssuer", server)
         self.assertIn("claims.exp <= now", server)
         self.assertIn("claims.sub", server)
+        self.assertIn("claims.project_id", server)
+        self.assertIn("Application.cloudProjectId", server)
         self.assertIn("AuthenticationService.Instance.AccessToken", client)
         self.assertIn("NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(playerAccessToken)", client)
         self.assertIn("NetworkConfig.ConnectionData = Array.Empty<byte>()", client)
