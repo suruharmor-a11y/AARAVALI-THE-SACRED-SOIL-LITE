@@ -3,7 +3,7 @@
 The working branch contains an initial online Battle Royale source foundation under `Assets`:
 
 ## Runtime systems
-- Unity Services initialization and anonymous Authentication sign-in.
+- Unity Services initialization; client builds use anonymous Authentication sign-in, while Dedicated Server builds use server-side UGS initialization.
 - Relay-backed Lobby create, quick-join, invite-code join, heartbeat, match-start metadata, host-disconnect cleanup and leave handling. Player-hosted Relay rooms are intentionally capped at 16.
 - Dedicated Server build bootstrap using Unity Multiplay Hosting allocation/deallocation events, server query protocol updates, server-side connection approval and a 60-player connection cap.
 - Online Lobby UI controller for create, quick join, invite-code join, leave and status display.
@@ -22,21 +22,20 @@ The working branch contains an initial online Battle Royale source foundation un
 
 ## Unity Editor tooling
 - `Aaravali/Build Online Main Menu` creates the persistent NetworkManager/UnityTransport root, services and Relay managers, a registered capsule player prefab with CharacterController/movement/camera components, EventSystem and a working create/quick-join/invite-code/leave menu.
-- `Aaravali/Generate Aravalli Greybox World` creates a procedural 1.2 km terrain, village blockout, rock outcrops, dirt-road blockout, 60 spawn markers, registered ammo/armor/health loot prefabs and 36 scattered scene pickups, plus scene NetworkObjects for spawn, zone and match managers. It is a greybox, not final art.
+- `Aaravali/Generate Aravalli Greybox World` creates a procedural 1.2 km terrain, village blockout, rock outcrops, dirt-road blockout, 60 spawn markers, ammo/armor/health loot prefabs and 36 placed scene pickups, plus scene NetworkObjects for spawn, zone and match managers. It is a greybox, not final art.
 - `Aaravali/Validate Active Scene Setup` audits the active scene's NetworkManager, transport, player prefab components and gameplay managers.
 
 ## Integration still required
 1. Open with the Unity version recorded in `ProjectSettings/ProjectVersion.txt` and restore packages.
-2. Open `01_MainMenu` and run `Aaravali > Build Online Main Menu`; save the scene. This creates the single persistent NetworkManager root and menu UI.
-3. Open `03_BattleRoyale_Aravalli` and run `Aaravali > Generate Aravalli Greybox World`; save the scene. Do not add a second NetworkManager to this gameplay scene.
-4. Inspect the generated player prefab and server-authoritative NetworkTransform; add final character art, animation and camera polish.
-5. Inspect the generated scene NetworkObjects, spawn transforms, safe-zone radius and loot placements.
-6. Build the gameplay Canvas and wire the HUD, virtual joystick, touch-look, jump, fire, reload and pickup controls.
-7. Confirm the host menu scene loads the gameplay scene through NGO scene management; test clients joining from the menu.
-6. Build the online menu Canvas and assign fields/buttons to OnlineLobbyUI; build the gameplay Canvas and assign TMP labels to BattleRoyaleHUD; wire joystick/look/jump/fire/reload/pickup controls to the mobile input bridge methods.
-9. Deploy a Linux Dedicated Server build, configure Matchmaker allocation and perform two-device/60-client tests.
-10. Replace greybox geometry with final Aravalli art; add full weapons/animation/audio, settings, optimization and Android release signing.
-11. Verify server readiness/deallocation, two-device joins and 60-client capacity. The source bootstrap is present, but deployment and load testing remain unverified.
+2. Open `01_MainMenu`, run `Aaravali > Build Online Main Menu`, then save the scene. This creates the single persistent NetworkManager/UnityTransport root, player prefab and online room UI.
+3. Open `03_BattleRoyale_Aravalli`, run `Aaravali > Generate Aravalli Greybox World`, then save the scene. Do not create another NetworkManager in the gameplay scene.
+4. Inspect the generated scene NetworkObjects, spawn transforms, safe-zone radius and loot placements; tune them for the finished map.
+5. Build the gameplay Canvas and wire the HUD, virtual joystick, touch-look, jump, fire, reload and pickup controls.
+6. Verify that creating a host room from the menu loads the gameplay scene through NGO scene management and that clients joining from the menu synchronize into it.
+7. Configure Unity Dashboard project linkage, Authentication, Lobby, Relay and Multiplay.
+8. Deploy a Linux Dedicated Server build and configure the Multiplay fleet/Matchmaker allocation flow.
+9. Replace greybox geometry with final Aravalli art; add final player models/animation, weapons, audio, settings, optimization and Android signing.
+10. Verify server readiness/deallocation, two-device joins and a 60-client load test. Source support exists, but deployment and load testing remain unverified.
 
 ## Verification boundary
 
