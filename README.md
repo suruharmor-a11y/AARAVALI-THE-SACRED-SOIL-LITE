@@ -6,7 +6,7 @@ Unity 6 online Battle Royale project — evolving source foundation.
 
 - Default branch: `main`.
 - Working branch: `feature/unity6-online-foundation`.
-- Runtime source currently includes Unity Services authentication bootstrap, Relay Lobby create/quick-join, replicated player state, health/armor/elimination, server-authoritative hitscan combat and reload requests, server-side spawn assignment, match countdown/winner/placement tracking, and a shrinking safe zone with fractional damage accumulation.
+- Runtime source currently includes Unity Services authentication bootstrap, Relay Lobby create/quick-join, replicated player state, health/armor/elimination, server-authoritative hitscan combat and reload requests, server-side health/armor/ammo loot pickup, spawn assignment, match countdown/winner/placement tracking, and a shrinking safe zone with fractional damage accumulation. An Editor menu validator audits the active scene and player prefab setup.
 - Three minimal scene bootstrap files and Unity project metadata/build settings are present. These scenes are not yet a complete authored world or configured playable scene.
 - Static validation and gameplay source-contract tests run in GitHub Actions. These tests inspect source contracts; they are not a Unity Editor compile or PlayMode simulation.
 - Relay-hosted rooms remain capped at 16 players. The dedicated-server 60-player deployment path is not yet implemented, load-tested, or proven.
