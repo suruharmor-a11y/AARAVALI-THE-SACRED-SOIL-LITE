@@ -326,6 +326,7 @@ namespace Aaravali.Lite.Editor
                 Undo.AddComponent<NetworkObject>(player);
                 Undo.AddComponent<NetworkTransform>(player);
                 Undo.AddComponent<PlayerStateSync>(player);
+                Undo.AddComponent<SquadAssignmentSystem>(player);
                 Undo.AddComponent<PlayerHealthArmorSystem>(player);
                 Undo.AddComponent<PlayerCombatSystem>(player);
                 Undo.AddComponent<NetworkPlayerMovement>(player);
