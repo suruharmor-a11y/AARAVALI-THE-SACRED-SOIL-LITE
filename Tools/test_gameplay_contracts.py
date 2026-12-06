@@ -86,7 +86,7 @@ class GameplayContractTests(unittest.TestCase):
 
     def test_safe_zone_waits_for_live_match_and_resets_at_match_start(self):
         code = source("Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs")
-        self.assertIn("match.Phase.Value != MatchPhase.InProgress", code)
+        self.assertIn("matchState.Phase.Value != MatchPhase.InProgress", code)
         self.assertIn("if (!matchHasStarted)", code)
         self.assertIn("elapsed = 0f", code)
         self.assertIn("Radius.Value = initialRadius", code)
