@@ -39,6 +39,7 @@ namespace Aaravali.Lite.UI
             if (canvas == null) canvas = GetComponentInParent<Canvas>();
             if (canvas == null) return;
             AimSensitivitySettings.Load();
+            TMP_Settings.LoadDefaultSettings();
             BuildPanel();
         }
 
