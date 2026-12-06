@@ -19,14 +19,29 @@ namespace Aaravali.Lite.Gameplay
         private float yaw;
         private float pitch = 12f;
         private Vector2 pendingLook;
+        private AimScopeLevel activeScope = AimScopeLevel.ThirdPerson;
+        private bool isAiming;
+        private float sensitivityBlend = 1f;
+        private bool gyroWasEnabled;
         private readonly RaycastHit[] cameraHits = new RaycastHit[16];
 
         public float CurrentYaw => yaw;
+        public AimScopeLevel ActiveScopeLevel => activeScope;
+        public bool IsAiming => isAiming;
+
+        public void SetAimState(bool aiming, AimScopeLevel scope)
+        {
+            isAiming = aiming;
+            activeScope = scope;
+        }
+
+        public void SetScopeLevel(AimScopeLevel scope) => activeScope = scope;
 
         public override void OnNetworkSpawn()
         {
             if (!IsOwner) return;
             yaw = transform.eulerAngles.y;
+            AimSensitivitySettings.Load();
             localCamera = Camera.main;
             if (localCamera == null)
             {
@@ -54,9 +69,35 @@ namespace Aaravali.Lite.Gameplay
         {
             if (!IsOwner || !IsSpawned || localCamera == null) return;
 
-            yaw += pendingLook.x * lookSensitivity;
-            pitch = Mathf.Clamp(pitch - pendingLook.y * lookSensitivity, minimumPitch, maximumPitch);
+            float targetSensitivity = isAiming
+                ? AimSensitivitySettings.Ads(activeScope)
+                : AimSensitivitySettings.Look(activeScope);
+            float blend = 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime);
+            sensitivityBlend = Mathf.Lerp(sensitivityBlend, targetSensitivity, blend);
+
+            Vector2 lookDelta = pendingLook;
             pendingLook = Vector2.zero;
+            lookDelta *= lookSensitivity * sensitivityBlend;
+
+            bool useGyro = AimSensitivitySettings.ShouldUseGyro(isAiming);
+            if (SystemInfo.supportsGyroscope)
+            {
+                if (useGyro && !gyroWasEnabled) Input.gyro.enabled = true;
+                else if (!useGyro && gyroWasEnabled) Input.gyro.enabled = false;
+                gyroWasEnabled = useGyro;
+                if (useGyro && Input.gyro.enabled)
+                {
+                    Vector3 rate = Input.gyro.rotationRateUnbiased * Mathf.Rad2Deg * Time.unscaledDeltaTime;
+                    float gyroScale = AimSensitivitySettings.Gyro(activeScope);
+                    float horizontalSign = AimSensitivitySettings.InvertGyroX ? -1f : 1f;
+                    float verticalSign = AimSensitivitySettings.InvertGyroY ? -1f : 1f;
+                    lookDelta.x += rate.y * gyroScale * horizontalSign;
+                    lookDelta.y += rate.x * gyroScale * verticalSign;
+                }
+            }
+
+            yaw += lookDelta.x;
+            pitch = Mathf.Clamp(pitch - lookDelta.y, minimumPitch, maximumPitch);
 
             Vector3 pivot = transform.position + Vector3.up * height;
             Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
