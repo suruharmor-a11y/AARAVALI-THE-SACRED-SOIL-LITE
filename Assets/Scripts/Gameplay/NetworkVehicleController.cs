@@ -86,7 +86,15 @@ namespace Aaravali.Lite.Gameplay
 
         private void FixedUpdate()
         {
-            if (!IsServer || !IsOccupied || driverPlayer == null || !driverPlayer.IsSpawned) return;
+            if (!IsServer || !IsOccupied) return;
+            if (driverPlayer == null || !driverPlayer.IsSpawned)
+            {
+                driverPlayer = null;
+                DriverClientId.Value = ulong.MaxValue;
+                requestedDrive = Vector2.zero;
+                currentSpeed = 0f;
+                return;
+            }
             float targetSpeed = requestedDrive.y >= 0f
                 ? requestedDrive.y * driveSpeed
                 : requestedDrive.y * reverseSpeed;
