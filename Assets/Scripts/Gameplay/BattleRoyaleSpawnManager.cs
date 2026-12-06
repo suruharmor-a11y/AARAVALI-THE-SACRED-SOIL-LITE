@@ -80,8 +80,15 @@ namespace Aaravali.Lite.Gameplay
 
             if (spawnPoints != null && spawnPoints.Length > 0)
             {
-                // Rotate through authored spawn points to avoid repeatedly selecting the same point.
-                int index = nextSpawnIndex++ % spawnPoints.Length;
+                // Keep the four members of each assigned squad together at one of 15 fair spawn clusters.
+                int index = -1;
+                SquadAssignmentSystem squad = player.GetComponent<SquadAssignmentSystem>();
+                if (squad != null && squad.SquadId.Value < SquadAssignmentSystem.SquadCount &&
+                    squad.SquadMemberIndex.Value < SquadAssignmentSystem.PlayersPerSquad)
+                    index = squad.SquadId.Value * SquadAssignmentSystem.PlayersPerSquad +
+                        squad.SquadMemberIndex.Value;
+                if (index < 0 || index >= spawnPoints.Length)
+                    index = nextSpawnIndex++ % spawnPoints.Length;
                 Transform point = spawnPoints[index];
                 if (point == null) return;
                 player.transform.SetPositionAndRotation(point.position, point.rotation);
