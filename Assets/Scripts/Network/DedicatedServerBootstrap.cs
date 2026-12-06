@@ -130,9 +130,10 @@ namespace Aaravali.Lite.Network
             }
         }
 
-        private async Task StartAllocatedServerAsync(ServerConfig config)
+        private Task StartAllocatedServerAsync(ServerConfig config)
         {
-            if (serverStarted || serverStartInProgress || networkManager == null) return;
+            if (serverStarted || serverStartInProgress || networkManager == null)
+                return Task.CompletedTask;
             serverStartInProgress = true;
             try
             {
@@ -145,6 +146,7 @@ namespace Aaravali.Lite.Network
 
                 serverStarted = true;
                 Debug.Log($"[Aaravali Dedicated Server] Allocated on port {config.Port}; capacity {MaximumPlayers}.");
+                return Task.CompletedTask;
             }
             finally
             {
