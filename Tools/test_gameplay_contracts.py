@@ -312,6 +312,11 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn('CloudCodeFunction("Matchmaker_PollAllocation")', code)
         self.assertIn("ROCKET_SCIENCE_MULTIPLAY_API_KEY", code)
         self.assertIn("AssignmentData.IpPort", code)
+        self.assertIn("ROCKET_SCIENCE_MULTIPLAY_FLEET_ID", code)
+        self.assertIn("ROCKET_SCIENCE_MULTIPLAY_BUILD_CONFIG_ID", code)
+        self.assertIn("ROCKET_SCIENCE_MULTIPLAY_REGION_ID", code)
+        self.assertNotIn("SET_FLEET_ID", code)
+        self.assertNotIn("SET_DEFAULT_REGION_ID", code)
 
     def test_dedicated_server_uses_rocket_science_hosting_sdk(self):
         code = source("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
