@@ -45,6 +45,15 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("MagazineAmmo.Value", code)
         self.assertIn("PlayerStateSync", code)
 
+    def test_procedural_world_builder_creates_map_and_spawn_markers(self):
+        code = source("Assets/Editor/AaravaliWorldBuilder.cs")
+        self.assertIn("TerrainData", code)
+        self.assertIn("BuildHeights()", code)
+        self.assertIn("CreateVillage", code)
+        self.assertIn("CreateRockOutcrops", code)
+        self.assertIn("i < 60", code)
+        self.assertIn("Generate Aravalli Greybox World", code)
+
     def test_mobile_combat_input_checks_local_ownership(self):
         code = source("Assets/Scripts/UI/MobileCombatInput.cs")
         self.assertIn("playerNetworkObject.IsOwner", code)
