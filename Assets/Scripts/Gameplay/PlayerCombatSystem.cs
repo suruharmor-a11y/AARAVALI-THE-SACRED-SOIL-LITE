@@ -161,6 +161,13 @@ namespace Aaravali.Lite.Gameplay
                     hitMask, QueryTriggerInteraction.Ignore))
                 return;
 
+            NetworkVehicleController vehicleTarget = hit.collider.GetComponentInParent<NetworkVehicleController>();
+            if (vehicleTarget != null)
+            {
+                vehicleTarget.ApplyDamageServer(Mathf.Max(0, settings.damagePerShot));
+                return;
+            }
+
             PlayerHealthArmorSystem target = hit.collider.GetComponentInParent<PlayerHealthArmorSystem>();
             if (target == null || target == GetComponent<PlayerHealthArmorSystem>()) return;
             if (target.IsEliminated.Value) return;
