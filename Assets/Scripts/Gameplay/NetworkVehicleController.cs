@@ -18,6 +18,10 @@ namespace Aaravali.Lite.Gameplay
 
         public readonly NetworkVariable<ulong> DriverClientId = new(
             ulong.MaxValue, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<int> VehicleHealth = new(
+            1000, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<bool> IsDisabled = new(
+            false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         private Rigidbody body;
         private NetworkObject driverPlayer;
@@ -58,7 +62,7 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server)]
         private void EnterRequestRpc(RpcParams rpcParams = default)
         {
-            if (!IsServer || IsOccupied || NetworkManager.Singleton == null) return;
+            if (!IsServer || IsDisabled.Value || IsOccupied || NetworkManager.Singleton == null) return;
             ulong sender = rpcParams.Receive.SenderClientId;
             if (nextEntryRequestAt.TryGetValue(sender, out float nextAllowed) && Time.time < nextAllowed) return;
             nextEntryRequestAt[sender] = Time.time + EnterRequestCooldown;
@@ -99,7 +103,7 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server)]
         private void DriveRequestRpc(Vector2 input, RpcParams rpcParams = default)
         {
-            if (!IsServer || rpcParams.Receive.SenderClientId != DriverClientId.Value ||
+            if (!IsServer || IsDisabled.Value || rpcParams.Receive.SenderClientId != DriverClientId.Value ||
                 Time.time - lastDriveRpcAt < DriveRpcInterval) return;
             lastDriveRpcAt = Time.time;
             if (float.IsNaN(input.x) || float.IsNaN(input.y) ||
@@ -108,9 +112,38 @@ namespace Aaravali.Lite.Gameplay
             requestedDrive = Vector2.ClampMagnitude(input, 1f);
         }
 
+        public void ApplyDamageServer(int rawDamage)
+        {
+            if (!IsServer || !IsSpawned || IsDisabled.Value || rawDamage <= 0) return;
+            VehicleHealth.Value = Mathf.Max(0, VehicleHealth.Value - Mathf.Clamp(rawDamage, 1, 250));
+            if (VehicleHealth.Value > 0) return;
+
+            IsDisabled.Value = true;
+            requestedDrive = Vector2.zero;
+            currentSpeed = 0f;
+            body.velocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+
+            if (driverPlayer != null && driverPlayer.IsSpawned)
+            {
+                PlayerHealthArmorSystem occupantHealth = driverPlayer.GetComponent<PlayerHealthArmorSystem>();
+                if (occupantHealth != null) occupantHealth.ApplyDamageServer(35);
+                ReleaseDriver();
+            }
+            Debug.LogWarning($"[Vehicle] Vehicle {NetworkObjectId} destroyed by server-authoritative damage.");
+        }
+
         private void FixedUpdate()
         {
             if (!IsServer || !IsOccupied) return;
+            if (IsDisabled.Value)
+            {
+                requestedDrive = Vector2.zero;
+                currentSpeed = 0f;
+                body.velocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                return;
+            }
             if (driverPlayer == null || !driverPlayer.IsSpawned)
             {
                 driverPlayer = null;
