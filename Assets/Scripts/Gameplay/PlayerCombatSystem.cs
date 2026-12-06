@@ -45,6 +45,7 @@ namespace Aaravali.Lite.Gameplay
         private int[] reserveAmmoByWeapon;
         private float nextAllowedShot;
         private float reloadCompletesAt;
+        private float nextWeaponSwitchTime;
 
         public string CurrentWeaponName => GetWeaponSettings(EquippedWeaponIndex.Value).displayName;
         public int WeaponCount => weaponLoadout != null ? weaponLoadout.Length : 0;
@@ -101,7 +102,11 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void FireRequestRpc(Vector3 requestedDirection)
         {
-            if (!IsServer || !IsSpawned || IsReloading.Value || MagazineAmmo.Value <= 0)
+            if (!IsServer || !IsSpawned || IsReloading.Value || MagazineAmmo.Value <= 0 ||
+                float.IsNaN(requestedDirection.x) || float.IsNaN(requestedDirection.y) ||
+                float.IsNaN(requestedDirection.z) || float.IsInfinity(requestedDirection.x) ||
+                float.IsInfinity(requestedDirection.y) || float.IsInfinity(requestedDirection.z) ||
+                requestedDirection.sqrMagnitude < 0.01f)
                 return;
 
             WeaponSettings settings = GetWeaponSettings(EquippedWeaponIndex.Value);
@@ -145,9 +150,11 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SwitchWeaponRequestRpc()
         {
-            if (!IsServer || !IsSpawned || IsReloading.Value || weaponLoadout.Length < 2)
+            if (!IsServer || !IsSpawned || IsReloading.Value || weaponLoadout.Length < 2 ||
+                Time.time < nextWeaponSwitchTime)
                 return;
 
+            nextWeaponSwitchTime = Time.time + 0.25f;
             SaveSelectedWeaponAmmo();
             int nextIndex = (EquippedWeaponIndex.Value + 1) % weaponLoadout.Length;
             EquippedWeaponIndex.Value = nextIndex;
