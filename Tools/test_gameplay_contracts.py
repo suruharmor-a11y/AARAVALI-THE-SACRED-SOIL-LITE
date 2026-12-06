@@ -478,5 +478,30 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("!playerController.enabled", doors)
 
 
+    def test_dedicated_server_admits_only_matchmaker_players_with_valid_unity_auth_jwt(self):
+        server = source("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
+        client = source("Assets/Scripts/Network/MatchmakerClient.cs")
+        self.assertIn("GetPayloadAllocationFromJsonAs<MatchmakingResults>", server)
+        self.assertIn("results.MatchProperties.Players", server)
+        self.assertIn("expectedPlayerIds.Contains(playerId)", server)
+        self.assertIn("admittedPlayerIds.Contains(playerId)", server)
+        self.assertIn("TryValidatePlayerToken", server)
+        self.assertIn("RSASignaturePadding.Pkcs1", server)
+        self.assertIn("HashAlgorithmName.SHA256", server)
+        self.assertIn("PlayerAuthJwksUrl", server)
+        self.assertIn("claims.iss != PlayerAuthIssuer", server)
+        self.assertIn("claims.exp <= now", server)
+        self.assertIn("claims.sub", server)
+        self.assertIn("AuthenticationService.Instance.AccessToken", client)
+        self.assertIn("NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(playerAccessToken)", client)
+        self.assertIn("NetworkConfig.ConnectionData = Array.Empty<byte>()", client)
+
+    def test_reconnect_releases_authenticated_player_admission_slot(self):
+        server = source("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
+        self.assertIn("authenticatedPlayerIdsByClientId.TryGetValue", server)
+        self.assertIn("admittedPlayerIds.Remove(playerId)", server)
+        self.assertIn("expectedMatchPlayersLoaded", server)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
