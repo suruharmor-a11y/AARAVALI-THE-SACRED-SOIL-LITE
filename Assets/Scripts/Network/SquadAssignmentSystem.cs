@@ -48,7 +48,12 @@ namespace Aaravali.Lite.Network
                 {
                     if (counts[i] < PlayersPerSquad) { squad = i; break; }
                 }
-                if (squad < 0) return;
+                if (squad < 0)
+                {
+                    Debug.LogWarning("ARAVALI match is full (" + MaximumPlayers + " players). Rejecting client " + client.ClientId + ".");
+                    manager.DisconnectClient(client.ClientId);
+                    continue;
+                }
 
                 assignment.SquadId.Value = (byte)squad;
                 assignment.SquadMemberIndex.Value = (byte)counts[squad];
