@@ -317,6 +317,9 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("ROCKET_SCIENCE_MULTIPLAY_REGION_ID", code)
         self.assertNotIn("SET_FLEET_ID", code)
         self.assertNotIn("SET_DEFAULT_REGION_ID", code)
+        self.assertIn("did not contain a valid MatchId", code)
+        self.assertIn("success without an allocationId", code)
+        self.assertIn("request.AllocationData.TryGetValue", code)
 
     def test_dedicated_server_uses_rocket_science_hosting_sdk(self):
         code = source("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
