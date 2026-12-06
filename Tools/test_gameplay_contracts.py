@@ -138,7 +138,9 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("CreateRockOutcrops", code)
         self.assertIn("CreateLootField", code)
         self.assertIn("CreateLootPrefab", code)
-        self.assertIn("i < 60", code)
+        self.assertIn("new Transform[60]", code)
+        self.assertIn("squad < 15", code)
+        self.assertIn("member < 4", code)
         self.assertIn("Generate Aravalli Greybox World", code)
 
     def test_four_squad_members_share_one_spawn_cluster(self):
