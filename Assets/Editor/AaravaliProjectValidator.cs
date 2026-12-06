@@ -91,6 +91,26 @@ namespace Aaravali.Lite.Editor
             else if (spawns.GetComponent<NetworkObject>() == null)
                 errors.Add("BattleRoyaleSpawnManager requires a NetworkObject on the same GameObject.");
 
+            MissionObjectiveController[] objectives =
+                Object.FindObjectsByType<MissionObjectiveController>(FindObjectsSortMode.None);
+            if (objectives.Length < 3)
+                warnings.Add("Three Jal/Zameen/Jungle MissionObjectiveController sites are missing; regenerate the greybox world.");
+            foreach (MissionObjectiveController objective in objectives)
+                if (objective.GetComponent<NetworkObject>() == null)
+                    errors.Add("Mission objective " + objective.name + " requires a NetworkObject.");
+
+            WildlifeHabitatAgent[] wildlife =
+                Object.FindObjectsByType<WildlifeHabitatAgent>(FindObjectsSortMode.None);
+            if (wildlife.Length < 4)
+                warnings.Add("Four protected wildlife agents are missing; regenerate the greybox world.");
+            foreach (WildlifeHabitatAgent animal in wildlife)
+            {
+                if (animal.GetComponent<NetworkObject>() == null)
+                    errors.Add("Wildlife agent " + animal.name + " requires a NetworkObject.");
+                if (animal.GetComponent<NetworkTransform>() == null)
+                    errors.Add("Wildlife agent " + animal.name + " requires NetworkTransform.");
+            }
+
             string sceneName = SceneManager.GetActiveScene().name;
             string report = $"Scene: {sceneName}\nErrors: {errors.Count}\nWarnings: {warnings.Count}";
             foreach (string error in errors) Debug.LogError("[Aaravali Validator] " + error);
