@@ -125,7 +125,7 @@ namespace Aaravali.Lite.Gameplay
             IsDisabled.Value = true;
             requestedDrive = Vector2.zero;
             currentSpeed = 0f;
-            body.velocity = Vector3.zero;
+            body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
 
             if (driverPlayer != null && driverPlayer.IsSpawned)
@@ -160,7 +160,7 @@ namespace Aaravali.Lite.Gameplay
             {
                 requestedDrive = Vector2.zero;
                 currentSpeed = 0f;
-                body.velocity = Vector3.zero;
+                body.linearVelocity = Vector3.zero;
                 body.angularVelocity = Vector3.zero;
                 return;
             }
@@ -185,13 +185,13 @@ namespace Aaravali.Lite.Gameplay
                 : requestedDrive.y * reverseSpeed;
             float speedLimit = Mathf.Max(driveSpeed, reverseSpeed);
             currentSpeed = Mathf.Clamp(Mathf.MoveTowards(currentSpeed, targetSpeed, Mathf.Max(0.1f, acceleration) * Time.fixedDeltaTime), -reverseSpeed, driveSpeed);
-            Vector3 actualVelocity = body.velocity;
+            Vector3 actualVelocity = body.linearVelocity;
             Vector3 planarVelocity = new Vector3(actualVelocity.x, 0f, actualVelocity.z);
             float maxAllowedVelocity = speedLimit + PhysicsSpeedTolerance;
             if (planarVelocity.sqrMagnitude > maxAllowedVelocity * maxAllowedVelocity)
             {
                 Vector3 clampedPlanar = Vector3.ClampMagnitude(planarVelocity, maxAllowedVelocity);
-                body.velocity = new Vector3(clampedPlanar.x, actualVelocity.y, clampedPlanar.z);
+                body.linearVelocity = new Vector3(clampedPlanar.x, actualVelocity.y, clampedPlanar.z);
                 Debug.LogWarning($"[AntiCheat] Clamped abnormal vehicle velocity for driver {DriverClientId.Value}.");
             }
             float turn = requestedDrive.x * turnSpeed * Mathf.Clamp01(Mathf.Abs(currentSpeed) / Mathf.Max(1f, driveSpeed));
