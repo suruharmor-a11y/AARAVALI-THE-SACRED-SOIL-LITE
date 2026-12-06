@@ -55,6 +55,8 @@ required_scripts = [
     "Assets/Scripts/UI/OnlineLobbyUI.cs",
     "Assets/Scripts/UI/MobileCombatInput.cs",
     "Assets/Scripts/UI/MobilePlayerMovementInput.cs",
+    "Assets/Scripts/UI/MobileVirtualJoystick.cs",
+    "Assets/Scripts/UI/MobileTouchLookArea.cs",
     "Assets/Scripts/UI/MobileLootPickupInput.cs",
 ]
 for relative in required_scripts:
