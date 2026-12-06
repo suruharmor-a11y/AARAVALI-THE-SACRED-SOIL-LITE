@@ -32,7 +32,7 @@ namespace Aaravali.Lite.Gameplay
         private bool gyroWasEnabled;
         private readonly RaycastHit[] cameraHits = new RaycastHit[16];
 
-        public float CurrentYaw => freeLook ? bodyYaw : yaw;
+        public float CurrentYaw => freeLook || returningFromFreeLook ? bodyYaw : yaw;
         public bool IsFreeLooking => freeLook;
 
         public void SetFreeLook(bool enabled)
