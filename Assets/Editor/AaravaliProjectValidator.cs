@@ -65,6 +65,8 @@ namespace Aaravali.Lite.Editor
 
             if (Object.FindFirstObjectByType<UnityServicesBootstrap>() == null)
                 warnings.Add("UnityServicesBootstrap is not present in the active scene or a persistent bootstrap scene.");
+            if (Object.FindFirstObjectByType<DedicatedServerBootstrap>() == null)
+                warnings.Add("DedicatedServerBootstrap is missing; dedicated-server builds will not initialize Multiplay hosting.");
 
             if (Object.FindFirstObjectByType<RoomRelayManager>() == null)
                 warnings.Add("RoomRelayManager is not present; online room buttons cannot work in this scene.");
