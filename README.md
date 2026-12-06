@@ -13,7 +13,7 @@ Unity 6 online Battle Royale project — evolving source foundation.
 
 ## Editor scene builders
 
-**One-click setup:** after Unity has imported packages, open any scene and run `Aaravali > ONE-CLICK: Generate And Save Lite Scenes`. This creates the online menu and persistent NetworkManager/player prefab in `01_MainMenu`, then generates and saves the 1.2 km Aravalli greybox, mission sites, wildlife, loot, spawn zones, NetworkObjects and mobile HUD in `03_BattleRoyale_Aravalli`. It removes the need to run the three scene-builder commands manually and explicitly saves both generated scenes.
+**One-click setup:** after Unity has imported packages, open any scene and run `Aaravali > ONE-CLICK: Generate And Save Lite Scenes`. This ensures all three required scenes (Main Menu, Lobby, Battle Royale) are enabled in Build Settings, creates the online menu and persistent NetworkManager/player prefab in `01_MainMenu`, then generates and saves the 1.2 km Aravalli greybox, mission sites, wildlife, loot, spawn zones, NetworkObjects and mobile HUD in `03_BattleRoyale_Aravalli`. It imports and checks the required scene assets before reporting setup success. The Lobby scene is registered for builds but is not yet a separate authored lobby flow.
 
 For manual setup, the individual commands remain available:
 1. `Aaravali > Build Online Main Menu` in `01_MainMenu`.
