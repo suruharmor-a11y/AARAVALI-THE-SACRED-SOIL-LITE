@@ -11,7 +11,7 @@ These are real release gates, not paperwork. A GitHub source-validation pass doe
 1. Open with Unity `6000.0.28f1`; resolve Package Manager dependencies.
 2. Run `Aaravali > ONE-CLICK: Generate And Save Lite Scenes`; inspect generated scenes, prefabs, serialized references, missing scripts, and Console errors.
 3. Run EditMode/PlayMode tests and fix every compile/runtime error.
-4. Confirm Android platform modules and URP/mobile settings.
+4. Confirm Android platform modules and URP/mobile settings. Inspect the generated HUD's drag/scale/opacity and three preset slots, all eight optic sensitivity levels, free-look sensitivity, gyro modes, tap/hold fire mode, stance/peek controls, network doors and vehicle enter/exit/drive components.
 
 ## Gate 3 — Online service integration
 1. Configure Unity Dashboard project ID and enable Authentication, Lobby, Relay, and Multiplay Hosting.
@@ -20,7 +20,7 @@ These are real release gates, not paperwork. A GitHub source-validation pass doe
 4. Relay-hosted rooms remain capped at 16 players; use a dedicated-server deployment for the intended 60-player target.
 
 ## Gate 4 — Gameplay and device acceptance
-1. Test spawn, movement, parachute, weapon/reload, damage, loot, inventory, safe zone, vehicles, death, winner, and disconnect with multiple independent clients.
+1. Test spawn, movement, sprint/auto-sprint, jump, crouch/prone, peek/free-look, all optic levels, gyro on supported/unsupported devices, tap/hold fire, weapon/reload, damage, loot, door interaction, vehicle enter/exit/steering, safe zone, death, winner, and disconnect with multiple independent clients.
 2. Build the Android APK from the verified Unity project and install it on at least two Android devices.
 3. Check touch controls, frame rate, memory, thermal behaviour, network loss, and reconnect behaviour on target-class devices.
 
