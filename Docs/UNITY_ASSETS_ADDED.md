@@ -1,23 +1,34 @@
 # Unity source foundation added
 
-This branch now includes initial runtime C# source under `Assets/Scripts`:
-- Unity Services anonymous sign-in bootstrap.
-- Server-write-only replicated player stats and alive state.
-- Server-authoritative health/armor and elimination state.
-- Server-side waiting/countdown/in-progress/finished match phase controller.
-- Replicated shrinking battle-royale zone with server-side out-of-zone damage.
+The working branch contains an initial online Battle Royale source foundation under `Assets`:
 
-## Integration notes
-1. Open with the Unity version recorded in `ProjectSettings/ProjectVersion.txt`.
-2. Install packages from `Packages/manifest.json`.
-3. Create a bootstrap GameObject and attach `UnityServicesBootstrap`; create a NetworkManager and configure the transport separately.
-4. Add `NetworkObject` to networked player and match objects; register player prefabs in NetworkManager.
-5. Add `NetworkObject`, `SphereCollider` (trigger), and `BattleRoyaleZoneController` to the zone object.
-6. These scripts are an initial code foundation, not a complete playable game. Relay/Lobby UI, spawn flow, weapon validation, content, scenes, Android build, cloud deployment and multiplayer load testing remain separate acceptance gates.
+## Runtime systems
+- Unity Services initialization and anonymous Authentication sign-in.
+- Relay-backed Lobby create, quick-join, heartbeat, match-start metadata and leave cleanup. Player-hosted Relay rooms are intentionally capped at 16.
+- Server-write-only replicated player kills, placement, alive and team state.
+- Server-authoritative health, armor, elimination and alive-state synchronization.
+- Server-authoritative hitscan fire requests, fire-rate limiting, magazine/reserve ammo and reload.
+- Server-side spawn assignment using authored spawn points or a fallback radius.
+- Match waiting/countdown/in-progress/finished state, per-player elimination placement and winner tracking.
+- Shrinking safe zone with horizontal distance checks, fractional damage accumulation and throttled radius replication.
+- Server-validated one-use ammo, armor and health pickups.
+- Replicated TMP HUD presenter for match, alive count, countdown, winner, health, armor, ammo and kills.
+- Mobile UI button bridges for fire, reload and loot pickup.
 
-No Unity Editor compile or Android build is claimed by this commit.
+## Unity Editor tooling
+- `Aaravali/Validate Active Scene Setup` audits the active scene's NetworkManager, transport, player prefab components and gameplay managers.
 
+## Integration still required
+1. Open with the Unity version recorded in `ProjectSettings/ProjectVersion.txt` and restore packages.
+2. Create and configure a NetworkManager with UnityTransport, a registered player NetworkObject prefab and server-authoritative NetworkTransform.
+3. Attach PlayerHealthArmorSystem, PlayerStateSync and PlayerCombatSystem to the player prefab; add MobileCombatInput and connect UI button callbacks.
+4. Create server-owned NetworkObjects for MatchStateManager, BattleRoyaleZoneController and BattleRoyaleSpawnManager. Author spawn transforms and set the zone center/radius for the map.
+5. Create networked loot prefabs with NetworkObject, collider and WorldLootPickup; register them for spawning.
+6. Build the gameplay Canvas and assign TMP labels to BattleRoyaleHUD; wire fire/reload/pickup buttons to the mobile input bridge methods.
+7. Configure Unity Dashboard project linkage, Authentication, Lobby and Relay; perform two-device tests.
+8. Author the complete Aravalli map, player visuals/animation, weapons, loot distribution, audio, menus, settings, touch movement/aim, Android build and optimization.
+9. Implement and deploy the separate dedicated-server path before attempting the 60-player target.
 
-## Relay Lobby source
+## Verification boundary
 
-`RoomRelayManager` now provides a Relay-backed player-hosted room create flow, quick join filters for available slots and unstarted BR_LITE_RELAY rooms, host heartbeat, match-start index updates, and leave/cleanup handling. This path is capped at 16 players and still requires Unity Dashboard configuration plus real multi-device service testing. It is not the dedicated-server 60-player path.
+Python source validation and source-contract tests are static checks only. They do not compile C# against Unity packages or simulate gameplay. No Unity Editor compile, complete playable scene, Android APK, two-device service test, dedicated-server deployment or 60-client load test is claimed by this branch yet.
