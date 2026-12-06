@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Aaravali.Lite.Gameplay;
 using Aaravali.Lite.Network;
+using Aaravali.Lite.UI;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Netcode.Components;
