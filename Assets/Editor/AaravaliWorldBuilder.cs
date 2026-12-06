@@ -341,6 +341,8 @@ namespace Aaravali.Lite.Editor
                 Undo.AddComponent<UnityServicesBootstrap>(networkRoot);
             if (Object.FindFirstObjectByType<RoomRelayManager>() == null)
                 Undo.AddComponent<RoomRelayManager>(networkRoot);
+            if (Object.FindFirstObjectByType<MatchmakerClient>() == null)
+                Undo.AddComponent<MatchmakerClient>(networkRoot);
             if (Object.FindFirstObjectByType<DedicatedServerBootstrap>() == null)
                 Undo.AddComponent<DedicatedServerBootstrap>(networkRoot);
             if (networkRoot.GetComponent<NetworkRootPersistence>() == null)
