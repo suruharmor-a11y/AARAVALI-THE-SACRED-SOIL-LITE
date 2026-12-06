@@ -49,6 +49,8 @@ required_scripts = [
     "Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs",
     "Assets/Scripts/Gameplay/WorldLootPickup.cs",
     "Assets/Scripts/UI/BattleRoyaleHUD.cs",
+    "Assets/Scripts/UI/MobileCombatInput.cs",
+    "Assets/Scripts/UI/MobileLootPickupInput.cs",
 ]
 for relative in required_scripts:
     if not (ROOT / relative).is_file():
