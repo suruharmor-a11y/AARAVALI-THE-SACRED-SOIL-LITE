@@ -1,0 +1,85 @@
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Aaravali.Lite.Gameplay
+{
+    public enum LootPickupType : byte { Ammunition, Armor, Health }
+
+    /// <summary>
+    /// Server-authoritative one-use world pickup. Place on a spawned NetworkObject.
+    /// A trigger collider may be used for visuals, but collection is explicitly requested
+    /// and distance-checked by the server.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(NetworkObject))]
+    public sealed class WorldLootPickup : NetworkBehaviour
+    {
+        [SerializeField] private LootPickupType pickupType = LootPickupType.Ammunition;
+        [SerializeField, Min(1)] private int amount = 30;
+        [SerializeField, Min(0.5f)] private float pickupRange = 3f;
+
+        private readonly NetworkVariable<bool> collected = new(
+            false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+        public bool IsCollected => collected.Value;
+
+        public void RequestPickup()
+        {
+            if (!IsSpawned || IsCollected) return;
+            CollectRequestRpc();
+        }
+
+        [Rpc(SendTo.Server)]
+        private void CollectRequestRpc(RpcParams rpcParams = default)
+        {
+            if (!IsServer || !IsSpawned || collected.Value || NetworkManager.Singleton == null)
+                return;
+
+            ulong senderId = rpcParams.Receive.SenderClientId;
+            if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(senderId, out NetworkClient client))
+                return;
+
+            NetworkObject player = client.PlayerObject;
+            if (player == null || !player.IsSpawned ||
+                Vector3.Distance(player.transform.position, transform.position) > pickupRange)
+                return;
+
+            bool applied = false;
+            switch (pickupType)
+            {
+                case LootPickupType.Ammunition:
+                    PlayerCombatSystem combat = player.GetComponent<PlayerCombatSystem>();
+                    if (combat != null)
+                    {
+                        combat.AddReserveAmmoServer(amount);
+                        applied = true;
+                    }
+                    break;
+
+                case LootPickupType.Armor:
+                    PlayerHealthArmorSystem armorTarget = player.GetComponent<PlayerHealthArmorSystem>();
+                    if (armorTarget != null && !armorTarget.IsEliminated.Value &&
+                        armorTarget.Armor.Value < 100)
+                    {
+                        armorTarget.AddArmorServer(amount);
+                        applied = true;
+                    }
+                    break;
+
+                case LootPickupType.Health:
+                    PlayerHealthArmorSystem healthTarget = player.GetComponent<PlayerHealthArmorSystem>();
+                    if (healthTarget != null && !healthTarget.IsEliminated.Value &&
+                        healthTarget.Health.Value < 100)
+                    {
+                        healthTarget.AddHealthServer(amount);
+                        applied = true;
+                    }
+                    break;
+            }
+
+            if (!applied) return;
+            collected.Value = true;
+            NetworkObject.Despawn(true);
+        }
+    }
+}
