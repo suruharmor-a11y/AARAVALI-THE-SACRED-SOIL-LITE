@@ -69,6 +69,7 @@ required_scripts = [
     "Assets/Scripts/UI/MobileCombatInput.cs",
     "Assets/Scripts/UI/MobileAimInput.cs",
     "Assets/Scripts/UI/AimSensitivityPanel.cs",
+    "Assets/Scripts/UI/MobileHudLayoutManager.cs",
     "Assets/Scripts/UI/MobilePlayerMovementInput.cs",
     "Assets/Scripts/UI/MobileVirtualJoystick.cs",
     "Assets/Scripts/UI/MobileTouchLookArea.cs",
@@ -95,6 +96,14 @@ if camera_path.is_file():
                      "AimSensitivitySettings.Gyro", "rotationRateUnbiased", "sensitivityBlend"]:
         if contract not in camera_source:
             errors.append(f"Camera sensitivity integration missing: {contract}")
+
+hud_layout_path = ROOT / "Assets/Scripts/UI/MobileHudLayoutManager.cs"
+if hud_layout_path.is_file():
+    hud_source = hud_layout_path.read_text(encoding="utf-8")
+    for contract in ["IBeginDragHandler", "IDragHandler", "SaveCurrentLayout",
+                     "LoadLayout", "ResetDefaults", "PreferencePrefix", "AdjustSelected"]:
+        if contract not in hud_source:
+            errors.append(f"Custom HUD layout contract missing: {contract}")
 
 setup_path = ROOT / "Assets/Editor/AaravaliOneClickSetup.cs"
 if setup_path.is_file():
