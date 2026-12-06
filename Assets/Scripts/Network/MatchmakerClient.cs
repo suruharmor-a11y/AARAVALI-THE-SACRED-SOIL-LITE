@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Text;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Authentication;
@@ -86,6 +87,12 @@ namespace Aaravali.Lite.Network
                             transport.SetClientSecrets(serverCommonName.Trim(), trustedServerCertificate.text);
                             transport.UseEncryption = true;
                             transport.SetConnectionData(assignment.Ip, (ushort)assignment.Port.Value);
+                            string playerAccessToken = AuthenticationService.Instance.AccessToken;
+                            if (string.IsNullOrWhiteSpace(playerAccessToken))
+                                throw new InvalidOperationException("Unity Authentication token is unavailable; sign in again before joining.");
+                            // Sent only after DTLS is configured; the dedicated server verifies
+                            // its RS256 signature and Matchmaker player allowlist before spawning.
+                            manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(playerAccessToken);
                             var connection = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                             Action<ulong> onConnected = clientId =>
                             {
@@ -110,6 +117,7 @@ namespace Aaravali.Lite.Network
                                     throw new TimeoutException("Could not connect to the allocated match server.");
 
                                 connected = true;
+                                manager.NetworkConfig.ConnectionData = Array.Empty<byte>();
                                 currentTicketId = null;
                                 StatusChanged?.Invoke("CONNECTED. ENTERING THE BATTLEFIELD...");
                                 return true;
@@ -118,6 +126,7 @@ namespace Aaravali.Lite.Network
                             {
                                 manager.OnClientConnectedCallback -= onConnected;
                                 manager.OnClientDisconnectCallback -= onDisconnected;
+                                manager.NetworkConfig.ConnectionData = Array.Empty<byte>();
                             }
                         }
 
