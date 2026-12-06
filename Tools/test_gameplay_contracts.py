@@ -11,6 +11,20 @@ def source(path: str) -> str:
 
 
 class GameplayContractTests(unittest.TestCase):
+    def test_squad_assignment_supports_fifteen_four_player_squads(self):
+        code = source("Assets/Scripts/Network/SquadAssignmentSystem.cs")
+        self.assertIn("SquadCount = 15", code)
+        self.assertIn("PlayersPerSquad = 4", code)
+        self.assertIn("MaximumPlayers = SquadCount * PlayersPerSquad", code)
+        self.assertIn("NetworkVariable<byte> SquadId", code)
+        self.assertIn("counts[i] < PlayersPerSquad", code)
+
+    def test_squad_friendly_fire_is_blocked(self):
+        code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
+        self.assertIn("SquadAssignmentSystem shooterSquad", code)
+        self.assertIn("shooterSquad.SquadId.Value == targetSquad.SquadId.Value", code)
+        self.assertIn("Prevent friendly fire", code)
+
     def test_three_weapon_loadout_switches_server_side_and_keeps_ammo_per_weapon(self):
         code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
         self.assertIn('displayName = "Assault Rifle"', code)
