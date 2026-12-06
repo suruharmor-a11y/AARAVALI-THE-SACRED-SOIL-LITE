@@ -67,7 +67,7 @@ namespace Aaravali.Lite.Editor
             CreateRoads(root.transform, road);
             Transform[] spawnPoints = CreateSpawnPoints(root.transform);
             CreateNetworkGameplayObjects(root.transform, spawnPoints);
-            CreateNetworkingBootstrap();
+            EnsureNetworkingBootstrap();
             CreateLootField(root.transform);
 
             if (Object.FindFirstObjectByType<Light>() == null)
@@ -291,8 +291,9 @@ namespace Aaravali.Lite.Editor
             return prefab;
         }
 
-        private static void CreateNetworkingBootstrap()
+        public static void EnsureNetworkingBootstrap()
         {
+            EnsureFolder("Assets/Generated");
             NetworkManager existingManager = Object.FindFirstObjectByType<NetworkManager>();
             GameObject networkRoot = existingManager != null
                 ? existingManager.gameObject : GameObject.Find("Aaravali_Network_Root");
