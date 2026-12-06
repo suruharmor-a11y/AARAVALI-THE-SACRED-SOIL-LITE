@@ -22,6 +22,7 @@ namespace Aaravali.Lite.UI
         [SerializeField] private TMP_Text healthLabel;
         [SerializeField] private TMP_Text armorLabel;
         [SerializeField] private TMP_Text ammoLabel;
+        [SerializeField] private TMP_Text weaponLabel;
         [SerializeField] private TMP_Text killsLabel;
 
         private MatchStateManager match;
@@ -40,6 +41,7 @@ namespace Aaravali.Lite.UI
                 Set(healthLabel, "--");
                 Set(armorLabel, "--");
                 Set(ammoLabel, "--");
+                Set(weaponLabel, "--");
                 Set(killsLabel, "--");
                 return;
             }
@@ -63,6 +65,7 @@ namespace Aaravali.Lite.UI
                 Set(healthLabel, "HP: --");
                 Set(armorLabel, "ARMOR: --");
                 Set(ammoLabel, "AMMO: --");
+                Set(weaponLabel, "WEAPON: --");
                 Set(killsLabel, "KILLS: --");
                 return;
             }
@@ -79,6 +82,7 @@ namespace Aaravali.Lite.UI
             Set(armorLabel, health != null ? $"ARMOR: {health.Armor.Value}" : "ARMOR: --");
             Set(ammoLabel, combat != null
                 ? $"AMMO: {combat.MagazineAmmo.Value} / {combat.ReserveAmmo.Value}" : "AMMO: --");
+            Set(weaponLabel, combat != null ? $"WEAPON: {combat.CurrentWeaponName}" : "WEAPON: --");
             Set(killsLabel, playerState != null ? $"KILLS: {playerState.Kills.Value}" : "KILLS: --");
         }
 
