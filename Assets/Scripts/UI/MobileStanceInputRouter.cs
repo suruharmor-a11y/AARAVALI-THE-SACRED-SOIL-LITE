@@ -12,6 +12,7 @@ namespace Aaravali.Lite.UI
         private sbyte activePeek;
 
         public void SprintToggle() { Resolve(); if (movementInput != null) movementInput.ToggleSprint(); }
+        public void AutoSprintToggle() { Resolve(); if (movementInput != null) movementInput.ToggleAutoSprint(); }
         public void CrouchToggle() { Resolve(); if (movementInput != null) movementInput.ToggleCrouch(); }
         public void ProneToggle() { Resolve(); if (movementInput != null) movementInput.ToggleProne(); }
         public void PeekLeft() { activePeek = activePeek == -1 ? (sbyte)0 : (sbyte)-1; ApplyPeek(); }
