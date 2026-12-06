@@ -1,0 +1,75 @@
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Aaravali.Lite.Gameplay
+{
+    /// <summary>Owner-local third-person camera with collision avoidance and touch-look input.</summary>
+    public sealed class ThirdPersonCameraRig : NetworkBehaviour
+    {
+        [SerializeField, Min(1f)] private float distance = 5f;
+        [SerializeField, Min(0f)] private float height = 1.5f;
+        [SerializeField, Min(0.01f)] private float lookSensitivity = 0.12f;
+        [SerializeField, Min(1f)] private float followSharpness = 18f;
+        [SerializeField] private float minimumPitch = -35f;
+        [SerializeField] private float maximumPitch = 65f;
+        [SerializeField] private LayerMask collisionMask = ~0;
+
+        private Camera localCamera;
+        private bool ownsCamera;
+        private float yaw;
+        private float pitch = 12f;
+        private Vector2 pendingLook;
+
+        public float CurrentYaw => yaw;
+
+        public override void OnNetworkSpawn()
+        {
+            if (!IsOwner) return;
+            yaw = transform.eulerAngles.y;
+            localCamera = Camera.main;
+            if (localCamera == null)
+            {
+                GameObject cameraObject = new GameObject("Aaravali_Local_Player_Camera");
+                localCamera = cameraObject.AddComponent<Camera>();
+                cameraObject.AddComponent<AudioListener>();
+                cameraObject.tag = "MainCamera";
+                ownsCamera = true;
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (ownsCamera && localCamera != null)
+                Destroy(localCamera.gameObject);
+            localCamera = null;
+        }
+
+        public void AddLookInput(Vector2 delta)
+        {
+            if (IsOwner) pendingLook += Vector2.ClampMagnitude(delta, 250f);
+        }
+
+        private void LateUpdate()
+        {
+            if (!IsOwner || !IsSpawned || localCamera == null) return;
+
+            yaw += pendingLook.x * lookSensitivity;
+            pitch = Mathf.Clamp(pitch - pendingLook.y * lookSensitivity, minimumPitch, maximumPitch);
+            pendingLook = Vector2.zero;
+
+            Vector3 pivot = transform.position + Vector3.up * height;
+            Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
+            Vector3 desiredDirection = rotation * Vector3.back;
+            Vector3 desiredPosition = pivot + desiredDirection * distance;
+
+            if (Physics.SphereCast(pivot, 0.2f, desiredDirection, out RaycastHit hit,
+                    distance, collisionMask, QueryTriggerInteraction.Ignore))
+                desiredPosition = pivot + desiredDirection * Mathf.Max(0.5f, hit.distance - 0.15f);
+
+            float blend = 1f - Mathf.Exp(-followSharpness * Time.unscaledDeltaTime);
+            localCamera.transform.position = Vector3.Lerp(localCamera.transform.position, desiredPosition, blend);
+            localCamera.transform.rotation = Quaternion.Slerp(localCamera.transform.rotation,
+                Quaternion.LookRotation(pivot - localCamera.transform.position, Vector3.up), blend);
+        }
+    }
+}
