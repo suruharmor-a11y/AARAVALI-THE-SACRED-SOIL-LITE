@@ -50,6 +50,19 @@ namespace Aaravali.Lite.Gameplay
         public string CurrentWeaponName => GetWeaponSettings(EquippedWeaponIndex.Value).displayName;
         public int WeaponCount => weaponLoadout != null ? weaponLoadout.Length : 0;
 
+        public AimScopeLevel DefaultScopeForEquippedWeapon
+        {
+            get
+            {
+                switch (EquippedWeaponIndex.Value)
+                {
+                    case 2: return AimScopeLevel.Scope4X;
+                    case 1: return AimScopeLevel.IronRedHolo;
+                    default: return AimScopeLevel.IronRedHolo;
+                }
+            }
+        }
+
         public override void OnNetworkSpawn()
         {
             if (!IsServer) return;
