@@ -50,6 +50,7 @@ namespace Aaravali.Lite.Gameplay
         private float nextFireRpcAt;
         private const float MinimumAimVectorMagnitude = 0.80f;
         private const float MaximumAimVectorMagnitude = 1.20f;
+        private const float FireRequestRpcInterval = 1f / 40f;
 
         public string CurrentWeaponName => GetWeaponSettings(EquippedWeaponIndex.Value).displayName;
         public int WeaponCount => weaponLoadout != null ? weaponLoadout.Length : 0;
@@ -86,8 +87,14 @@ namespace Aaravali.Lite.Gameplay
 
         private void Update()
         {
-            if (!IsServer || !IsSpawned || !IsReloading.Value || Time.time < reloadCompletesAt)
+            if (!IsServer || !IsSpawned || !IsReloading.Value) return;
+            PlayerHealthArmorSystem currentHealth = GetComponent<PlayerHealthArmorSystem>();
+            if (currentHealth == null || currentHealth.IsEliminated.Value)
+            {
+                IsReloading.Value = false;
                 return;
+            }
+            if (Time.time < reloadCompletesAt) return;
 
             WeaponSettings settings = GetWeaponSettings(EquippedWeaponIndex.Value);
             int needed = Mathf.Max(0, settings.magazineCapacity - MagazineAmmo.Value);
@@ -127,6 +134,7 @@ namespace Aaravali.Lite.Gameplay
                 requestedDirection.sqrMagnitude < 0.01f)
                 return;
 
+            nextFireRpcAt = Time.time + FireRequestRpcInterval;
             float requestedMagnitude = requestedDirection.magnitude;
             if (requestedMagnitude < MinimumAimVectorMagnitude || requestedMagnitude > MaximumAimVectorMagnitude)
                 return;
@@ -143,7 +151,6 @@ namespace Aaravali.Lite.Gameplay
                 ? requestedDirection.normalized : transform.forward;
             Vector3 origin = transform.TransformPoint(serverMuzzleOffset);
             nextAllowedShot = Time.time + (1f / Mathf.Max(0.05f, settings.shotsPerSecond));
-            nextFireRpcAt = Time.time + 0.005f;
             MagazineAmmo.Value--;
             SaveSelectedWeaponAmmo();
 
@@ -191,6 +198,8 @@ namespace Aaravali.Lite.Gameplay
             if (!IsServer || !IsSpawned || IsReloading.Value || weaponLoadout == null || weaponLoadout.Length < 2 ||
                 Time.time < nextWeaponSwitchTime)
                 return;
+            PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
+            if (health == null || health.IsEliminated.Value) return;
 
             nextWeaponSwitchTime = Time.time + 0.25f;
             SaveSelectedWeaponAmmo();
