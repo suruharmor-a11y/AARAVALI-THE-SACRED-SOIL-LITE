@@ -64,12 +64,15 @@ required_scripts = [
     "Assets/Scripts/Gameplay/AimSensitivitySettings.cs",
     "Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs",
     "Assets/Scripts/Gameplay/WorldLootPickup.cs",
+    "Assets/Scripts/Gameplay/NetworkVehicleController.cs",
     "Assets/Scripts/UI/BattleRoyaleHUD.cs",
     "Assets/Scripts/UI/OnlineLobbyUI.cs",
     "Assets/Scripts/UI/MobileCombatInput.cs",
     "Assets/Scripts/UI/MobileAimInput.cs",
     "Assets/Scripts/UI/AimSensitivityPanel.cs",
     "Assets/Scripts/UI/MobileHudLayoutManager.cs",
+    "Assets/Scripts/UI/MobileStanceInputRouter.cs",
+    "Assets/Scripts/UI/MobileVehicleInput.cs",
     "Assets/Scripts/UI/MobilePlayerMovementInput.cs",
     "Assets/Scripts/UI/MobileVirtualJoystick.cs",
     "Assets/Scripts/UI/MobileTouchLookArea.cs",
@@ -96,6 +99,14 @@ if camera_path.is_file():
                      "AimSensitivitySettings.Gyro", "rotationRateUnbiased", "sensitivityBlend"]:
         if contract not in camera_source:
             errors.append(f"Camera sensitivity integration missing: {contract}")
+
+vehicle_path = ROOT / "Assets/Scripts/Gameplay/NetworkVehicleController.cs"
+if vehicle_path.is_file():
+    vehicle_source = vehicle_path.read_text(encoding="utf-8")
+    for contract in ["EnterRequestRpc", "ExitRequestRpc", "DriveRequestRpc",
+                     "DriverClientId", "body.MovePosition", "SubmitDrive"]:
+        if contract not in vehicle_source:
+            errors.append(f"Network vehicle contract missing: {contract}")
 
 hud_layout_path = ROOT / "Assets/Scripts/UI/MobileHudLayoutManager.cs"
 if hud_layout_path.is_file():
