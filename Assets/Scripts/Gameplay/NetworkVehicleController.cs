@@ -135,7 +135,7 @@ namespace Aaravali.Lite.Gameplay
 
         private void FixedUpdate()
         {
-            if (!IsServer || !IsOccupied) return;
+            if (!IsServer) return;
             if (IsDisabled.Value)
             {
                 requestedDrive = Vector2.zero;
@@ -144,6 +144,7 @@ namespace Aaravali.Lite.Gameplay
                 body.angularVelocity = Vector3.zero;
                 return;
             }
+            if (!IsOccupied) return;
             if (driverPlayer == null || !driverPlayer.IsSpawned)
             {
                 driverPlayer = null;
