@@ -205,7 +205,7 @@ if not security_doc.is_file():
 
 security_contracts = {
     "Assets/Scripts/Gameplay/NetworkPlayerMovement.cs": [
-        "InputRpcInterval", "InputTimeout", "allowedPlanarDistance", "controller.Move"
+        "InputRpcInterval", "InputTimeout", "allowedPlanarDistance", "controller.Move", "ResetStanceForVehicle"
     ],
     "Assets/Scripts/Gameplay/PlayerCombatSystem.cs": [
         "FireRequestRpcInterval", "nextAllowedShot", "reloadCompletesAt",
