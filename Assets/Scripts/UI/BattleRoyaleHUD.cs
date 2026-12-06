@@ -31,6 +31,7 @@ namespace Aaravali.Lite.UI
         private PlayerStateSync playerState;
         private ulong boundPlayerId = ulong.MaxValue;
         private MissionObjectiveController[] missionObjectives;
+        private BattleRoyaleZoneController safeZone;
 
         private void Update()
         {
@@ -50,6 +51,7 @@ namespace Aaravali.Lite.UI
             if (match == null) match = FindFirstObjectByType<MatchStateManager>();
             if (match != null)
             {
+                if (safeZone == null) safeZone = FindFirstObjectByType<BattleRoyaleZoneController>();
                 if (missionObjectives == null || missionObjectives.Length == 0)
                     missionObjectives = FindObjectsByType<MissionObjectiveController>(FindObjectsSortMode.None);
                 int securedSites = 0;
@@ -65,8 +67,9 @@ namespace Aaravali.Lite.UI
                         else if (objective.CaptureProgress.Value > 0f)
                             captureStatus = $" | {objective.ObjectiveName}: {objective.CaptureProgress.Value:P0}";
                     }
+                string zoneStatus = safeZone != null ? $" | SAFE ZONE: {safeZone.Radius.Value:0}m" : string.Empty;
                 Set(phaseLabel, PhaseText(match.Phase.Value) +
-                    $" | SITES: {securedSites}/3 | MISSION PTS: {missionPoints}" + captureStatus);
+                    $" | SITES: {securedSites}/3 | MISSION PTS: {missionPoints}" + captureStatus + zoneStatus);
                 Set(aliveLabel, $"ALIVE: {match.AlivePlayers.Value}");
                 Set(countdownLabel, match.Phase.Value == MatchPhase.Starting
                     ? match.Countdown.Value.ToString() : string.Empty);
