@@ -248,7 +248,8 @@ namespace Aaravali.Lite.Network
             string projectId = Application.cloudProjectId;
             if (string.IsNullOrWhiteSpace(projectId)) return false;
 
-            await PlayerAuthRequestGate.WaitAsync();
+            bool acquired = await PlayerAuthRequestGate.WaitAsync(TimeSpan.FromSeconds(8));
+            if (!acquired) return false;
             try
             {
                 string url = "https://player-auth.services.api.unity.com/v1/users/" +
