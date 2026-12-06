@@ -19,6 +19,12 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("NetworkVariable<byte> SquadId", code)
         self.assertIn("counts[i] < PlayersPerSquad", code)
 
+    def test_squad_assignment_rejects_players_over_sixty(self):
+        code = source("Assets/Scripts/Network/SquadAssignmentSystem.cs")
+        self.assertIn("MaximumPlayers = SquadCount * PlayersPerSquad", code)
+        self.assertIn("manager.DisconnectClient(client.ClientId)", code)
+        self.assertIn("ARAVALI match is full", code)
+
     def test_squad_friendly_fire_is_blocked(self):
         code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
         self.assertIn("SquadAssignmentSystem shooterSquad", code)
