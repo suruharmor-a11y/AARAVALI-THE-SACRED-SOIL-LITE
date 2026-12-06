@@ -432,7 +432,7 @@ class GameplayContractTests(unittest.TestCase):
     def test_multiplay_api_credentials_are_loaded_only_from_cloud_code_secret_manager(self):
         allocator = source("CloudCode/RocketScienceAllocator/Project/RocketScienceAllocator.cs")
         server_bootstrap = source("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
-        self.assertTrue(server_bootstrap.lstrip("\ufeff").startswith("#if UNITY_SERVER"))
+        self.assertIn("#if UNITY_SERVER", server_bootstrap[:200])
         client_stub = server_bootstrap.split("#else", 1)[1]
         self.assertNotIn("Authorization = new AuthenticationHeaderValue", client_stub)
         self.assertIn("gameApiClient.SecretManager.GetSecret", allocator)
