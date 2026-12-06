@@ -133,6 +133,8 @@ namespace Aaravali.Lite.Network
                 IsSearching = false;
                 cancellation?.Dispose();
                 cancellation = null;
+                if (!connected && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+                    NetworkManager.Singleton.Shutdown();
                 if (!connected && !string.IsNullOrEmpty(currentTicketId))
                     await DeleteCurrentTicketAsync();
             }
