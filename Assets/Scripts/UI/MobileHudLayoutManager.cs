@@ -50,6 +50,9 @@ namespace Aaravali.Lite.UI
             MobileVirtualJoystick[] joysticks = GetComponentsInChildren<MobileVirtualJoystick>(true);
             foreach (MobileVirtualJoystick joystick in joysticks)
                 Register(joystick.gameObject);
+            MobileTouchLookArea[] lookAreas = GetComponentsInChildren<MobileTouchLookArea>(true);
+            foreach (MobileTouchLookArea lookArea in lookAreas)
+                Register(lookArea.gameObject);
         }
 
         private void Register(GameObject target)
