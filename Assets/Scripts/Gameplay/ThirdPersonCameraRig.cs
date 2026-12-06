@@ -15,6 +15,7 @@ namespace Aaravali.Lite.Gameplay
         [SerializeField] private LayerMask collisionMask = ~0;
 
         private Camera localCamera;
+        private NetworkPlayerMovement movement;
         private bool ownsCamera;
         private float yaw;
         private float bodyYaw;
@@ -61,6 +62,7 @@ namespace Aaravali.Lite.Gameplay
             if (!IsOwner) return;
             yaw = transform.eulerAngles.y;
             bodyYaw = yaw;
+            movement = GetComponent<NetworkPlayerMovement>();
             AimSensitivitySettings.Load();
             localCamera = Camera.main;
             if (localCamera == null)
@@ -154,8 +156,11 @@ namespace Aaravali.Lite.Gameplay
 
             float followBlend = 1f - Mathf.Exp(-followSharpness * Time.unscaledDeltaTime);
             localCamera.transform.position = Vector3.Lerp(localCamera.transform.position, desiredPosition, followBlend);
+            float peekRoll = movement != null ? -movement.PeekDirectionState.Value * 7f : 0f;
+            Quaternion cameraRotation = Quaternion.LookRotation(
+                pivot - localCamera.transform.position, Vector3.up) * Quaternion.Euler(0f, 0f, peekRoll);
             localCamera.transform.rotation = Quaternion.Slerp(localCamera.transform.rotation,
-                Quaternion.LookRotation(pivot - localCamera.transform.position, Vector3.up), followBlend);
+                cameraRotation, followBlend);
         }
     }
 }
