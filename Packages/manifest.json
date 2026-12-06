@@ -5,7 +5,6 @@
     "com.unity.services.core": "1.13.0",
     "com.unity.services.lobby": "1.2.2",
     "com.unity.services.relay": "1.1.1",
-    "com.unity.services.multiplay": "1.2.5",
     "com.unity.inputsystem": "1.11.2",
     "com.unity.render-pipelines.universal": "17.0.3",
     "com.unity.ugui": "2.0.0",
