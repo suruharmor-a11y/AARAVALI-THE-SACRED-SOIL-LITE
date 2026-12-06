@@ -4,7 +4,7 @@ using System;
 using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
-using Unity.Services.Multiplay;
+using RocketScience.Services.Multiplay;
 using UnityEngine.SceneManagement;
 #endif
 
