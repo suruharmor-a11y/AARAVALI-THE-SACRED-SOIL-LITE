@@ -43,7 +43,7 @@ class GameplayContractTests(unittest.TestCase):
 
     def test_weapon_fire_is_disabled_outside_live_match(self):
         code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
-        self.assertIn("match.Phase.Value != MatchPhase.InProgress", code)
+        self.assertIn("matchState.Phase.Value != MatchPhase.InProgress", code)
         self.assertIn("MatchStateManager match = FindFirstObjectByType<MatchStateManager>()", code)
 
     def test_combat_requests_are_server_rpc_and_owner_only(self):
