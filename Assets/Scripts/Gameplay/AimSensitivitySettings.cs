@@ -28,12 +28,14 @@ namespace Aaravali.Lite.Gameplay
         private static readonly float[] ads = new float[ScopeCount];
         private static readonly float[] gyro = new float[ScopeCount];
         private static bool loaded;
+        private static float freeLookSensitivity = 1.15f;
 
         public static GyroscopeMode GyroMode { get; private set; }
         public static bool ScopeGyroEnabled { get; private set; }
         public static bool InvertGyroX { get; private set; }
         public static bool InvertGyroY { get; private set; }
         public static bool HasGyroscope => SystemInfo.supportsGyroscope;
+        public static float FreeLookSensitivity { get { Load(); return freeLookSensitivity; } }
 
         public static void Load()
         {
@@ -44,6 +46,7 @@ namespace Aaravali.Lite.Gameplay
                 ads[i] = Mathf.Clamp(PlayerPrefs.GetFloat(Key("ads", i), DefaultAds[i]), Minimum, Maximum);
                 gyro[i] = Mathf.Clamp(PlayerPrefs.GetFloat(Key("gyro", i), DefaultGyro[i]), Minimum, Maximum);
             }
+            freeLookSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "freeLook", 1.15f), Minimum, Maximum);
             GyroMode = (GyroscopeMode)Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "gyroMode", 0), 0, 2);
             ScopeGyroEnabled = PlayerPrefs.GetInt(Prefix + "scopeGyro", 1) == 1;
             InvertGyroX = PlayerPrefs.GetInt(Prefix + "invertX", 0) == 1;
@@ -59,6 +62,7 @@ namespace Aaravali.Lite.Gameplay
         public static void SetAds(AimScopeLevel scope, float value) { Load(); ads[Index(scope)] = Clamp(value); }
         public static void SetGyro(AimScopeLevel scope, float value) { Load(); gyro[Index(scope)] = Clamp(value); }
         public static void SetGyroMode(GyroscopeMode mode) { Load(); GyroMode = mode; }
+        public static void SetFreeLookSensitivity(float value) { Load(); freeLookSensitivity = Clamp(value); }
         public static void SetScopeGyro(bool enabled) { Load(); ScopeGyroEnabled = enabled; }
         public static void SetGyroInvert(bool horizontal, bool vertical)
         {
@@ -82,6 +86,7 @@ namespace Aaravali.Lite.Gameplay
                 PlayerPrefs.SetFloat(Key("ads", i), ads[i]);
                 PlayerPrefs.SetFloat(Key("gyro", i), gyro[i]);
             }
+            PlayerPrefs.SetFloat(Prefix + "freeLook", freeLookSensitivity);
             PlayerPrefs.SetInt(Prefix + "gyroMode", (int)GyroMode);
             PlayerPrefs.SetInt(Prefix + "scopeGyro", ScopeGyroEnabled ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "invertX", InvertGyroX ? 1 : 0);
@@ -98,6 +103,7 @@ namespace Aaravali.Lite.Gameplay
                 PlayerPrefs.DeleteKey(Key("ads", i));
                 PlayerPrefs.DeleteKey(Key("gyro", i));
             }
+            PlayerPrefs.DeleteKey(Prefix + "freeLook");
             PlayerPrefs.DeleteKey(Prefix + "gyroMode");
             PlayerPrefs.DeleteKey(Prefix + "scopeGyro");
             PlayerPrefs.DeleteKey(Prefix + "invertX");
@@ -118,6 +124,7 @@ namespace Aaravali.Lite.Gameplay
         public void SetAds(int scope, float value) => AimSensitivitySettings.SetAds((AimScopeLevel)Mathf.Clamp(scope, 0, 7), value);
         public void SetGyro(int scope, float value) => AimSensitivitySettings.SetGyro((AimScopeLevel)Mathf.Clamp(scope, 0, 7), value);
         public void SetGyroMode(int mode) => AimSensitivitySettings.SetGyroMode((GyroscopeMode)Mathf.Clamp(mode, 0, 2));
+        public void SetFreeLookSensitivity(float value) => AimSensitivitySettings.SetFreeLookSensitivity(value);
         public void SetScopeGyro(bool enabled) => AimSensitivitySettings.SetScopeGyro(enabled);
         public void SetGyroInvert(bool horizontal, bool vertical) => AimSensitivitySettings.SetGyroInvert(horizontal, vertical);
         public void SaveSettings() => AimSensitivitySettings.Save();
