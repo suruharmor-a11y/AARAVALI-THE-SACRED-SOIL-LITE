@@ -137,7 +137,7 @@ namespace Aaravali.Lite.Editor
             Button autoSprintButton = CreateButton(canvasObject.transform, "Auto_Sprint_Button", "AUTO RUN",
                 new Vector2(340f, 500f), new Vector2(155f, 95f), new Vector2(0f, 0f));
             Button crouchButton = CreateButton(canvasObject.transform, "Crouch_Button", "CROUCH",
-                new Vector2(340f, 500f), new Vector2(155f, 95f), new Vector2(0f, 0f));
+                new Vector2(340f, 610f), new Vector2(155f, 95f), new Vector2(0f, 0f));
             Button proneButton = CreateButton(canvasObject.transform, "Prone_Button", "PRONE",
                 new Vector2(165f, 610f), new Vector2(155f, 95f), new Vector2(0f, 0f));
             Button peekLeftButton = CreateButton(canvasObject.transform, "Peek_Left_Button", "PEEK L",
