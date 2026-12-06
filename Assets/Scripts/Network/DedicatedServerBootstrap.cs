@@ -25,6 +25,7 @@ namespace Aaravali.Lite.Network
         private NetworkManager networkManager;
         private bool serverStarted;
         private bool startupInProgress;
+        private bool serverStartInProgress;
         private float nextQueryUpdate;
 
         private async void Start()
@@ -65,6 +66,9 @@ namespace Aaravali.Lite.Network
                 queryHandler = await multiplay.StartServerQueryHandlerAsync(
                     MaximumPlayers, "AARAVALI: THE SACRED SOIL LITE",
                     "battle_royale", Application.version, "aravalli");
+
+                // Multiplay will not allocate an idle process until it has been marked ready.
+                await multiplay.ReadyServerForPlayersAsync();
 
                 ServerConfig config = multiplay.ServerConfig;
                 if (!string.IsNullOrWhiteSpace(config.AllocationId))
@@ -128,17 +132,24 @@ namespace Aaravali.Lite.Network
 
         private async Task StartAllocatedServerAsync(ServerConfig config)
         {
-            if (serverStarted || networkManager == null) return;
-            UnityTransport transport = networkManager.GetComponent<UnityTransport>();
-            if (transport == null) throw new InvalidOperationException("UnityTransport is missing.");
+            if (serverStarted || serverStartInProgress || networkManager == null) return;
+            serverStartInProgress = true;
+            try
+            {
+                UnityTransport transport = networkManager.GetComponent<UnityTransport>();
+                if (transport == null) throw new InvalidOperationException("UnityTransport is missing.");
 
-            transport.SetConnectionData("0.0.0.0", config.Port, "0.0.0.0");
-            if (!networkManager.StartServer())
-                throw new InvalidOperationException("Netcode failed to start the dedicated server.");
+                transport.SetConnectionData("0.0.0.0", config.Port, "0.0.0.0");
+                if (!networkManager.StartServer())
+                    throw new InvalidOperationException("Netcode failed to start the dedicated server.");
 
-            serverStarted = true;
-            await multiplay.ReadyServerForPlayersAsync();
-            Debug.Log($"[Aaravali Dedicated Server] Ready on port {config.Port}; capacity {MaximumPlayers}.");
+                serverStarted = true;
+                Debug.Log($"[Aaravali Dedicated Server] Allocated on port {config.Port}; capacity {MaximumPlayers}.");
+            }
+            finally
+            {
+                serverStartInProgress = false;
+            }
         }
 
         private async void HandleDeallocate(MultiplayDeallocation deallocation)
@@ -148,8 +159,8 @@ namespace Aaravali.Lite.Network
                 if (networkManager != null && networkManager.IsListening)
                     networkManager.Shutdown();
                 serverStarted = false;
-                if (multiplay != null) await multiplay.UnreadyServerAsync();
-                Debug.Log("[Aaravali Dedicated Server] Allocation released.");
+                if (multiplay != null) await multiplay.ReadyServerForPlayersAsync();
+                Debug.Log("[Aaravali Dedicated Server] Allocation released; process returned to ready pool.");
             }
             catch (Exception ex)
             {
@@ -171,6 +182,11 @@ namespace Aaravali.Lite.Network
         {
             if (networkManager != null)
                 networkManager.ConnectionApprovalCallback -= ApproveConnection;
+            if (multiplay != null)
+            {
+                try { await multiplay.UnreadyServerAsync(); }
+                catch (Exception ex) { Debug.LogWarning($"[Aaravali Dedicated Server] Unready: {ex.Message}"); }
+            }
             if (serverEvents != null)
             {
                 try { await serverEvents.UnsubscribeAsync(); }
