@@ -38,7 +38,7 @@ namespace Aaravali.Lite.Editor
             scaler.matchWidthOrHeight = 0.5f;
 
             GameObject panel = CreatePanel(canvasObject.transform, "Main_Menu_Panel",
-                new Vector2(900f, 1500f), new Color(0.025f, 0.065f, 0.12f, 0.96f));
+                new Vector2(900f, 1600f), new Color(0.025f, 0.065f, 0.12f, 0.96f));
 
             CreateText(panel.transform, "Game_Title",
                 "AARAVALI\nTHE SACRED SOIL", new Vector2(0f, 570f),
@@ -54,11 +54,15 @@ namespace Aaravali.Lite.Editor
                 "ENTER FRIEND ROOM CODE", new Vector2(0f, -75f));
             Button joinCode = CreateButton(panel.transform, "Join_Code_Button",
                 "JOIN WITH CODE", new Vector2(0f, -210f));
+            Button matchmake = CreateButton(panel.transform, "Matchmake_Button",
+                "FIND 60-PLAYER MATCH", new Vector2(0f, -350f));
+            Button cancelMatchmaking = CreateButton(panel.transform, "Cancel_Matchmaking_Button",
+                "CANCEL SEARCH", new Vector2(0f, -480f));
             TMP_Text status = CreateText(panel.transform, "Online_Status",
-                "CONNECTING TO ONLINE SERVICES...", new Vector2(0f, -365f),
-                new Vector2(760f, 150f), 26f, Color.white);
+                "CONNECTING TO ONLINE SERVICES...", new Vector2(0f, -610f),
+                new Vector2(760f, 130f), 24f, Color.white);
             Button leave = CreateButton(panel.transform, "Leave_Room_Button",
-                "LEAVE ROOM", new Vector2(0f, -535f));
+                "LEAVE ROOM", new Vector2(0f, -735f));
 
             OnlineLobbyUI controller = panel.AddComponent<OnlineLobbyUI>();
             var serialized = new SerializedObject(controller);
@@ -69,6 +73,8 @@ namespace Aaravali.Lite.Editor
             serialized.FindProperty("quickJoinButton").objectReferenceValue = quickJoin;
             serialized.FindProperty("joinCodeButton").objectReferenceValue = joinCode;
             serialized.FindProperty("leaveButton").objectReferenceValue = leave;
+            serialized.FindProperty("matchmakeButton").objectReferenceValue = matchmake;
+            serialized.FindProperty("cancelMatchmakingButton").objectReferenceValue = cancelMatchmaking;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             EditorUtility.SetDirty(controller);
