@@ -348,7 +348,10 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("world reset and process returned to ready pool", code)
         self.assertIn("ReloadGameplaySceneAsync", code)
         self.assertLess(code.index("ReadyServerForPlayersAsync"), code.index("ServerConfig config = multiplay.ServerConfig"))
-        self.assertIn("ConnectedClients.Count < MaximumPlayers", code)
+        self.assertIn("reservedClientIds.Count < MaximumPlayers", code)
+        self.assertIn("reservedClientIds.Add(request.ClientNetworkId)", code)
+        self.assertIn("reservedClientIds.Remove(clientId)", code)
+        self.assertIn("networkManager.OnClientDisconnectCallback += HandleClientDisconnected", code)
 
     def test_relay_host_limit_is_not_claimed_as_60_player_capacity(self):
         code = source("Assets/Scripts/Network/RoomRelayManager.cs")
