@@ -207,7 +207,7 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("ReadyServerForPlayersAsync", code)
         self.assertIn("world reset and process returned to ready pool", code)
         self.assertIn("ReloadGameplaySceneAsync", code)
-        self.assertLess(code.indexOf("ReadyServerForPlayersAsync"), code.indexOf("ServerConfig config = multiplay.ServerConfig"))
+        self.assertLess(code.index("ReadyServerForPlayersAsync"), code.index("ServerConfig config = multiplay.ServerConfig"))
         self.assertIn("ConnectedClients.Count < MaximumPlayers", code)
 
     def test_relay_host_limit_is_not_claimed_as_60_player_capacity(self):
