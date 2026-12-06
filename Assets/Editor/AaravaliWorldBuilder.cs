@@ -64,6 +64,7 @@ namespace Aaravali.Lite.Editor
             CreateVillage(root.transform, wall, roof);
             CreateRockOutcrops(root.transform, rock);
             CreateRoads(root.transform, road);
+            CreateNamedMapLandmarks(root.transform, wall, roof, rock);
             Transform[] spawnPoints = CreateSpawnPoints(root.transform);
             CreateNetworkGameplayObjects(root.transform, spawnPoints);
             CreateLootField(root.transform);
@@ -177,6 +178,129 @@ namespace Aaravali.Lite.Editor
             path.transform.rotation = Quaternion.LookRotation(delta.normalized, Vector3.up);
             path.transform.localScale = new Vector3(width, 0.45f, delta.magnitude);
             path.GetComponent<Renderer>().sharedMaterial = material;
+        }
+
+        private static void CreateNamedMapLandmarks(Transform root, Material wall, Material roof, Material rock)
+        {
+            Transform waterRoot = new GameObject("Named_Lakes_And_Waterways").transform;
+            waterRoot.SetParent(root, false);
+            Material water = CreateMaterial("Aravalli_Lake_Water", new Color(0.12f, 0.39f, 0.48f, 0.82f));
+            water.enableInstancing = true;
+            CreateLake(waterRoot, water, "Jaisamand_Lake", new Vector3(220f, 0f, 250f), 190f, 125f);
+            CreateLake(waterRoot, water, "Pichola_Lake", new Vector3(610f, 0f, 640f), 105f, 78f);
+            CreateLake(waterRoot, water, "Fatehsagar_Lake", new Vector3(830f, 0f, 850f), 115f, 72f);
+            CreateLake(waterRoot, water, "Udaisagar_Lake", new Vector3(960f, 0f, 270f), 150f, 95f);
+
+            Transform landmarkRoot = new GameObject("Mewar_Heritage_Landmarks").transform;
+            landmarkRoot.SetParent(root, false);
+            CreateFortSite(landmarkRoot, wall, roof, "Kumbhalgarh_Fort", new Vector3(180f, 0f, 930f), 1.0f);
+            CreateFortSite(landmarkRoot, wall, roof, "Chittorgarh_Fort", new Vector3(1010f, 0f, 970f), 1.25f);
+            CreatePalaceSite(landmarkRoot, wall, roof, "City_Palace", new Vector3(625f, 0f, 600f));
+            CreateFortSite(landmarkRoot, wall, roof, "Sajjangarh_Monsoon_Palace", new Vector3(330f, 0f, 690f), 0.8f);
+
+            Transform forestRoot = new GameObject("Aravalli_Forest_Habitats").transform;
+            forestRoot.SetParent(root, false);
+            Material trunk = CreateMaterial("Aravalli_Tree_Trunk", new Color(0.25f, 0.16f, 0.09f));
+            Material canopy = CreateMaterial("Aravalli_Tree_Canopy", new Color(0.16f, 0.31f, 0.17f));
+            trunk.enableInstancing = true;
+            canopy.enableInstancing = true;
+            for (int i = 0; i < 54; i++)
+            {
+                float angle = i * 2.39996323f;
+                float radius = 145f + (i % 9) * 18f;
+                float x = Mathf.Repeat(330f + Mathf.Cos(angle) * radius, WorldSize);
+                float z = Mathf.Repeat(330f + Mathf.Sin(angle) * radius, WorldSize);
+                float groundY = SampleApproxHeight(x, z);
+                float height = 5f + (i % 4) * 1.1f;
+                CreateDecoration(PrimitiveType.Cylinder, forestRoot, $"Habitat_Tree_Trunk_{i:00}",
+                    new Vector3(x, groundY + height * 0.35f, z), new Vector3(0.65f, height * 0.35f, 0.65f), trunk);
+                CreateDecoration(PrimitiveType.Sphere, forestRoot, $"Habitat_Tree_Canopy_{i:00}",
+                    new Vector3(x, groundY + height, z), new Vector3(3.2f, 3.6f, 3.2f), canopy);
+            }
+
+            CreateMapLabel(landmarkRoot, "JAL • JALASHEY", new Vector3(600f, 0f, 1060f));
+            CreateMapLabel(landmarkRoot, "ZAMEEN • VIRASAT", new Vector3(600f, 0f, 120f));
+            CreateMapLabel(landmarkRoot, "JUNGLE • ARAVALLI", new Vector3(120f, 0f, 580f));
+        }
+
+        private static void CreateLake(Transform parent, Material material, string lakeName, Vector3 center, float width, float depth)
+        {
+            float waterY = SampleApproxHeight(center.x, center.z) - 1.5f;
+            GameObject lake = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            lake.name = lakeName;
+            lake.transform.SetParent(parent, false);
+            lake.transform.position = new Vector3(center.x, waterY, center.z);
+            lake.transform.localScale = new Vector3(width / 10f, 1f, depth / 10f);
+            lake.GetComponent<Renderer>().sharedMaterial = material;
+            Collider lakeCollider = lake.GetComponent<Collider>();
+            if (lakeCollider != null) Object.DestroyImmediate(lakeCollider);
+            CreateMapLabel(parent, lakeName.Replace("_", " "), new Vector3(center.x, waterY + 2f, center.z));
+        }
+
+        private static void CreateFortSite(Transform parent, Material wall, Material roof, string siteName, Vector3 center, float scale)
+        {
+            Transform site = new GameObject(siteName).transform;
+            site.SetParent(parent, false);
+            float groundY = SampleApproxHeight(center.x, center.z);
+            Vector3 basePosition = new Vector3(center.x, groundY, center.z);
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = i * Mathf.PI * 0.5f;
+                Vector3 offset = new Vector3(Mathf.Cos(angle) * 24f, 7f, Mathf.Sin(angle) * 24f) * scale;
+                CreateDecoration(PrimitiveType.Cylinder, site, $"Fort_Tower_{i + 1}",
+                    basePosition + offset, new Vector3(5f, 7f, 5f) * scale, wall);
+                CreateDecoration(PrimitiveType.Cube, site, $"Fort_Wall_{i + 1}",
+                    basePosition + new Vector3(Mathf.Cos(angle + Mathf.PI * 0.25f) * 18f, 4f, Mathf.Sin(angle + Mathf.PI * 0.25f) * 18f) * scale,
+                    new Vector3(25f, 5f, 3f) * scale, roof);
+            }
+            CreateDecoration(PrimitiveType.Cube, site, "Fort_Central_Block",
+                basePosition + Vector3.up * (8f * scale), new Vector3(22f, 16f, 22f) * scale, wall);
+            CreateMapLabel(site, siteName.Replace("_", " "), basePosition + Vector3.up * 27f * scale);
+        }
+
+        private static void CreatePalaceSite(Transform parent, Material wall, Material roof, string siteName, Vector3 center)
+        {
+            Transform site = new GameObject(siteName).transform;
+            site.SetParent(parent, false);
+            float groundY = SampleApproxHeight(center.x, center.z);
+            Vector3 basePosition = new Vector3(center.x, groundY, center.z);
+            CreateDecoration(PrimitiveType.Cube, site, "Palace_Main_Block",
+                basePosition + Vector3.up * 8f, new Vector3(34f, 16f, 24f), wall);
+            CreateDecoration(PrimitiveType.Cube, site, "Palace_Courtyard_Wing",
+                basePosition + new Vector3(28f, 5f, 0f), new Vector3(20f, 10f, 30f), wall);
+            CreateDecoration(PrimitiveType.Cube, site, "Palace_Roof",
+                basePosition + Vector3.up * 17f, new Vector3(38f, 2f, 28f), roof);
+            CreateMapLabel(site, siteName.Replace("_", " "), basePosition + Vector3.up * 28f);
+        }
+
+        private static GameObject CreateDecoration(PrimitiveType type, Transform parent, string objectName,
+            Vector3 position, Vector3 scale, Material material)
+        {
+            GameObject item = GameObject.CreatePrimitive(type);
+            item.name = objectName;
+            item.transform.SetParent(parent, false);
+            item.transform.position = position;
+            item.transform.localScale = scale;
+            Renderer renderer = item.GetComponent<Renderer>();
+            if (renderer != null) renderer.sharedMaterial = material;
+            Collider collider = item.GetComponent<Collider>();
+            if (collider != null) Object.DestroyImmediate(collider);
+            return item;
+        }
+
+        private static void CreateMapLabel(Transform parent, string label, Vector3 position)
+        {
+            GameObject labelObject = new GameObject($"Map_Label_{label.Replace(' ', '_')}");
+            labelObject.transform.SetParent(parent, false);
+            labelObject.transform.position = position;
+            TextMesh text = labelObject.AddComponent<TextMesh>();
+            text.text = label;
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.characterSize = 2.4f;
+            text.fontSize = 48;
+            text.color = Color.white;
+            labelObject.transform.rotation = Quaternion.Euler(65f, 0f, 0f);
         }
 
         private static Transform[] CreateSpawnPoints(Transform root)
