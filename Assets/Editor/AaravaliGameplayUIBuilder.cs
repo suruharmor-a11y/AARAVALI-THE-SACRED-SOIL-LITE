@@ -129,6 +129,8 @@ namespace Aaravali.Lite.Editor
                 new Vector2(-390f, 745f), new Vector2(210f, 100f), new Vector2(1f, 0f));
             Button sprintButton = CreateButton(canvasObject.transform, "Sprint_Button", "SPRINT",
                 new Vector2(165f, 500f), new Vector2(155f, 95f), new Vector2(0f, 0f));
+            Button autoSprintButton = CreateButton(canvasObject.transform, "Auto_Sprint_Button", "AUTO RUN",
+                new Vector2(340f, 500f), new Vector2(155f, 95f), new Vector2(0f, 0f));
             Button crouchButton = CreateButton(canvasObject.transform, "Crouch_Button", "CROUCH",
                 new Vector2(340f, 500f), new Vector2(155f, 95f), new Vector2(0f, 0f));
             Button proneButton = CreateButton(canvasObject.transform, "Prone_Button", "PRONE",
@@ -164,6 +166,7 @@ namespace Aaravali.Lite.Editor
             UnityEventTools.AddPersistentListener(aimButton.onClick, aim.AimPressed);
             UnityEventTools.AddPersistentListener(opticButton.onClick, aim.NextScopePressed);
             UnityEventTools.AddPersistentListener(sprintButton.onClick, stance.SprintToggle);
+            UnityEventTools.AddPersistentListener(autoSprintButton.onClick, stance.AutoSprintToggle);
             UnityEventTools.AddPersistentListener(crouchButton.onClick, stance.CrouchToggle);
             UnityEventTools.AddPersistentListener(proneButton.onClick, stance.ProneToggle);
             UnityEventTools.AddPersistentListener(peekLeftButton.onClick, stance.PeekLeft);
