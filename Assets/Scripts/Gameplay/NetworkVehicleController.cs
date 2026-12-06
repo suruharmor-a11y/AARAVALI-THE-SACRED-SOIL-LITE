@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -27,6 +28,8 @@ namespace Aaravali.Lite.Gameplay
         private const float DriveRpcInterval = 1f / 30f;
         private const float DriveInputTimeout = 0.35f;
         private const float PhysicsSpeedTolerance = 2.5f;
+        private const float EnterRequestCooldown = 0.50f;
+        private readonly Dictionary<ulong, float> nextEntryRequestAt = new();
 
         private void Awake()
         {
@@ -57,6 +60,8 @@ namespace Aaravali.Lite.Gameplay
         {
             if (!IsServer || IsOccupied || NetworkManager.Singleton == null) return;
             ulong sender = rpcParams.Receive.SenderClientId;
+            if (nextEntryRequestAt.TryGetValue(sender, out float nextAllowed) && Time.time < nextAllowed) return;
+            nextEntryRequestAt[sender] = Time.time + EnterRequestCooldown;
             if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(sender, out NetworkClient client)) return;
             NetworkObject player = client.PlayerObject;
             PlayerHealthArmorSystem health = player != null ? player.GetComponent<PlayerHealthArmorSystem>() : null;
@@ -158,6 +163,7 @@ namespace Aaravali.Lite.Gameplay
         public override void OnNetworkDespawn()
         {
             if (IsServer && driverPlayer != null) ReleaseDriver();
+            nextEntryRequestAt.Clear();
         }
     }
 }
