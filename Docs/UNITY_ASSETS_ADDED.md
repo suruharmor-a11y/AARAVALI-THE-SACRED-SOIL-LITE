@@ -24,6 +24,8 @@ The working branch contains an initial online Battle Royale source foundation un
 - `Aaravali/Build Online Main Menu` creates the persistent NetworkManager/UnityTransport root, services and Relay managers, a registered capsule player prefab with CharacterController/movement/camera components, EventSystem and a working create/quick-join/invite-code/leave menu.
 - `Aaravali/Build Mobile Gameplay HUD` creates a portrait HUD, virtual joystick, touch-look surface and persistent fire/reload/pickup/jump button callbacks.
 - `Aaravali/Generate Aravalli Greybox World` creates a procedural 1.2 km terrain, village blockout, rock outcrops, dirt-road blockout, 60 spawn markers, ammo/armor/health loot prefabs and 36 placed scene pickups, plus scene NetworkObjects for spawn, zone and match managers. It is a greybox, not final art.
+- `Aaravali/Build Android Development APK` builds a development-only ARM64 APK when Android Build Support is installed.
+- `Aaravali/Build Linux Dedicated Server` builds a headless Linux server target for Multiplay when Linux Dedicated Server Build Support is installed.
 - `Aaravali/Validate Active Scene Setup` audits the active scene's NetworkManager, transport, player prefab components and gameplay managers.
 
 ## Integration still required
@@ -36,7 +38,8 @@ The working branch contains an initial online Battle Royale source foundation un
 7. Configure Unity Dashboard project linkage, Authentication, Lobby, Relay and Multiplay.
 8. Deploy a Linux Dedicated Server build and configure the Multiplay fleet/Matchmaker allocation flow.
 9. Replace greybox geometry with final Aravalli art; add final player models/animation, weapons, audio, settings, optimization and Android signing.
-10. Verify server readiness/deallocation, two-device joins and a 60-client load test. Source support exists, but deployment and load testing remain unverified.
+10. Run the Editor build menus only after the generated scenes and prefabs are saved. The Android menu creates a development APK, not a store-signed release; configure a private keystore for release signing.
+11. Verify server readiness/deallocation, two-device joins and a 60-client load test. Source support exists, but deployment and load testing remain unverified.
 
 ## Verification boundary
 
