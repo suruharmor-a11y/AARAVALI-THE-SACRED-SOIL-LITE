@@ -505,5 +505,21 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("expectedMatchPlayersLoaded", server)
 
 
+    def test_vehicle_damage_is_server_owned_and_combat_raycasts_damage_vehicle(self):
+        vehicle = source("Assets/Scripts/Gameplay/NetworkVehicleController.cs")
+        combat = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
+        self.assertIn("NetworkVariable<int> VehicleHealth", vehicle)
+        self.assertIn("NetworkVariable<bool> IsDisabled", vehicle)
+        self.assertIn("public void ApplyDamageServer(int rawDamage)", vehicle)
+        self.assertIn("if (!IsServer || !IsSpawned || IsDisabled.Value", vehicle)
+        self.assertIn("occupantHealth.ApplyDamageServer(35)", vehicle)
+        self.assertIn("vehicleTarget.ApplyDamageServer", combat)
+
+    def test_loot_line_of_sight_allows_own_pickup_collider_only(self):
+        loot = source("Assets/Scripts/Gameplay/WorldLootPickup.cs")
+        self.assertIn("obstruction.collider.GetComponentInParent<WorldLootPickup>() != this", loot)
+        self.assertIn("QueryTriggerInteraction.Ignore", loot)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
