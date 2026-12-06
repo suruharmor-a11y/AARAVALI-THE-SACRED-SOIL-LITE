@@ -30,6 +30,7 @@ namespace Aaravali.Lite.UI
         private PlayerCombatSystem combat;
         private PlayerStateSync playerState;
         private ulong boundPlayerId = ulong.MaxValue;
+        private MissionObjectiveController[] missionObjectives;
 
         private void Update()
         {
@@ -49,7 +50,14 @@ namespace Aaravali.Lite.UI
             if (match == null) match = FindFirstObjectByType<MatchStateManager>();
             if (match != null)
             {
-                Set(phaseLabel, PhaseText(match.Phase.Value));
+                if (missionObjectives == null || missionObjectives.Length == 0)
+                    missionObjectives = FindObjectsByType<MissionObjectiveController>(FindObjectsSortMode.None);
+                int securedSites = 0;
+                if (missionObjectives != null)
+                    foreach (MissionObjectiveController objective in missionObjectives)
+                        if (objective != null && objective.ControllingSquad.Value != MissionObjectiveController.NeutralSquad)
+                            securedSites++;
+                Set(phaseLabel, PhaseText(match.Phase.Value) + $" | MISSION: {securedSites}/3");
                 Set(aliveLabel, $"ALIVE: {match.AlivePlayers.Value}");
                 Set(countdownLabel, match.Phase.Value == MatchPhase.Starting
                     ? match.Countdown.Value.ToString() : string.Empty);
