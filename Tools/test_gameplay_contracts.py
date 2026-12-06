@@ -218,6 +218,8 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("MultiplayAssignment.StatusOptions.Found", code)
         self.assertIn("transport.SetConnectionData(assignment.Ip", code)
         self.assertIn("manager.StartClient()", code)
+        self.assertIn("TimeSpan.FromSeconds(25)", code)
+        self.assertIn("Task.WhenAny", code)
         self.assertIn("DeleteTicketAsync", code)
 
     def test_main_menu_exposes_matchmaking_and_cancel_buttons(self):
