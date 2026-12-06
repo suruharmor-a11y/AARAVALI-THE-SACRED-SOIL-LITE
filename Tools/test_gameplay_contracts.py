@@ -521,5 +521,14 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("QueryTriggerInteraction.Ignore", loot)
 
 
+    def test_eliminated_players_cannot_move_or_drive_vehicles(self):
+        movement = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
+        vehicle = source("Assets/Scripts/Gameplay/NetworkVehicleController.cs")
+        self.assertIn("health.IsEliminated.Value", movement)
+        self.assertIn("driverHealth.IsEliminated.Value", vehicle)
+        self.assertIn("matchState.Phase.Value != MatchPhase.InProgress", vehicle)
+        self.assertIn("ReleaseDriver()", vehicle)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
