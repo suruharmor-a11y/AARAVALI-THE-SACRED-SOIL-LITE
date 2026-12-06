@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Fast source-integrity checks; not a Unity compile or gameplay test."""
+from pathlib import Path
+import json, re, sys
+
+ROOT = Path(__file__).resolve().parents[1]
+errors = []
+try:
+    manifest = json.loads((ROOT / "Packages/manifest.json").read_text(encoding="utf-8"))
+    required = ["com.unity.netcode.gameobjects", "com.unity.services.authentication",
+                "com.unity.services.core", "com.unity.services.lobby", "com.unity.services.relay"]
+    for package in required:
+        if package not in manifest.get("dependencies", {}):
+            errors.append(f"Missing package: {package}")
+except Exception as exc:
+    errors.append(f"Invalid Packages/manifest.json: {exc}")
+
+build = (ROOT / "ProjectSettings/EditorBuildSettings.asset").read_text(encoding="utf-8")
+for scene in ["01_MainMenu", "02_Lobby", "03_BattleRoyale_Aravalli"]:
+    scene_path = ROOT / f"Assets/Scenes/{scene}.unity"
+    meta_path = ROOT / f"Assets/Scenes/{scene}.unity.meta"
+    if not scene_path.is_file() or scene_path.stat().st_size < 100:
+        errors.append(f"Missing/empty scene: {scene}")
+        continue
+    if not meta_path.is_file():
+        errors.append(f"Missing scene meta: {scene}")
+        continue
+    match = re.search(r"guid:\\s*([0-9a-f]+)", meta_path.read_text(encoding="utf-8"))
+    if not match or match.group(1) not in build:
+        errors.append(f"Scene GUID not registered: {scene}")
+
+scripts = list((ROOT / "Assets").rglob("*.cs"))
+for path in scripts:
+    source = path.read_text(encoding="utf-8-sig", errors="replace")
+    clean = re.sub(r"/\\*.*?\\*/|//[^\\n]*|\\\"(?:\\\\.|[^\\\"\\\\])*\\\"|'(?:\\\\.|[^'\\\\])*'", "", source, flags=re.S)
+    for left, right in [("{", "}"), ("(", ")"), ("[", "]")]:
+        depth = 0
+        for char in clean:
+            if char == left: depth += 1
+            elif char == right:
+                depth -= 1
+                if depth < 0: break
+        if depth != 0:
+            errors.append(f"Unbalanced {left}{right}: {path.relative_to(ROOT)}")
+            break
+
+if errors:
+    print("SOURCE VALIDATION FAILED")
+    for error in errors: print(" -", error)
+    sys.exit(1)
+print(f"SOURCE VALIDATION PASSED: {len(scripts)} C# scripts; package manifest and three scenes checked.")
+print("Unity compilation, Android packaging, and multiplayer capacity are not tested here.")
