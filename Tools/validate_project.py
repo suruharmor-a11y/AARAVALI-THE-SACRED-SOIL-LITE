@@ -65,6 +65,7 @@ required_scripts = [
     "Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs",
     "Assets/Scripts/Gameplay/WorldLootPickup.cs",
     "Assets/Scripts/Gameplay/NetworkVehicleController.cs",
+    "Assets/Scripts/Gameplay/NetworkDoorInteractable.cs",
     "Assets/Scripts/UI/BattleRoyaleHUD.cs",
     "Assets/Scripts/UI/OnlineLobbyUI.cs",
     "Assets/Scripts/UI/MobileCombatInput.cs",
@@ -73,6 +74,7 @@ required_scripts = [
     "Assets/Scripts/UI/MobileHudLayoutManager.cs",
     "Assets/Scripts/UI/MobileStanceInputRouter.cs",
     "Assets/Scripts/UI/MobileVehicleInput.cs",
+    "Assets/Scripts/UI/MobileInteractInput.cs",
     "Assets/Scripts/UI/MobilePlayerMovementInput.cs",
     "Assets/Scripts/UI/MobileVirtualJoystick.cs",
     "Assets/Scripts/UI/MobileTouchLookArea.cs",
@@ -107,6 +109,13 @@ if vehicle_path.is_file():
                      "DriverClientId", "body.MovePosition", "SubmitDrive"]:
         if contract not in vehicle_source:
             errors.append(f"Network vehicle contract missing: {contract}")
+
+door_path = ROOT / "Assets/Scripts/Gameplay/NetworkDoorInteractable.cs"
+if door_path.is_file():
+    door_source = door_path.read_text(encoding="utf-8")
+    for contract in ["ToggleRequestRpc", "interactionRange", "IsOpen.Value"]:
+        if contract not in door_source:
+            errors.append(f"Network door interaction contract missing: {contract}")
 
 hud_layout_path = ROOT / "Assets/Scripts/UI/MobileHudLayoutManager.cs"
 if hud_layout_path.is_file():
