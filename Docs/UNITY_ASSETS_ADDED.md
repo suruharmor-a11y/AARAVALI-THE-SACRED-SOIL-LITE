@@ -22,6 +22,7 @@ The working branch contains an initial online Battle Royale source foundation un
 
 ## Unity Editor tooling
 - `Aaravali/Build Online Main Menu` creates the persistent NetworkManager/UnityTransport root, services and Relay managers, a registered capsule player prefab with CharacterController/movement/camera components, EventSystem and a working create/quick-join/invite-code/leave menu.
+- `Aaravali/Build Mobile Gameplay HUD` creates a portrait HUD, virtual joystick, touch-look surface and persistent fire/reload/pickup/jump button callbacks.
 - `Aaravali/Generate Aravalli Greybox World` creates a procedural 1.2 km terrain, village blockout, rock outcrops, dirt-road blockout, 60 spawn markers, ammo/armor/health loot prefabs and 36 placed scene pickups, plus scene NetworkObjects for spawn, zone and match managers. It is a greybox, not final art.
 - `Aaravali/Validate Active Scene Setup` audits the active scene's NetworkManager, transport, player prefab components and gameplay managers.
 
@@ -30,7 +31,7 @@ The working branch contains an initial online Battle Royale source foundation un
 2. Open `01_MainMenu`, run `Aaravali > Build Online Main Menu`, then save the scene. This creates the single persistent NetworkManager/UnityTransport root, player prefab and online room UI.
 3. Open `03_BattleRoyale_Aravalli`, run `Aaravali > Generate Aravalli Greybox World`, then save the scene. Do not create another NetworkManager in the gameplay scene.
 4. Inspect the generated scene NetworkObjects, spawn transforms, safe-zone radius and loot placements; tune them for the finished map.
-5. Build the gameplay Canvas and wire the HUD, virtual joystick, touch-look, jump, fire, reload and pickup controls.
+5. Run `Aaravali > Build Mobile Gameplay HUD` in the gameplay scene and save it. Inspect its layout and test the joystick, touch-look, jump, fire, reload and pickup controls on a phone.
 6. Verify that creating a host room from the menu loads the gameplay scene through NGO scene management and that clients joining from the menu synchronize into it.
 7. Configure Unity Dashboard project linkage, Authentication, Lobby, Relay and Multiplay.
 8. Deploy a Linux Dedicated Server build and configure the Multiplay fleet/Matchmaker allocation flow.
