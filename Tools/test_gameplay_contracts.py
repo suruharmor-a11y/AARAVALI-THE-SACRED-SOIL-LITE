@@ -78,6 +78,14 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("Mathf.FloorToInt(carry)", code)
         self.assertIn("health.ApplyDamageServer(damage)", code)
 
+    def test_safe_zone_waits_for_live_match_and_resets_at_match_start(self):
+        code = source("Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs")
+        self.assertIn("match.Phase.Value != MatchPhase.InProgress", code)
+        self.assertIn("if (!matchHasStarted)", code)
+        self.assertIn("elapsed = 0f", code)
+        self.assertIn("Radius.Value = initialRadius", code)
+        self.assertIn("fractionalDamage.Clear()", code)
+
     def test_loot_pickups_are_server_validated_and_distance_checked(self):
         code = source("Assets/Scripts/Gameplay/WorldLootPickup.cs")
         self.assertIn("[Rpc(SendTo.Server)]", code)
