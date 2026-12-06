@@ -67,6 +67,7 @@ namespace Aaravali.Lite.Editor
             Transform[] spawnPoints = CreateSpawnPoints(root.transform);
             CreateNetworkGameplayObjects(root.transform, spawnPoints);
             CreateNetworkingBootstrap();
+            CreateLootField(root.transform);
 
             if (Object.FindFirstObjectByType<Light>() == null)
             {
@@ -227,6 +228,71 @@ namespace Aaravali.Lite.Editor
             matchObject.transform.SetParent(root, false);
             Undo.AddComponent<NetworkObject>(matchObject);
             Undo.AddComponent<MatchStateManager>(matchObject);
+        }
+
+        private static void CreateLootField(Transform root)
+        {
+            Material ammoMaterial = CreateMaterial("Aaravali_Ammo_Loot", new Color(0.82f, 0.66f, 0.24f));
+            Material armorMaterial = CreateMaterial("Aaravali_Armor_Loot", new Color(0.30f, 0.58f, 0.48f));
+            Material healthMaterial = CreateMaterial("Aaravali_Health_Loot", new Color(0.72f, 0.22f, 0.20f));
+
+            GameObject ammoPrefab = CreateLootPrefab("Aaravali_AmmoLoot", PrimitiveType.Cube,
+                LootPickupType.Ammunition, 30, ammoMaterial);
+            GameObject armorPrefab = CreateLootPrefab("Aaravali_ArmorLoot", PrimitiveType.Cube,
+                LootPickupType.Armor, 50, armorMaterial);
+            GameObject healthPrefab = CreateLootPrefab("Aaravali_HealthLoot", PrimitiveType.Sphere,
+                LootPickupType.Health, 25, healthMaterial);
+
+            NetworkManager manager = Object.FindFirstObjectByType<NetworkManager>();
+            if (manager != null)
+            {
+                manager.AddNetworkPrefab(ammoPrefab);
+                manager.AddNetworkPrefab(armorPrefab);
+                manager.AddNetworkPrefab(healthPrefab);
+            }
+
+            Transform lootRoot = new GameObject("BR_Loot_Field").transform;
+            lootRoot.SetParent(root, false);
+            for (int i = 0; i < 36; i++)
+            {
+                GameObject prefab = i % 3 == 0 ? armorPrefab : i % 3 == 1 ? healthPrefab : ammoPrefab;
+                GameObject loot = PrefabUtility.InstantiatePrefab(prefab) as GameObject;
+                if (loot == null) continue;
+                loot.name = $"Loot_{i + 1:00}_{prefab.name}";
+                loot.transform.SetParent(lootRoot, false);
+                float angle = i * 2.39996323f;
+                float radius = 70f + (i % 6) * 38f;
+                float x = WorldSize * 0.52f + Mathf.Cos(angle) * radius;
+                float z = WorldSize * 0.48f + Mathf.Sin(angle) * radius;
+                loot.transform.position = new Vector3(x, SampleApproxHeight(x, z) + 0.65f, z);
+                loot.transform.localScale = Vector3.one * 0.85f;
+            }
+        }
+
+        private static GameObject CreateLootPrefab(string assetName, PrimitiveType primitive,
+            LootPickupType type, int amount, Material material)
+        {
+            string path = $"Assets/Generated/{assetName}.prefab";
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab != null) return prefab;
+
+            GameObject temporary = GameObject.CreatePrimitive(primitive);
+            temporary.name = assetName;
+            Collider collider = temporary.GetComponent<Collider>();
+            if (collider != null) collider.isTrigger = true;
+            Renderer renderer = temporary.GetComponent<Renderer>();
+            if (renderer != null) renderer.sharedMaterial = material;
+
+            Undo.AddComponent<NetworkObject>(temporary);
+            WorldLootPickup pickup = Undo.AddComponent<WorldLootPickup>(temporary);
+            var serialized = new SerializedObject(pickup);
+            serialized.FindProperty("pickupType").enumValueIndex = (int)type;
+            serialized.FindProperty("amount").intValue = amount;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            prefab = PrefabUtility.SaveAsPrefabAsset(temporary, path);
+            Object.DestroyImmediate(temporary);
+            return prefab;
         }
 
         private static void CreateNetworkingBootstrap()
