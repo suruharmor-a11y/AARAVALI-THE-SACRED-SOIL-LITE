@@ -35,6 +35,12 @@ namespace Aaravali.Lite.UI
             combat.RequestReload();
         }
 
+        public void NextWeaponPressed()
+        {
+            if (!CanControl()) return;
+            combat.RequestNextWeapon();
+        }
+
         private bool CanControl()
         {
             ResolveLocalPlayer();
