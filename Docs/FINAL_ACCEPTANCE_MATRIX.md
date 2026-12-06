@@ -7,7 +7,7 @@
 | Static source validation | GitHub Actions run #35 passed; scene paths/GUIDs and C# delimiter checks passed | Passed |
 | Unity compilation | No Unity Editor compile log | Not tested |
 | Scene/prefab integrity | Three minimal scene bootstrap files; no generated gameplay prefabs or Editor inspection | Not tested in Unity |
-| Lobby/Relay | Packages declared; no complete production Lobby/Relay join flow in this branch | Not implemented/tested |
+| Lobby/Relay | Relay-backed Lobby create/quick-join source; no Unity Dashboard or device test evidence | Source only; not service-tested |
 | Dedicated server | 60-connection target config only; allocation bridge/fleet not deployed | Not ready |
 | Gameplay | Health/armor, match phase, player state and safe-zone code foundations only | Partial source |
 | Android APK | No APK artifact | Not built |
