@@ -9,7 +9,7 @@ Unity 6 online Battle Royale project — evolving source foundation.
 - Runtime source currently includes Unity Services authentication bootstrap, Relay Lobby create/quick-join/invite-code join, replicated player state, health/armor/elimination, server-authoritative player movement, hitscan combat/reload, health/armor/ammo loot pickup, spawn assignment, match countdown/winner/placement tracking, and a shrinking safe zone with fractional damage accumulation. Online Lobby UI controller, TMP-based replicated HUD presenter, server-authoritative player movement, owner-local third-person camera, and mobile joystick/fire/reload/loot interaction bridges are included. An Editor menu validator audits the active scene and player prefab setup.
 - Three minimal scene bootstrap files and Unity project metadata/build settings are present. These scenes are not yet a complete authored world or configured playable scene.
 - Static validation and gameplay source-contract tests run in GitHub Actions. These tests inspect source contracts; they are not a Unity Editor compile or PlayMode simulation.
-- Relay-hosted rooms remain capped at 16 players. The dedicated-server 60-player deployment path is not yet implemented, load-tested, or proven.
+- Relay-hosted rooms remain capped at 16 players. A separate Unity Multiplay Dedicated Server bootstrap now targets 60 connections with allocation/deallocation handling and server query updates; the fleet deployment, Matchmaker integration and 60-client load test are not yet verified.
 
 ## Procedural greybox map generator\n\nIn Unity Editor, open the gameplay scene and run `Aaravali > Generate Aravalli Greybox World`. It creates a 1.2 km procedural Aravalli terrain, prototype village blocks, rock outcrops, dirt-road blocks and 60 spawn markers, 36 registered ammo/armor/health loot pickups, NetworkManager/UnityTransport, a registered capsule player prefab and the gameplay NetworkObjects under `AARAVALI_GENERATED_WORLD`. This is a greybox foundation, not final art or a finished production map.\n\n## Required Unity integration
 
@@ -19,7 +19,7 @@ Open with Unity `6000.0.28f1`, restore packages, inspect Console errors, and con
 - OnlineLobbyUI fields/buttons for create, quick join, invite-code join and leave; BattleRoyaleHUD labels; MobileVirtualJoystick and MobileTouchLookArea pointer handlers plus jump-button callback; MobileCombatInput fire/reload buttons; and MobileLootPickupInput interaction callback.
 - BattleRoyaleSpawnManager and BattleRoyaleZoneController on server-owned scene NetworkObjects.
 - Authored spawn transforms, collision layers, weapon presentation/input, map geometry, lighting and gameplay UI.
-- Unity Dashboard project linkage and service configuration.
+- Unity Dashboard project linkage, Multiplay fleet/build configuration, Matchmaker allocation setup and server deployment.
 
 Then run Unity compilation, PlayMode tests, two-device Relay tests, and Android build/signing.
 
