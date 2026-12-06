@@ -220,10 +220,46 @@ namespace Aaravali.Lite.UI
             rect.pivot = new Vector2(0.5f, 1f);
             rect.anchoredPosition = new Vector2(0f, y - 48f);
             rect.sizeDelta = new Vector2(650f, 34f);
-            Image image = go.GetComponent<Image>();
-            image.color = new Color(0.22f, 0.32f, 0.44f);
+            Image track = go.GetComponent<Image>();
+            track.color = new Color(0.12f, 0.19f, 0.29f);
+
+            GameObject fillArea = new GameObject("Fill_Area", typeof(RectTransform));
+            fillArea.transform.SetParent(go.transform, false);
+            RectTransform fillAreaRect = fillArea.GetComponent<RectTransform>();
+            fillAreaRect.anchorMin = new Vector2(0f, 0.25f);
+            fillAreaRect.anchorMax = new Vector2(1f, 0.75f);
+            fillAreaRect.offsetMin = new Vector2(8f, 0f);
+            fillAreaRect.offsetMax = new Vector2(-8f, 0f);
+
+            GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            fill.transform.SetParent(fillArea.transform, false);
+            RectTransform fillRect = fill.GetComponent<RectTransform>();
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+            fill.GetComponent<Image>().color = new Color(0.96f, 0.72f, 0.25f);
+
+            GameObject handleArea = new GameObject("Handle_Slide_Area", typeof(RectTransform));
+            handleArea.transform.SetParent(go.transform, false);
+            RectTransform handleAreaRect = handleArea.GetComponent<RectTransform>();
+            handleAreaRect.anchorMin = Vector2.zero;
+            handleAreaRect.anchorMax = Vector2.one;
+            handleAreaRect.offsetMin = new Vector2(8f, 0f);
+            handleAreaRect.offsetMax = new Vector2(-8f, 0f);
+
+            GameObject handle = new GameObject("Handle", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            handle.transform.SetParent(handleArea.transform, false);
+            RectTransform handleRect = handle.GetComponent<RectTransform>();
+            handleRect.sizeDelta = new Vector2(32f, 42f);
+            Image handleImage = handle.GetComponent<Image>();
+            handleImage.color = new Color(1f, 0.84f, 0.48f);
+
             Slider slider = go.GetComponent<Slider>();
-            slider.targetGraphic = image;
+            slider.fillRect = fillRect;
+            slider.handleRect = handleRect;
+            slider.targetGraphic = handleImage;
+            slider.direction = Slider.Direction.LeftToRight;
             slider.minValue = AimSensitivitySettings.Minimum;
             slider.maxValue = AimSensitivitySettings.Maximum;
             slider.wholeNumbers = false;
