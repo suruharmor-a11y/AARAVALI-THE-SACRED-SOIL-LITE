@@ -7,6 +7,7 @@ The working branch contains an initial online Battle Royale source foundation un
 - Relay-backed Lobby create, quick-join, heartbeat, match-start metadata and leave cleanup. Player-hosted Relay rooms are intentionally capped at 16.
 - Server-write-only replicated player kills, placement, alive and team state.
 - Server-authoritative health, armor, elimination and alive-state synchronization.
+- Server-authoritative CharacterController movement driven by owner-submitted, rate-limited mobile joystick/look/jump input.
 - Server-authoritative hitscan fire requests, fire-rate limiting, magazine/reserve ammo and reload.
 - Server-side spawn assignment using authored spawn points or a fallback radius.
 - Match waiting/countdown/in-progress/finished state, per-player elimination placement and winner tracking.
@@ -16,14 +17,14 @@ The working branch contains an initial online Battle Royale source foundation un
 - Mobile UI button bridges for fire, reload and loot pickup.
 
 ## Unity Editor tooling
-- `Aaravali/Generate Aravalli Greybox World` creates a procedural 1.2 km terrain, village blockout, rock outcrops, dirt-road blockout and 60 spawn markers. It is a greybox, not final art.
+- `Aaravali/Generate Aravalli Greybox World` creates a procedural 1.2 km terrain, village blockout, rock outcrops, dirt-road blockout, 60 spawn markers, NetworkManager/UnityTransport, a registered capsule player prefab, and scene NetworkObjects for spawn, zone and match managers. It is a greybox, not final art.
 - `Aaravali/Validate Active Scene Setup` audits the active scene's NetworkManager, transport, player prefab components and gameplay managers.
 
 ## Integration still required
 1. Open with the Unity version recorded in `ProjectSettings/ProjectVersion.txt` and restore packages.
 2. Create and configure a NetworkManager with UnityTransport, a registered player NetworkObject prefab and server-authoritative NetworkTransform.
-3. Attach PlayerHealthArmorSystem, PlayerStateSync and PlayerCombatSystem to the player prefab; add MobileCombatInput and connect UI button callbacks.
-4. Create server-owned NetworkObjects for MatchStateManager, BattleRoyaleZoneController and BattleRoyaleSpawnManager. Author spawn transforms and set the zone center/radius for the map.
+3. The world generator creates a capsule player prefab with NetworkObject, NetworkTransform, CharacterController, health/armor, player state, combat and mobile input components. Inspect it and add final character art/animation/camera.
+4. The world generator creates scene NetworkObjects for MatchStateManager, BattleRoyaleZoneController and BattleRoyaleSpawnManager, and assigns 60 spawn transforms. Inspect their serialized values and tune them to the final map.
 5. Create networked loot prefabs with NetworkObject, collider and WorldLootPickup; register them for spawning.
 6. Build the gameplay Canvas and assign TMP labels to BattleRoyaleHUD; wire fire/reload/pickup buttons to the mobile input bridge methods.
 7. Configure Unity Dashboard project linkage, Authentication, Lobby and Relay; perform two-device tests.
