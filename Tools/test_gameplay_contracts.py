@@ -56,6 +56,13 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("Physics.Raycast", code)
         self.assertIn("pickup.RequestPickup()", code)
 
+    def test_match_assigns_elimination_by_client_identity(self):
+        code = source("Assets/Scripts/Gameplay/MatchStateManager.cs")
+        self.assertIn("Dictionary<ulong, Action> eliminationHandlers", code)
+        self.assertIn("Action handler = () => HandlePlayerEliminated(clientId)", code)
+        self.assertIn("state.SetPlacement(alive + 1)", code)
+        self.assertIn("winnerState.SetPlacement(1)", code)
+
     def test_elimination_updates_alive_state(self):
         code = source("Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs")
         self.assertIn("IsEliminated.Value = true", code)
