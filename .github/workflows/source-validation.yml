@@ -23,3 +23,13 @@ jobs:
           else
             echo "::notice::This branch currently contains repository setup scaffolding only; Unity Assets are not staged yet."
           fi
+
+  cloud-code-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - name: Build Rocket Science Matchmaker allocator module
+        run: dotnet build CloudCode/RocketScienceAllocator/Project/RocketScienceAllocator.csproj --configuration Release
