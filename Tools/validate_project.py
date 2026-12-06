@@ -9,7 +9,7 @@ try:
     manifest = json.loads((ROOT / "Packages/manifest.json").read_text(encoding="utf-8"))
     required = ["com.unity.netcode.gameobjects", "com.unity.services.authentication",
                 "com.unity.services.core", "com.unity.services.lobby", "com.unity.services.relay",
-                "com.unity.services.multiplay"]
+                "gg.rocketscience.services.multiplay"]
     for package in required:
         if package not in manifest.get("dependencies", {}):
             errors.append(f"Missing package: {package}")
