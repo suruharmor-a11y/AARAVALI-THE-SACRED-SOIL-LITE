@@ -9,3 +9,17 @@
 *.csproj
 *.sln
 .DS_Store
+
+# Local credentials and signing material - never commit
+.env
+.env.*
+!.env.example
+.secrets/
+**/secrets.json
+**/secrets.*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
