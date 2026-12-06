@@ -60,6 +60,19 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("i < 60", code)
         self.assertIn("Generate Aravalli Greybox World", code)
 
+    def test_server_authoritative_movement_clamps_owner_input(self):
+        code = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
+        self.assertIn("RpcInvokePermission.Owner", code)
+        self.assertIn("Vector2.ClampMagnitude(move, 1f)", code)
+        self.assertIn("controller.Move", code)
+        self.assertIn("if (!IsServer", code)
+
+    def test_mobile_movement_sends_throttled_input_and_jump(self):
+        code = source("Assets/Scripts/UI/MobilePlayerMovementInput.cs")
+        self.assertIn("sendInterval", code)
+        self.assertIn("movement.SubmitInput(moveInput, cameraYaw, jumpQueued)", code)
+        self.assertIn("JumpPressed", code)
+
     def test_mobile_combat_input_checks_local_ownership(self):
         code = source("Assets/Scripts/UI/MobileCombatInput.cs")
         self.assertIn("playerNetworkObject.IsOwner", code)
