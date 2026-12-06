@@ -3,17 +3,20 @@
 | Area | Current evidence | Acceptance |
 |---|---|---|
 | Repository setup | Unity 6 metadata, package manifest, build settings, docs and validator | Foundation present |
-| Unity Assets source | Five initial runtime C# scripts and three minimal scene bootstrap files committed | Partial source only |
-| Static source validation | GitHub Actions run #44 passed; scene paths/GUIDs and C# delimiter checks passed | Passed |
+| Unity Assets source | Services bootstrap, Relay Lobby, player state, health/armor, combat/reload, spawn assignment, match winner/placement and safe-zone scripts; three minimal scene files | Partial source; Unity integration still required |
+| Static source validation | GitHub Actions runs Python source integrity and gameplay contract tests | Static checks only |
 | Unity compilation | No Unity Editor compile log | Not tested |
-| Scene/prefab integrity | Three minimal scene bootstrap files; no generated gameplay prefabs or Editor inspection | Not tested in Unity |
+| Scene/prefab integrity | Three minimal scene bootstrap files; no complete map, configured player prefab or Unity Editor inspection | Not ready |
 | Lobby/Relay | Relay-backed Lobby create/quick-join source; no Unity Dashboard or device test evidence | Source only; not service-tested |
-| Dedicated server | 60-connection target config only; allocation bridge/fleet not deployed | Not ready |
-| Gameplay | Health/armor, match phase, player state and safe-zone code foundations only | Partial source |
+| Combat and player lifecycle | Server RPC hitscan requests, ammo/reload state, health/armor, elimination, spawn assignment and match placement source | Source foundation; not PlayMode-tested |
+| Safe zone | Server-side radius shrink and per-player fractional damage accumulation | Source foundation; not PlayMode-tested |
+| Dedicated server | 60-player target remains a future dedicated-server deployment path; Relay host is capped at 16 | Not ready |
+| World/map/art | No complete authored Aravalli world or production environment art in branch | Not ready |
+| Mobile UI/controls | No complete mobile HUD, touch controls, menus or settings integration | Not ready |
 | Android APK | No APK artifact | Not built |
 | Two-device multiplayer | No device test report | Not tested |
 | 60-client capacity | No 60-client run or telemetry | Not proven |
 
 ## Release decision
 
-**Not release-ready.** The current GitHub Actions success confirms only static repository/source checks. It is not a Unity compile, playable Android build, production online service, or 60-player capacity proof.
+**Not release-ready.** Passing GitHub Actions confirms only static source checks. It is not a Unity compile, configured playable build, deployed online service, Android APK, or 60-player capacity proof.
