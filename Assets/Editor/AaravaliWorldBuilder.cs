@@ -32,6 +32,17 @@ namespace Aaravali.Lite.Editor
                 "This replaces the previously generated AARAVALI_GENERATED_WORLD root in the active scene. Continue?",
                 "Generate", "Cancel")) return;
 
+            GenerateWorldContents();
+        }
+
+        // Used by the one-click project setup and CI-driven Editor automation.
+        public static void GenerateWorldForAutomation()
+        {
+            GenerateWorldContents();
+        }
+
+        private static void GenerateWorldContents()
+        {
             GameObject oldRoot = GameObject.Find(RootName);
             if (oldRoot != null) Undo.DestroyObjectImmediate(oldRoot);
 
