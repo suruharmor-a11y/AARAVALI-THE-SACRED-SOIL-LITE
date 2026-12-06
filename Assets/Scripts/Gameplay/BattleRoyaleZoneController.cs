@@ -20,6 +20,7 @@ namespace Aaravali.Lite.Gameplay
         private float nextDamageTick;
         private float nextRadiusSync;
         private bool matchHasStarted;
+        private MatchStateManager matchState;
 
         public override void OnNetworkSpawn()
         {
@@ -31,6 +32,7 @@ namespace Aaravali.Lite.Gameplay
                 nextRadiusSync = Time.time;
                 fractionalDamage.Clear();
                 matchHasStarted = false;
+                matchState = FindFirstObjectByType<MatchStateManager>();
             }
         }
 
@@ -40,8 +42,8 @@ namespace Aaravali.Lite.Gameplay
         {
             if (!IsServer || !IsSpawned) return;
 
-            MatchStateManager match = FindFirstObjectByType<MatchStateManager>();
-            if (match == null || match.Phase.Value != MatchPhase.InProgress) return;
+            if (matchState == null) matchState = FindFirstObjectByType<MatchStateManager>();
+            if (matchState == null || matchState.Phase.Value != MatchPhase.InProgress) return;
 
             if (!matchHasStarted)
             {
