@@ -302,8 +302,8 @@ namespace Aaravali.Lite.Network
             return Convert.FromBase64String(base64);
         }
 
-        [Serializable] private sealed class JwksDocument { public JwkEntry[] keys; }
-        [Serializable] private sealed class JwkEntry
+        [Serializable] public sealed class JwksDocument { public JwkEntry[] keys; }
+        [Serializable] public sealed class JwkEntry
         {
             public string kid;
             public string kty;
@@ -312,8 +312,8 @@ namespace Aaravali.Lite.Network
             public string n;
             public string e;
         }
-        [Serializable] private sealed class JwtHeader { public string alg; public string kid; }
-        [Serializable] private sealed class JwtClaims
+        [Serializable] public sealed class JwtHeader { public string alg; public string kid; }
+        [Serializable] public sealed class JwtClaims
         {
             public string iss;
             public string sub;
