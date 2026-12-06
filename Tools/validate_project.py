@@ -75,6 +75,7 @@ required_scripts = [
     "Assets/Scripts/UI/MobileStanceInputRouter.cs",
     "Assets/Scripts/UI/MobileVehicleInput.cs",
     "Assets/Scripts/UI/MobileInteractInput.cs",
+    "Assets/Scripts/UI/MobileFireButtonInput.cs",
     "Assets/Scripts/UI/MobilePlayerMovementInput.cs",
     "Assets/Scripts/UI/MobileVirtualJoystick.cs",
     "Assets/Scripts/UI/MobileTouchLookArea.cs",
@@ -139,9 +140,17 @@ if hud_builder_path.is_file():
     for contract in ["MobileHudLayoutManager", "Sprint_Button", "Crouch_Button",
                      "Prone_Button", "Peek_Left_Button", "Peek_Right_Button",
                      "Free_Look_Button", "Vehicle_Enter_Exit_Button",
-                     "Vehicle_Forward_Button", "Interact_Button", "Fire_Left_Button"]:
+                     "Vehicle_Forward_Button", "Interact_Button", "Fire_Left_Button", "Fire_Mode_Button", "Auto_Sprint_Button"]:
         if contract not in hud_builder_source:
             errors.append(f"Gameplay HUD control missing: {contract}")
+
+fire_path = ROOT / "Assets/Scripts/UI/MobileFireButtonInput.cs"
+if fire_path.is_file():
+    fire_source = fire_path.read_text(encoding="utf-8")
+    for contract in ["MobileFireButtonMode.Tap", "MobileFireButtonMode.Hold",
+                     "PlayerPrefs.Save", "IPointerDownHandler", "IPointerUpHandler"]:
+        if contract not in fire_source:
+            errors.append(f"Fire button mode contract missing: {contract}")
 
 setup_path = ROOT / "Assets/Editor/AaravaliOneClickSetup.cs"
 if setup_path.is_file():
