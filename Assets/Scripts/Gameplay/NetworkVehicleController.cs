@@ -86,6 +86,8 @@ namespace Aaravali.Lite.Gameplay
 
             driverPlayer = player;
             DriverClientId.Value = sender;
+            NetworkPlayerMovement playerMovement = player.GetComponent<NetworkPlayerMovement>();
+            if (playerMovement != null) playerMovement.ResetStanceForVehicle();
             capsule.enabled = false;
             Transform seat = driverSeat != null ? driverSeat : transform;
             player.transform.SetPositionAndRotation(seat.position, seat.rotation);
@@ -210,6 +212,8 @@ namespace Aaravali.Lite.Gameplay
                 Vector3 position = exit.position + (exitPoint == null ? transform.right * 2f : Vector3.zero);
                 driverPlayer.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
                 if (capsule != null) capsule.enabled = true;
+                NetworkPlayerMovement playerMovement = driverPlayer.GetComponent<NetworkPlayerMovement>();
+                if (playerMovement != null) playerMovement.ResetStanceForVehicle();
             }
             driverPlayer = null;
             DriverClientId.Value = ulong.MaxValue;
