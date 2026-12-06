@@ -81,6 +81,7 @@ namespace Aaravali.Lite.Editor
             CreateLootField(root.transform);
             CreateMissionObjectives(root.transform);
             CreateWildlifeAgents(root.transform);
+            CreateNetworkVehicles(root.transform, roof, wall);
 
             if (Object.FindFirstObjectByType<Light>() == null)
             {
@@ -98,6 +99,81 @@ namespace Aaravali.Lite.Editor
             EditorSceneManager.MarkSceneDirty(active);
             Selection.activeGameObject = root;
             Debug.Log("Aaravali greybox generated: terrain, village blocks, rock outcrops, roads and 60 spawn markers. Replace prototype primitives with final art before release.");
+        }
+
+        private static void CreateNetworkVehicles(Transform root, Material bodyMaterial, Material trimMaterial)
+        {
+            Transform group = new GameObject("Network_Drivable_Vehicles").transform;
+            group.SetParent(root, false);
+            Vector3[] locations =
+            {
+                new Vector3(300f, 0f, 430f),
+                new Vector3(760f, 0f, 420f),
+                new Vector3(880f, 0f, 760f)
+            };
+            for (int i = 0; i < locations.Length; i++)
+            {
+                Vector3 location = locations[i];
+                location.y = SampleApproxHeight(location.x, location.z) + 1.25f;
+                GameObject vehicle = new GameObject($"Aravalli_Pickup_{i + 1:00}");
+                vehicle.transform.SetParent(group, false);
+                vehicle.transform.position = location;
+                vehicle.transform.rotation = Quaternion.Euler(0f, i * 73f, 0f);
+                Undo.RegisterCreatedObjectUndo(vehicle, "Create Aravalli network pickup");
+                Rigidbody body = Undo.AddComponent<Rigidbody>(vehicle);
+                body.mass = 1450f;
+                body.drag = 0.12f;
+                body.angularDrag = 2.5f;
+                body.interpolation = RigidbodyInterpolation.Interpolate;
+                body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+                BoxCollider collider = Undo.AddComponent<BoxCollider>(vehicle);
+                collider.center = new Vector3(0f, 0.55f, 0f);
+                collider.size = new Vector3(2.1f, 1.35f, 4.3f);
+                Undo.AddComponent<NetworkObject>(vehicle);
+                Undo.AddComponent<NetworkTransform>(vehicle);
+                NetworkVehicleController controller = Undo.AddComponent<NetworkVehicleController>(vehicle);
+                CreateVehiclePart(vehicle.transform, "Chassis", new Vector3(0f, 0.25f, 0f), new Vector3(2.0f, 0.55f, 4.1f), bodyMaterial);
+                CreateVehiclePart(vehicle.transform, "Cabin", new Vector3(0f, 1.05f, 0.55f), new Vector3(1.8f, 0.95f, 1.85f), trimMaterial);
+                CreateVehiclePart(vehicle.transform, "Cargo_Bed", new Vector3(0f, 0.72f, -1.25f), new Vector3(1.8f, 0.18f, 1.25f), trimMaterial);
+                for (int wheel = 0; wheel < 4; wheel++)
+                {
+                    float x = wheel % 2 == 0 ? -1.05f : 1.05f;
+                    float z = wheel < 2 ? 1.35f : -1.35f;
+                    GameObject tire = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    tire.name = $"Wheel_{wheel + 1}";
+                    tire.transform.SetParent(vehicle.transform, false);
+                    tire.transform.localPosition = new Vector3(x, -0.1f, z);
+                    tire.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    tire.transform.localScale = new Vector3(0.72f, 0.22f, 0.72f);
+                    Collider tireCollider = tire.GetComponent<Collider>();
+                    if (tireCollider != null) Object.DestroyImmediate(tireCollider);
+                    tire.GetComponent<Renderer>().sharedMaterial = trimMaterial;
+                }
+                GameObject seat = new GameObject("Driver_Seat");
+                seat.transform.SetParent(vehicle.transform, false);
+                seat.transform.localPosition = new Vector3(0f, 1.05f, 0.35f);
+                GameObject exit = new GameObject("Driver_Exit_Point");
+                exit.transform.SetParent(vehicle.transform, false);
+                exit.transform.localPosition = new Vector3(1.8f, 0.2f, 0f);
+                var serialized = new SerializedObject(controller);
+                serialized.FindProperty("driverSeat").objectReferenceValue = seat.transform;
+                serialized.FindProperty("exitPoint").objectReferenceValue = exit.transform;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(vehicle);
+            }
+        }
+
+        private static void CreateVehiclePart(Transform parent, string name, Vector3 localPosition,
+            Vector3 localScale, Material material)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = name;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = localScale;
+            Collider collider = part.GetComponent<Collider>();
+            if (collider != null) Object.DestroyImmediate(collider);
+            part.GetComponent<Renderer>().sharedMaterial = material;
         }
 
         private static float[,] BuildHeights()
