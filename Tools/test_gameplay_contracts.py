@@ -141,6 +141,14 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("i < 60", code)
         self.assertIn("Generate Aravalli Greybox World", code)
 
+    def test_four_squad_members_share_one_spawn_cluster(self):
+        builder = source("Assets/Editor/AaravaliWorldBuilder.cs")
+        self.assertIn("for (int squad = 0; squad < 15; squad++)", builder)
+        self.assertIn("int index = squad * 4 + member", builder)
+        manager = source("Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs")
+        self.assertIn("squad.SquadId.Value * SquadAssignmentSystem.PlayersPerSquad", manager)
+        self.assertIn("squad.SquadMemberIndex.Value", manager)
+
     def test_server_authoritative_movement_clamps_owner_input(self):
         code = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
         self.assertIn("RpcInvokePermission.Owner", code)
