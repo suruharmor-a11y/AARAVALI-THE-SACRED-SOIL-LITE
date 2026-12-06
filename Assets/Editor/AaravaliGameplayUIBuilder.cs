@@ -137,6 +137,7 @@ namespace Aaravali.Lite.Editor
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
             TextMeshProUGUI text = go.GetComponent<TextMeshProUGUI>();
+            TMP_Settings.LoadDefaultSettings();
             text.text = value;
             text.font = TMP_Settings.defaultFontAsset;
             text.fontSize = fontSize;
