@@ -17,8 +17,24 @@ This hardening reduces packet/state tampering and common speed, fire-rate, picku
 - **Doors:** Sender-to-player resolution, alive/range/line-of-sight checks, per-client interaction cooldown, and server-owned replicated open state.
 - **Zone, match and objectives:** Existing safe-zone damage, match lifecycle/winner, squad assignment, and mission capture are computed on the server and replicated as read-only state.
 - **Transport encryption:** Direct dedicated-server UDP now requires Unity Transport DTLS. The server loads `ARAVALI_SERVER_CERTIFICATE_PEM` and `ARAVALI_SERVER_PRIVATE_KEY_PEM` from server environment variables and refuses to start without them. The client requires a pinned public certificate TextAsset and matching `serverCommonName`, enables `UseEncryption`, and refuses plaintext fallback. Relay continues to use `dtls` in its RelayServerData.
-- **Connection admission:** The server reads the expected Player IDs from the Rocket Science allocation payload's `MatchmakingResults` and requires its MatchId to equal the current server allocation ID. Before spawning a player, it verifies the Unity Authentication JWT signature against Unity's published RS256 JWKS, checks issuer/expiry/not-before, checks that the token subject is in this allocation's expected-player list, rejects duplicate concurrent Player IDs, and enforces the 60-slot reservation. The client sends the token only after configuring DTLS; the token is never logged or stored persistently.
+- **Connection admission:** The server reads the expected Player IDs from the Rocket Science allocation payload's `MatchmakingResults` and requires its MatchId to equal the current server allocation ID. Before spawning a player, it verifies the Unity Authentication JWT signature against Unity's published RS256 JWKS, checks issuer/expiry/not-before, checks that the token subject is in this allocation's expected-player list, rejects duplicate concurrent Player IDs, and enforces the 60-slot reservation. The client sends the token and Player ID only after configuring DTLS; the server also calls Unity's authenticated Get Player API to confirm the token belongs to that Player ID and the account is not disabled. The token is never logged or stored persistently. Unity's Player Authentication API is rate-limited, so the server spaces lookups below 15 requests/second.
 - **Credentials:** Rocket Science API key, fleet ID, build configuration and region are read from Unity Cloud Code Secret Manager. No provider API key is embedded in Assets/Scripts client code. Provider response bodies are not returned to clients or copied into logs.
+
+## Unity Access Control requirement
+
+The server's account-status check calls `GET https://player-auth.services.api.unity.com/v1/users/{PlayerId}` using the player's ID token and the project's `ProjectId`. If the project has a deny-by-default Access Control policy, allow this read route for authenticated players:
+
+```json
+{
+  "Sid": "AllowMatchServerPlayerLookup",
+  "Effect": "Allow",
+  "Action": ["Read"],
+  "Principal": "Player",
+  "Resource": "urn:ugs:player-auth:/v1/users/**"
+}
+```
+
+Do not grant broader Player Authentication permissions solely for this check. A 403 from the Get Player API causes connection approval to fail closed.
 
 ## Explicitly not implemented / not claimed
 
