@@ -238,6 +238,7 @@ for relative, contracts in security_contracts.items():
 client_sources = "\\n".join(
     path.read_text(encoding="utf-8", errors="replace")
     for path in (ROOT / "Assets/Scripts").rglob("*.cs")
+    if path.name != "DedicatedServerBootstrap.cs"  # Entire implementation is UNITY_SERVER-only.
 )
 for forbidden in ["ROCKET_SCIENCE_MULTIPLAY_API_KEY", "Authorization = new AuthenticationHeaderValue"]:
     if forbidden in client_sources:
