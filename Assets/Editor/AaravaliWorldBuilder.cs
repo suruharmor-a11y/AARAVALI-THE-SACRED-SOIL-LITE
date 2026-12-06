@@ -354,6 +354,16 @@ namespace Aaravali.Lite.Editor
             zoneObject.transform.position = new Vector3(WorldSize * 0.5f, 0f, WorldSize * 0.5f);
             Undo.AddComponent<NetworkObject>(zoneObject);
             BattleRoyaleZoneController zone = Undo.AddComponent<BattleRoyaleZoneController>(zoneObject);
+            LineRenderer zoneLine = Undo.AddComponent<LineRenderer>(zoneObject);
+            zoneLine.useWorldSpace = true;
+            zoneLine.loop = true;
+            zoneLine.positionCount = 72;
+            zoneLine.startWidth = 2f;
+            zoneLine.endWidth = 2f;
+            zoneLine.sharedMaterial = CreateMaterial("Safe_Zone_Boundary", new Color(0.95f, 0.22f, 0.16f));
+            zoneLine.startColor = new Color(1f, 0.28f, 0.18f, 0.95f);
+            zoneLine.endColor = zoneLine.startColor;
+            Undo.AddComponent<BattleRoyaleZoneVisual>(zoneObject);
             var zoneSerialized = new SerializedObject(zone);
             zoneSerialized.FindProperty("initialRadius").floatValue = 520f;
             zoneSerialized.FindProperty("finalRadius").floatValue = 20f;
