@@ -46,8 +46,8 @@ namespace Aaravali.Lite.UI
         IPointerUpHandler, IPointerExitHandler
     {
         [SerializeField, Min(0.04f)] private float repeatInterval = 0.08f;
-        private MobileCombatInput combat;
-        private MobileFireButtonSettings settings;
+        [SerializeField] private MobileCombatInput combat;
+        [SerializeField] private MobileFireButtonSettings settings;
         private bool held;
         private float nextShotTime;
 
