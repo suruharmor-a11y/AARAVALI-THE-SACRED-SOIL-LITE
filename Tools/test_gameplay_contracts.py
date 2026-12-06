@@ -59,6 +59,19 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("NetworkConfig.PlayerPrefab", code)
         self.assertIn("NetworkPlayerMovement", code)
 
+    def test_gameplay_ui_builder_wires_hud_and_touch_buttons(self):
+        code = source("Assets/Editor/AaravaliGameplayUIBuilder.cs")
+        self.assertIn("Build Mobile Gameplay HUD", code)
+        self.assertIn("BattleRoyaleHUD", code)
+        self.assertIn("MobileVirtualJoystick", code)
+        self.assertIn("MobileTouchLookArea", code)
+        self.assertIn("UnityEventTools.AddPersistentListener", code)
+
+    def test_mobile_jump_router_targets_local_player(self):
+        code = source("Assets/Scripts/UI/MobileJumpInputRouter.cs")
+        self.assertIn("LocalClient.PlayerObject", code)
+        self.assertIn("input.JumpPressed()", code)
+
     def test_online_menu_builder_wires_lobby_controls_and_persistent_network_root(self):
         code = source("Assets/Editor/AaravaliMenuBuilder.cs")
         self.assertIn("Build Online Main Menu", code)
