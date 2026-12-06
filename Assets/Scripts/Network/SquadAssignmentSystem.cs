@@ -29,6 +29,7 @@ namespace Aaravali.Lite.Network
             if (!IsServer || manager == null) return;
 
             var counts = new int[SquadCount];
+            var rejectedClients = new List<ulong>();
             foreach (NetworkClient client in manager.ConnectedClientsList)
             {
                 SquadAssignmentSystem assignment = client.PlayerObject != null
@@ -51,7 +52,7 @@ namespace Aaravali.Lite.Network
                 if (squad < 0)
                 {
                     Debug.LogWarning("ARAVALI match is full (" + MaximumPlayers + " players). Rejecting client " + client.ClientId + ".");
-                    manager.DisconnectClient(client.ClientId);
+                    rejectedClients.Add(client.ClientId);
                     continue;
                 }
 
@@ -59,6 +60,10 @@ namespace Aaravali.Lite.Network
                 assignment.SquadMemberIndex.Value = (byte)counts[squad];
                 counts[squad]++;
             }
+
+            // Disconnect only after enumeration so the connected-client collection stays stable.
+            foreach (ulong rejectedClient in rejectedClients)
+                manager.DisconnectClient(rejectedClient);
         }
     }
 }
