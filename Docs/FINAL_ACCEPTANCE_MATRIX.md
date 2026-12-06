@@ -12,7 +12,7 @@
 | Safe zone | Server-side radius shrink, horizontal distance checks, fractional damage and throttled radius replication | Source foundation; not PlayMode-tested |
 | Dedicated server | 60-player target remains a future dedicated-server deployment path; Relay host is capped at 16 | Not ready |
 | World/map/art | Procedural 1.2 km Aravalli terrain and greybox generator source with village blocks, rock outcrops, dirt roads, 60 spawn markers and 36 loot pickups; generator has not been run in Unity and art is prototype geometry | Partial tooling; final world/art not ready |
-| Mobile UI/controls | Online Lobby UI controller, TMP HUD presenter and button-callable movement/fire/reload/loot bridges exist; no authored Canvas, virtual joystick UI, touch-look controls, menus or settings integration | Partial source; Unity scene wiring required |
+| Mobile UI/controls | Online Lobby UI controller, TMP HUD presenter and button-callable movement/fire/reload/loot bridges exist; UGUI virtual joystick and touch-look handler scripts exist but no authored Canvas/layout, menus or settings integration | Partial source; Unity scene wiring required |
 | Android APK | No APK artifact | Not built |
 | Two-device multiplayer | No device test report | Not tested |
 | 60-client capacity | No 60-client run or telemetry | Not proven |
