@@ -40,6 +40,7 @@ for scene in ["01_MainMenu", "02_Lobby", "03_BattleRoyale_Aravalli"]:
 required_scripts = [
     "Assets/Scripts/Network/UnityServicesBootstrap.cs",
     "Assets/Scripts/Network/PlayerStateSync.cs",
+    "Assets/Scripts/Network/RoomRelayManager.cs",
     "Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs",
     "Assets/Scripts/Gameplay/MatchStateManager.cs",
     "Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs",
