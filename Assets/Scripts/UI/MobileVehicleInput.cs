@@ -88,7 +88,7 @@ namespace Aaravali.Lite.UI
         UnityEngine.EventSystems.IPointerUpHandler, UnityEngine.EventSystems.IPointerExitHandler
     {
         [SerializeField] private VehicleHoldAxis axis;
-        private MobileVehicleInput input;
+        [SerializeField] private MobileVehicleInput input;
 
         public void Configure(MobileVehicleInput owner, VehicleHoldAxis value)
         {
