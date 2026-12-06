@@ -53,6 +53,7 @@ required_scripts = [
     "Assets/Scripts/Network/NetworkRootPersistence.cs",
     "Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs",
     "Assets/Scripts/Gameplay/MatchStateManager.cs",
+    "Assets/Scripts/Gameplay/MissionObjectiveController.cs",
     "Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs",
     "Assets/Scripts/Gameplay/PlayerCombatSystem.cs",
     "Assets/Scripts/Gameplay/NetworkPlayerMovement.cs",
