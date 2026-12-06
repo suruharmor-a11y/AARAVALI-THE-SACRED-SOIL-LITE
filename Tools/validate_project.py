@@ -166,8 +166,9 @@ if admission_path.is_file():
     for contract in ["GetPayloadAllocationFromJsonAs<MatchmakingResults>", "results.MatchId",
                      "LoadExpectedMatchPlayersAsync(config.AllocationId)",
                      "expectedPlayerIds.Contains(playerId)", "TryValidatePlayerToken",
+                     "VerifyPlayerWithUnityAuthenticationAsync", "response.Pending = true",
                      "RSASignaturePadding.Pkcs1", "HashAlgorithmName.SHA256",
-                     "PlayerAuthJwksUrl", "claims.exp <= now"]:
+                     "PlayerAuthJwksUrl", "claims.exp <= now", "PlayerAuthUserResponse"]:
         if contract not in admission_source:
             errors.append(f"Dedicated-server admission security contract missing: {contract}")
 
