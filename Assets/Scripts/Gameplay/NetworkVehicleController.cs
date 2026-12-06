@@ -22,6 +22,11 @@ namespace Aaravali.Lite.Gameplay
         private NetworkObject driverPlayer;
         private Vector2 requestedDrive;
         private float currentSpeed;
+        private float lastDriveInputAt = -100f;
+        private float lastDriveRpcAt = -100f;
+        private const float DriveRpcInterval = 1f / 30f;
+        private const float DriveInputTimeout = 0.35f;
+        private const float PhysicsSpeedTolerance = 2.5f;
 
         private void Awake()
         {
@@ -66,6 +71,8 @@ namespace Aaravali.Lite.Gameplay
             player.transform.SetPositionAndRotation(seat.position, seat.rotation);
             requestedDrive = Vector2.zero;
             currentSpeed = 0f;
+            lastDriveInputAt = Time.time;
+            lastDriveRpcAt = -100f;
         }
 
         [Rpc(SendTo.Server)]
@@ -80,7 +87,10 @@ namespace Aaravali.Lite.Gameplay
         {
             if (!IsServer || rpcParams.Receive.SenderClientId != DriverClientId.Value ||
                 float.IsNaN(input.x) || float.IsNaN(input.y) ||
-                float.IsInfinity(input.x) || float.IsInfinity(input.y)) return;
+                float.IsInfinity(input.x) || float.IsInfinity(input.y) || input.sqrMagnitude > 1.10f ||
+                Time.time - lastDriveRpcAt < DriveRpcInterval) return;
+            lastDriveRpcAt = Time.time;
+            lastDriveInputAt = Time.time;
             requestedDrive = Vector2.ClampMagnitude(input, 1f);
         }
 
@@ -95,10 +105,19 @@ namespace Aaravali.Lite.Gameplay
                 currentSpeed = 0f;
                 return;
             }
+            if (Time.time - lastDriveInputAt > DriveInputTimeout) requestedDrive = Vector2.zero;
             float targetSpeed = requestedDrive.y >= 0f
                 ? requestedDrive.y * driveSpeed
                 : requestedDrive.y * reverseSpeed;
-            currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * Time.fixedDeltaTime);
+            float speedLimit = Mathf.Max(driveSpeed, reverseSpeed);
+            currentSpeed = Mathf.Clamp(Mathf.MoveTowards(currentSpeed, targetSpeed, Mathf.Max(0.1f, acceleration) * Time.fixedDeltaTime), -reverseSpeed, driveSpeed);
+            Vector3 actualVelocity = body.velocity;
+            float maxAllowedVelocity = speedLimit + PhysicsSpeedTolerance;
+            if (actualVelocity.sqrMagnitude > maxAllowedVelocity * maxAllowedVelocity)
+            {
+                body.velocity = Vector3.ClampMagnitude(actualVelocity, maxAllowedVelocity);
+                Debug.LogWarning($"[AntiCheat] Clamped abnormal vehicle velocity for driver {DriverClientId.Value}.");
+            }
             float turn = requestedDrive.x * turnSpeed * Mathf.Clamp01(Mathf.Abs(currentSpeed) / Mathf.Max(1f, driveSpeed));
             Quaternion rotation = body.rotation * Quaternion.Euler(0f, turn * Time.fixedDeltaTime, 0f);
             body.MoveRotation(rotation);
@@ -122,6 +141,7 @@ namespace Aaravali.Lite.Gameplay
             DriverClientId.Value = ulong.MaxValue;
             requestedDrive = Vector2.zero;
             currentSpeed = 0f;
+            lastDriveInputAt = -100f;
         }
 
         public override void OnNetworkDespawn()
