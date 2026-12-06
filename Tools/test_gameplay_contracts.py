@@ -210,6 +210,12 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn('"ZAMEEN", new Vector3(710f, 0f, 600f)', builder)
         self.assertIn('"JUNGLE", new Vector3(420f, 0f, 350f)', builder)
 
+    def test_editor_validator_checks_mission_sites_and_networked_wildlife(self):
+        code = source("Assets/Editor/AaravaliProjectValidator.cs")
+        self.assertIn("MissionObjectiveController[] objectives", code)
+        self.assertIn("WildlifeHabitatAgent[] wildlife", code)
+        self.assertIn("requires NetworkTransform", code)
+
     def test_protected_wildlife_wanders_and_flees_nearby_players(self):
         code = source("Assets/Scripts/Gameplay/WildlifeHabitatAgent.cs")
         self.assertIn("if (!IsServer || !IsSpawned) return", code)
