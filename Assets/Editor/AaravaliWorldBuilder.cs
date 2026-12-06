@@ -82,6 +82,7 @@ namespace Aaravali.Lite.Editor
             CreateMissionObjectives(root.transform);
             CreateWildlifeAgents(root.transform);
             CreateNetworkVehicles(root.transform, roof, wall);
+            CreateNetworkDoors(root.transform, wall, roof);
 
             if (Object.FindFirstObjectByType<Light>() == null)
             {
@@ -99,6 +100,38 @@ namespace Aaravali.Lite.Editor
             EditorSceneManager.MarkSceneDirty(active);
             Selection.activeGameObject = root;
             Debug.Log("Aaravali greybox generated: terrain, village blocks, rock outcrops, roads and 60 spawn markers. Replace prototype primitives with final art before release.");
+        }
+
+        private static void CreateNetworkDoors(Transform root, Material doorMaterial, Material trimMaterial)
+        {
+            Transform group = new GameObject("Network_Interactable_Doors").transform;
+            group.SetParent(root, false);
+            Vector3[] locations =
+            {
+                new Vector3(560f, 0f, 520f),
+                new Vector3(545f, 0f, 545f),
+                new Vector3(585f, 0f, 545f)
+            };
+            for (int i = 0; i < locations.Length; i++)
+            {
+                Vector3 p = locations[i];
+                p.y = SampleApproxHeight(p.x, p.z) + 1.1f;
+                GameObject door = new GameObject($"Village_Network_Door_{i + 1:00}");
+                door.transform.SetParent(group, false);
+                door.transform.position = p;
+                door.transform.rotation = Quaternion.Euler(0f, i == 0 ? 0f : 90f, 0f);
+                BoxCollider collider = Undo.AddComponent<BoxCollider>(door);
+                collider.center = new Vector3(0.48f, 0f, 0f);
+                collider.size = new Vector3(0.96f, 2.1f, 0.18f);
+                Undo.AddComponent<NetworkObject>(door);
+                Undo.AddComponent<NetworkTransform>(door);
+                NetworkDoorInteractable interactable = Undo.AddComponent<NetworkDoorInteractable>(door);
+                CreateVehiclePart(door.transform, "Door_Panel", new Vector3(0.48f, 0f, 0f),
+                    new Vector3(0.96f, 2.1f, 0.16f), doorMaterial);
+                CreateVehiclePart(door.transform, "Door_Handle", new Vector3(0.82f, 0f, 0.1f),
+                    new Vector3(0.08f, 0.22f, 0.08f), trimMaterial);
+                EditorUtility.SetDirty(interactable);
+            }
         }
 
         private static void CreateNetworkVehicles(Transform root, Material bodyMaterial, Material trimMaterial)
