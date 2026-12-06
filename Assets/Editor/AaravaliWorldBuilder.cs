@@ -53,6 +53,7 @@ namespace Aaravali.Lite.Editor
             terrain.transform.SetParent(root.transform, false);
             terrain.drawInstanced = true;
             terrain.heightmapPixelError = 5f;
+            terrain.materialTemplate = ground;
 
             Material ground = CreateMaterial("Aaravali_Ground", new Color(0.36f, 0.31f, 0.22f));
             Material rock = CreateMaterial("Aaravali_Rock", new Color(0.29f, 0.27f, 0.23f));
@@ -191,7 +192,7 @@ namespace Aaravali.Lite.Editor
                 float z = WorldSize * 0.5f + Mathf.Sin(angle) * radius;
                 GameObject marker = new GameObject($"Spawn_{i + 1:00}");
                 marker.transform.SetParent(group, false);
-                marker.transform.position = new Vector3(x, SampleApproxHeight(x, z) + 2f, z);
+                marker.transform.position = new Vector3(x, SampleApproxHeight(x, z), z);
                 marker.transform.rotation = Quaternion.LookRotation(
                     new Vector3(WorldSize * 0.5f - x, 0f, WorldSize * 0.5f - z));
                 points[i] = marker.transform;
@@ -249,10 +250,15 @@ namespace Aaravali.Lite.Editor
             {
                 GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 player.name = "Aaravali_Player_Network_Prefab";
-                player.transform.localScale = new Vector3(1f, 1.9f, 1f);
+                player.transform.localScale = Vector3.one;
                 Collider primitiveCollider = player.GetComponent<Collider>();
                 if (primitiveCollider != null) Object.DestroyImmediate(primitiveCollider);
-                Undo.AddComponent<CharacterController>(player);
+                CharacterController characterController = Undo.AddComponent<CharacterController>(player);
+                characterController.height = 2f;
+                characterController.radius = 0.45f;
+                characterController.center = new Vector3(0f, 1f, 0f);
+                characterController.stepOffset = 0.3f;
+                characterController.slopeLimit = 45f;
                 Undo.AddComponent<NetworkObject>(player);
                 Undo.AddComponent<NetworkTransform>(player);
                 Undo.AddComponent<PlayerStateSync>(player);
