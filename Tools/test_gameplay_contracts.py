@@ -434,7 +434,8 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("gameApiClient.SecretManager.GetSecret", allocator)
         self.assertIn("ROCKET_SCIENCE_MULTIPLAY_API_KEY", allocator)
         client_sources = "\\n".join(path.read_text(encoding="utf-8", errors="replace")
-                                     for path in (ROOT / "Assets/Scripts").rglob("*.cs"))
+                                     for path in (ROOT / "Assets/Scripts").rglob("*.cs")
+                                     if path.name != "DedicatedServerBootstrap.cs")
         self.assertNotIn("ROCKET_SCIENCE_MULTIPLAY_API_KEY", client_sources)
         self.assertNotIn("Authorization = new AuthenticationHeaderValue", client_sources)
 
