@@ -73,7 +73,8 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("if (readyPlayers >= minimumPlayers)", code)
         self.assertIn("if (readyPlayers < minimumPlayers)", code)
         self.assertIn("AlivePlayers.Value == 1", code)
-        self.assertIn("AlivePlayers.Value == 1 ? FindLastSurvivor(manager) : ulong.MaxValue", code)
+        self.assertIn("WinnerClientId.Value = AlivePlayers.Value == 1", code)
+        self.assertIn("? FindLastSurvivor(manager) : ulong.MaxValue", code)
         self.assertIn("lobby.SetMatchStartedAsync(false)", code)
 
     def test_safe_zone_preserves_fractional_damage(self):
