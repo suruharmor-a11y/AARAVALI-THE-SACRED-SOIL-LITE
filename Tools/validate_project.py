@@ -42,6 +42,7 @@ required_scripts = [
     "Assets/Editor/AaravaliProjectValidator.cs",
     "Assets/Editor/AaravaliWorldBuilder.cs",
     "Assets/Editor/AaravaliMenuBuilder.cs",
+    "Assets/Editor/AaravaliGameplayUIBuilder.cs",
     "Assets/Scripts/Network/UnityServicesBootstrap.cs",
     "Assets/Scripts/Network/PlayerStateSync.cs",
     "Assets/Scripts/Network/RoomRelayManager.cs",
@@ -61,6 +62,7 @@ required_scripts = [
     "Assets/Scripts/UI/MobilePlayerMovementInput.cs",
     "Assets/Scripts/UI/MobileVirtualJoystick.cs",
     "Assets/Scripts/UI/MobileTouchLookArea.cs",
+    "Assets/Scripts/UI/MobileJumpInputRouter.cs",
     "Assets/Scripts/UI/MobileLootPickupInput.cs",
 ]
 for relative in required_scripts:
