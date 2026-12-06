@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -28,35 +29,40 @@ public sealed class RocketScienceAllocator(
     IRocketScienceHttpClientFactory httpClientFactory,
     ILogger<RocketScienceAllocator> logger) : IMatchmakerAllocator
 {
-    // Set these values from the Rocket Science dashboard before deploying the module.
-    private const string FleetId = "SET_FLEET_ID";
-    private const int BuildConfigId = 0;
-    private const string DefaultRegionId = "SET_DEFAULT_REGION_ID";
-
-    // Leave empty to use the Unity Cloud Code execution context project/environment.
-    private const string RocketScienceProjectId = "";
-    private const string RocketScienceEnvironmentId = "";
+    // Configure these four values as Unity Cloud Code secrets in the target environment.
+    private const string ApiKeySecretName = "ROCKET_SCIENCE_MULTIPLAY_API_KEY";
+    private const string FleetIdSecretName = "ROCKET_SCIENCE_MULTIPLAY_FLEET_ID";
+    private const string BuildConfigSecretName = "ROCKET_SCIENCE_MULTIPLAY_BUILD_CONFIG_ID";
+    private const string RegionSecretName = "ROCKET_SCIENCE_MULTIPLAY_REGION_ID";
 
     private const string BaseUrl = "https://api.multiplay.dev";
-    private const string ApiKeySecretName = "ROCKET_SCIENCE_MULTIPLAY_API_KEY";
 
     [CloudCodeFunction("Matchmaker_AllocateServer")]
     public async Task<AllocateResponse> Allocate(IExecutionContext context, AllocateRequest request)
     {
-        string projectId = string.IsNullOrEmpty(RocketScienceProjectId) ? context.ProjectId : RocketScienceProjectId;
-        string environmentId = string.IsNullOrEmpty(RocketScienceEnvironmentId) ? context.EnvironmentId : RocketScienceEnvironmentId;
-        string requestedRegion = request.MatchmakingResults.MatchProperties.GetValueOrDefault("Region")?.ToString();
-        string region = string.IsNullOrEmpty(requestedRegion) ? DefaultRegionId : requestedRegion;
-        string url = $"{BaseUrl}/v4/projects/{projectId}/environments/{environmentId}/fleets/{FleetId}/allocations";
+        string projectId = context.ProjectId;
+        string environmentId = context.EnvironmentId;
 
         try
         {
-            var secret = await gameApiClient.SecretManager.GetSecret(context, ApiKeySecretName);
-            using var client = httpClientFactory.Create(secret.Value);
+            string fleetId = await RequireSecretAsync(context, FleetIdSecretName);
+            string buildConfigValue = await RequireSecretAsync(context, BuildConfigSecretName);
+            string defaultRegion = await RequireSecretAsync(context, RegionSecretName);
+            if (!int.TryParse(buildConfigValue, NumberStyles.None, CultureInfo.InvariantCulture, out int buildConfigId) ||
+                buildConfigId <= 0)
+                throw new InvalidOperationException($"{BuildConfigSecretName} must be a positive integer.");
+
+            string requestedRegion = request.MatchmakingResults?.MatchProperties?
+                .GetValueOrDefault("Region")?.ToString();
+            string region = string.IsNullOrWhiteSpace(requestedRegion) ? defaultRegion : requestedRegion;
+            string url = $"{BaseUrl}/v4/projects/{projectId}/environments/{environmentId}/fleets/{fleetId}/allocations";
+
+            string apiKey = await RequireSecretAsync(context, ApiKeySecretName);
+            using var client = httpClientFactory.Create(apiKey);
             var body = new ProcessAllocationRequest
             {
                 AllocationId = request.MatchId,
-                BuildConfigurationId = BuildConfigId,
+                BuildConfigurationId = buildConfigId,
                 RegionId = region,
                 Payload = JsonConvert.SerializeObject(request.MatchmakingResults)
             };
@@ -91,14 +97,18 @@ public sealed class RocketScienceAllocator(
     public async Task<PollResponse> Poll(IExecutionContext context, PollRequest request)
     {
         string allocationId = request.AllocationData["allocationId"]?.ToString() ?? string.Empty;
-        string projectId = string.IsNullOrEmpty(RocketScienceProjectId) ? context.ProjectId : RocketScienceProjectId;
-        string environmentId = string.IsNullOrEmpty(RocketScienceEnvironmentId) ? context.EnvironmentId : RocketScienceEnvironmentId;
-        string url = $"{BaseUrl}/v4/projects/{projectId}/environments/{environmentId}/fleets/{FleetId}/allocations/{allocationId}";
+        string projectId = context.ProjectId;
+        string environmentId = context.EnvironmentId;
 
         try
         {
-            var secret = await gameApiClient.SecretManager.GetSecret(context, ApiKeySecretName);
-            using var client = httpClientFactory.Create(secret.Value);
+            if (string.IsNullOrWhiteSpace(allocationId))
+                throw new InvalidOperationException("Matchmaker allocation data did not contain allocationId.");
+
+            string fleetId = await RequireSecretAsync(context, FleetIdSecretName);
+            string apiKey = await RequireSecretAsync(context, ApiKeySecretName);
+            string url = $"{BaseUrl}/v4/projects/{projectId}/environments/{environmentId}/fleets/{fleetId}/allocations/{allocationId}";
+            using var client = httpClientFactory.Create(apiKey);
             using var response = await client.GetAsync(url);
             string responseContent = await response.Content.ReadAsStringAsync();
 
@@ -128,6 +138,14 @@ public sealed class RocketScienceAllocator(
             logger.LogError(ex, "Rocket Science allocation poll failed.");
             return new PollResponse(PollStatus.Error) { Message = ex.Message };
         }
+    }
+
+    private async Task<string> RequireSecretAsync(IExecutionContext context, string secretName)
+    {
+        var secret = await gameApiClient.SecretManager.GetSecret(context, secretName);
+        if (secret == null || string.IsNullOrWhiteSpace(secret.Value))
+            throw new InvalidOperationException($"Required Cloud Code secret is missing: {secretName}");
+        return secret.Value.Trim();
     }
 }
 
