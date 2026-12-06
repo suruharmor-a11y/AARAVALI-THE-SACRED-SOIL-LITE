@@ -3,7 +3,7 @@
 | Area | Current evidence | Acceptance |
 |---|---|---|
 | Repository setup | Unity 6 metadata, package manifest, build settings, docs and validator | Foundation present |
-| Unity Assets source | Services bootstrap, Relay Lobby, player state, health/armor, combat/reload, spawn assignment, match winner/placement and safe-zone scripts; three minimal scene files | Partial source; Unity integration still required |
+| Unity Assets source | Services bootstrap, Relay Lobby, player state, health/armor, combat/reload, server-validated ammo/armor/health loot, spawn assignment, match winner/placement and safe-zone scripts; three minimal scene files and an Editor setup audit; three minimal scene files | Partial source; Unity integration still required |
 | Static source validation | GitHub Actions runs Python source integrity and gameplay contract tests | Static checks only |
 | Unity compilation | No Unity Editor compile log | Not tested |
 | Scene/prefab integrity | Three minimal scene bootstrap files; no complete map, configured player prefab or Unity Editor inspection | Not ready |
