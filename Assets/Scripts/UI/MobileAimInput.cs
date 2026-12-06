@@ -10,6 +10,8 @@ namespace Aaravali.Lite.UI
         [SerializeField] private bool toggleAim;
         [SerializeField] private AimScopeLevel selectedScope = AimScopeLevel.IronRedHolo;
         private ThirdPersonCameraRig rig;
+        private PlayerCombatSystem combat;
+        private int lastWeaponIndex = -1;
         private bool aiming;
 
         public void AimPressed()
@@ -35,6 +37,17 @@ namespace Aaravali.Lite.UI
             if (rig != null) rig.SetAimState(aiming, selectedScope);
         }
 
+        private void Update()
+        {
+            ResolveRig();
+            if (combat == null || !combat.IsSpawned) return;
+            int weaponIndex = combat.EquippedWeaponIndex.Value;
+            if (weaponIndex == lastWeaponIndex) return;
+            lastWeaponIndex = weaponIndex;
+            selectedScope = combat.DefaultScopeForEquippedWeapon;
+            if (rig != null) rig.SetAimState(aiming, selectedScope);
+        }
+
         public void NextScopePressed()
         {
             int next = ((int)selectedScope + 1) % AimSensitivitySettings.ScopeCount;
@@ -51,6 +64,7 @@ namespace Aaravali.Lite.UI
             NetworkObject player = manager != null && manager.LocalClient != null
                 ? manager.LocalClient.PlayerObject : null;
             rig = player != null ? player.GetComponent<ThirdPersonCameraRig>() : null;
+            combat = player != null ? player.GetComponent<PlayerCombatSystem>() : null;
         }
 
         private void OnDisable()
