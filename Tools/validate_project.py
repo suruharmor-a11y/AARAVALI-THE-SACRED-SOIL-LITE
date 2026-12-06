@@ -56,6 +56,7 @@ required_scripts = [
     "Assets/Scripts/Gameplay/MissionObjectiveController.cs",
     "Assets/Scripts/Gameplay/WildlifeHabitatAgent.cs",
     "Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs",
+    "Assets/Scripts/Gameplay/BattleRoyaleZoneVisual.cs",
     "Assets/Scripts/Gameplay/PlayerCombatSystem.cs",
     "Assets/Scripts/Gameplay/NetworkPlayerMovement.cs",
     "Assets/Scripts/Gameplay/ThirdPersonCameraRig.cs",
