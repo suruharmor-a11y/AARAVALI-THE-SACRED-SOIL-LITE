@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fast source-integrity checks; not a Unity compile or gameplay test."""
 from pathlib import Path
-import json, re, sys
+import json, re, sys, shutil, subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 errors = []
@@ -185,6 +185,19 @@ if transport_client_path.is_file():
                      "UseEncryption = true", "refusing plaintext UDP"]:
         if contract not in client_transport_source:
             errors.append(f"Client DTLS contract missing: {contract}")
+
+certificate_setup = ROOT / "Tools/generate_dedicated_server_cert.sh"
+if not certificate_setup.is_file():
+    errors.append("Missing dedicated-server DTLS certificate setup script")
+elif shutil.which("bash"):
+    syntax = subprocess.run(["bash", "-n", str(certificate_setup)],
+                            capture_output=True, text=True)
+    if syntax.returncode != 0:
+        errors.append(f"Invalid DTLS certificate setup shell script: {syntax.stderr.strip()}")
+
+dtls_guide = ROOT / "Docs/DEDICATED_SERVER_DTLS_SETUP.md"
+if not dtls_guide.is_file():
+    errors.append("Missing dedicated-server DTLS setup guide")
 
 security_doc = ROOT / "Docs/SECURITY_HARDENING.md"
 if not security_doc.is_file():
