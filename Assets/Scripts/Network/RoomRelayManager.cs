@@ -27,7 +27,7 @@ namespace Aaravali.Lite.Network
         private const string GameModeValue = "BR_LITE_RELAY";
 
         [SerializeField, Min(2)] private int roomPlayerLimit = 16;
-        [SerializeField] private string roomNamePrefix = "AARAVALI";
+        [SerializeField] private string roomNamePrefix = "ARAVALI";
         private Lobby currentLobby;
         private bool isLobbyHost;
         private Coroutine heartbeatRoutine;
