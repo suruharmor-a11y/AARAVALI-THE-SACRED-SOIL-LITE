@@ -160,6 +160,21 @@ if setup_path.is_file():
         if contract not in setup_source:
             errors.append(f"One-click setup contract missing: {contract}")
 
+transport_server_path = ROOT / "Assets/Scripts/Network/DedicatedServerBootstrap.cs"
+transport_client_path = ROOT / "Assets/Scripts/Network/MatchmakerClient.cs"
+if transport_server_path.is_file():
+    server_transport_source = transport_server_path.read_text(encoding="utf-8", errors="replace")
+    for contract in ["ARAVALI_SERVER_CERTIFICATE_PEM", "ARAVALI_SERVER_PRIVATE_KEY_PEM",
+                     "SetServerSecrets", "UseEncryption = true", "refusing plaintext"]:
+        if contract not in server_transport_source:
+            errors.append(f"Dedicated-server DTLS contract missing: {contract}")
+if transport_client_path.is_file():
+    client_transport_source = transport_client_path.read_text(encoding="utf-8", errors="replace")
+    for contract in ["trustedServerCertificate", "SetClientSecrets",
+                     "UseEncryption = true", "refusing plaintext UDP"]:
+        if contract not in client_transport_source:
+            errors.append(f"Client DTLS contract missing: {contract}")
+
 security_doc = ROOT / "Docs/SECURITY_HARDENING.md"
 if not security_doc.is_file():
     errors.append("Missing multiplayer security hardening document")
