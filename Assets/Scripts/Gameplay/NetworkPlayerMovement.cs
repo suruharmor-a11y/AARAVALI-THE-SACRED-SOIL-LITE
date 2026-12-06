@@ -39,7 +39,10 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SubmitInputRpc(Vector2 move, float yaw, bool jump)
         {
-            if (!IsServer || !IsSpawned) return;
+            if (!IsServer || !IsSpawned || float.IsNaN(move.x) || float.IsNaN(move.y) ||
+                float.IsInfinity(move.x) || float.IsInfinity(move.y) ||
+                float.IsNaN(yaw) || float.IsInfinity(yaw))
+                return;
             serverMoveInput = Vector2.ClampMagnitude(move, 1f);
             serverYaw = Mathf.Repeat(yaw, 360f);
             jumpRequested |= jump;
