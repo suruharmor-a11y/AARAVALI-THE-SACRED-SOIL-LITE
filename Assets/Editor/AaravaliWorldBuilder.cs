@@ -249,11 +249,17 @@ namespace Aaravali.Lite.Editor
                 GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 player.name = "Aaravali_Player_Network_Prefab";
                 player.transform.localScale = new Vector3(1f, 1.9f, 1f);
+                Collider primitiveCollider = player.GetComponent<Collider>();
+                if (primitiveCollider != null) Object.DestroyImmediate(primitiveCollider);
+                Undo.AddComponent<CharacterController>(player);
                 Undo.AddComponent<NetworkObject>(player);
                 Undo.AddComponent<NetworkTransform>(player);
                 Undo.AddComponent<PlayerStateSync>(player);
                 Undo.AddComponent<PlayerHealthArmorSystem>(player);
                 Undo.AddComponent<PlayerCombatSystem>(player);
+                Undo.AddComponent<NetworkPlayerMovement>(player);
+                Undo.AddComponent<MobilePlayerMovementInput>(player);
+                Undo.AddComponent<MobileCombatInput>(player);
                 playerPrefab = PrefabUtility.SaveAsPrefabAsset(player, prefabPath);
                 Object.DestroyImmediate(player);
             }
