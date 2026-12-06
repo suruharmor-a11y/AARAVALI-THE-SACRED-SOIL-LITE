@@ -45,6 +45,17 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("MagazineAmmo.Value", code)
         self.assertIn("PlayerStateSync", code)
 
+    def test_mobile_combat_input_checks_local_ownership(self):
+        code = source("Assets/Scripts/UI/MobileCombatInput.cs")
+        self.assertIn("playerNetworkObject.IsOwner", code)
+        self.assertIn("combat.RequestFire", code)
+        self.assertIn("combat.RequestReload", code)
+
+    def test_mobile_loot_input_requests_server_validated_pickup(self):
+        code = source("Assets/Scripts/UI/MobileLootPickupInput.cs")
+        self.assertIn("Physics.Raycast", code)
+        self.assertIn("pickup.RequestPickup()", code)
+
     def test_elimination_updates_alive_state(self):
         code = source("Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs")
         self.assertIn("IsEliminated.Value = true", code)
