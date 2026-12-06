@@ -119,10 +119,10 @@ namespace Aaravali.Lite.Gameplay
             if (nearestDistance < distance)
                 desiredPosition = pivot + desiredDirection * Mathf.Max(0.5f, nearestDistance - 0.15f);
 
-            float blend = 1f - Mathf.Exp(-followSharpness * Time.unscaledDeltaTime);
-            localCamera.transform.position = Vector3.Lerp(localCamera.transform.position, desiredPosition, blend);
+            float followBlend = 1f - Mathf.Exp(-followSharpness * Time.unscaledDeltaTime);
+            localCamera.transform.position = Vector3.Lerp(localCamera.transform.position, desiredPosition, followBlend);
             localCamera.transform.rotation = Quaternion.Slerp(localCamera.transform.rotation,
-                Quaternion.LookRotation(pivot - localCamera.transform.position, Vector3.up), blend);
+                Quaternion.LookRotation(pivot - localCamera.transform.position, Vector3.up), followBlend);
         }
     }
 }
