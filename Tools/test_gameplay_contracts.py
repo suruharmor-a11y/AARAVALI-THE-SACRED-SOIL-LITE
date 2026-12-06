@@ -198,6 +198,18 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("clientId != manager.LocalClientId", code)
         self.assertIn('StatusChanged?.Invoke("Host disconnected. Leaving the room...")', code)
 
+    def test_rocket_science_cloud_code_allocator_exposes_allocate_and_poll(self):
+        code = source("CloudCode/RocketScienceAllocator/Project/RocketScienceAllocator.cs")
+        self.assertIn('CloudCodeFunction("Matchmaker_AllocateServer")', code)
+        self.assertIn('CloudCodeFunction("Matchmaker_PollAllocation")', code)
+        self.assertIn("ROCKET_SCIENCE_MULTIPLAY_API_KEY", code)
+        self.assertIn("AssignmentData.IpPort", code)
+
+    def test_dedicated_server_uses_rocket_science_hosting_sdk(self):
+        code = source("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
+        self.assertIn("using RocketScience.Services.Multiplay", code)
+        self.assertNotIn("using Unity.Services.Multiplay", code)
+
     def test_matchmaker_client_requests_60_player_queue_and_connects_to_assignment(self):
         code = source("Assets/Scripts/Network/MatchmakerClient.cs")
         self.assertIn('QueueName = "AARAVALI_BR_60"', code)
