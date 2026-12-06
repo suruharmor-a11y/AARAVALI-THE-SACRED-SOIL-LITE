@@ -358,11 +358,18 @@ namespace Aaravali.Lite.Editor
 
         private static Material CreateMaterial(string name, Color color)
         {
+            string path = $"Assets/Generated/{name}.mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null)
+            {
+                material.color = color;
+                EditorUtility.SetDirty(material);
+                return material;
+            }
+
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
-            var material = new Material(shader) { name = name, color = color };
-            string path = $"Assets/Generated/{name}.mat";
-            AssetDatabase.DeleteAsset(path);
+            material = new Material(shader) { name = name, color = color };
             AssetDatabase.CreateAsset(material, path);
             return material;
         }
