@@ -69,6 +69,7 @@ class GameplayContractTests(unittest.TestCase):
         code = source("Assets/Editor/AaravaliProjectValidator.cs")
         self.assertIn("requires a NetworkObject", code)
         self.assertIn("NetworkConfig.PlayerPrefab", code)
+        self.assertIn("MatchmakerClient", code)
         self.assertIn("NetworkPlayerMovement", code)
 
     def test_build_automation_has_android_and_dedicated_server_targets(self):
