@@ -257,7 +257,7 @@ namespace Aaravali.Lite.UI
         public void OnPointerDown(PointerEventData eventData)
         {
             manager.Select(this);
-            if (draggable) Rect.SetAsLastSibling();
+
         }
 
         public void OnBeginDrag(PointerEventData eventData)
@@ -266,7 +266,7 @@ namespace Aaravali.Lite.UI
             RectTransform parent = Rect.parent as RectTransform;
             if (parent != null && RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     parent, eventData.position, eventData.pressEventCamera, out Vector2 local))
-                pointerOffset = Rect.anchoredPosition - local;
+                pointerOffset = Rect.anchoredPosition - (local - AnchorReference(parent));
         }
 
         public void OnDrag(PointerEventData eventData)
@@ -276,7 +276,13 @@ namespace Aaravali.Lite.UI
             if (parent == null || !RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     parent, eventData.position, eventData.pressEventCamera, out Vector2 local))
                 return;
-            Rect.anchoredPosition = local + pointerOffset;
+            Rect.anchoredPosition = local - AnchorReference(parent) + pointerOffset;
+        }
+
+        private Vector2 AnchorReference(RectTransform parent)
+        {
+            Vector2 anchor = (Rect.anchorMin + Rect.anchorMax) * 0.5f;
+            return parent.rect.min + Vector2.Scale(parent.rect.size, anchor);
         }
     }
 }
