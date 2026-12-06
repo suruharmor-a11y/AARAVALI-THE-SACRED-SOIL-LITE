@@ -73,6 +73,7 @@ namespace Aaravali.Lite.Network
                 }
 
                 isLobbyHost = true;
+                manager.OnClientDisconnectCallback += HandleNetworkDisconnect;
                 heartbeatRoutine = StartCoroutine(HeartbeatLoop());
                 StatusChanged?.Invoke("Room created. Share the lobby invite with friends.");
                 return true;
@@ -123,6 +124,7 @@ namespace Aaravali.Lite.Network
                     throw new InvalidOperationException("Netcode could not start the Relay client.");
 
                 isLobbyHost = false;
+                manager.OnClientDisconnectCallback += HandleNetworkDisconnect;
                 StatusChanged?.Invoke("Joined room. Connecting to host...");
                 return true;
             }
@@ -170,8 +172,12 @@ namespace Aaravali.Lite.Network
             try
             {
                 if (heartbeatRoutine != null) { StopCoroutine(heartbeatRoutine); heartbeatRoutine = null; }
-                if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
-                    NetworkManager.Singleton.Shutdown();
+                if (NetworkManager.Singleton != null)
+                {
+                    NetworkManager.Singleton.OnClientDisconnectCallback -= HandleNetworkDisconnect;
+                    if (NetworkManager.Singleton.IsListening)
+                        NetworkManager.Singleton.Shutdown();
+                }
 
                 if (currentLobby != null)
                 {
@@ -187,6 +193,16 @@ namespace Aaravali.Lite.Network
                 operationInProgress = false;
                 StatusChanged?.Invoke("Left room.");
             }
+        }
+
+        private void HandleNetworkDisconnect(ulong clientId)
+        {
+            var manager = NetworkManager.Singleton;
+            if (isLobbyHost || manager == null || clientId != manager.LocalClientId || operationInProgress)
+                return;
+
+            StatusChanged?.Invoke("Host disconnected. Leaving the room...");
+            _ = LeaveRoomAsync();
         }
 
         private IEnumerator HeartbeatLoop()
@@ -239,6 +255,8 @@ namespace Aaravali.Lite.Network
 
         private async void OnDestroy()
         {
+            if (NetworkManager.Singleton != null)
+                NetworkManager.Singleton.OnClientDisconnectCallback -= HandleNetworkDisconnect;
             if (heartbeatRoutine != null) StopCoroutine(heartbeatRoutine);
             if (currentLobby == null) return;
             try
