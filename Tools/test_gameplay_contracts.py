@@ -82,6 +82,19 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("movement.SubmitInput(moveInput, cameraYaw, jumpQueued)", code)
         self.assertIn("JumpPressed", code)
 
+    def test_virtual_joystick_drives_owner_movement_input(self):
+        code = source("Assets/Scripts/UI/MobileVirtualJoystick.cs")
+        self.assertIn("IPointerDownHandler", code)
+        self.assertIn("IDragHandler", code)
+        self.assertIn("movementInput.SetMoveInput(Value)", code)
+        self.assertIn("movementInput.ClearMoveInput()", code)
+
+    def test_touch_look_drives_third_person_camera_input(self):
+        code = source("Assets/Scripts/UI/MobileTouchLookArea.cs")
+        self.assertIn("IPointerDownHandler", code)
+        self.assertIn("IDragHandler", code)
+        self.assertIn("movementInput.SetLookInput(delta)", code)
+
     def test_mobile_combat_input_checks_local_ownership(self):
         code = source("Assets/Scripts/UI/MobileCombatInput.cs")
         self.assertIn("playerNetworkObject.IsOwner", code)
