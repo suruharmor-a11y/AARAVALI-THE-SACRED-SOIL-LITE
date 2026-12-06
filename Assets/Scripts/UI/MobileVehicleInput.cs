@@ -105,7 +105,8 @@ namespace Aaravali.Lite.UI
 
         public void OnPointerDown(UnityEngine.EventSystems.PointerEventData eventData)
         {
-            if (input == null) return;
+            HudDraggableControl layoutControl = GetComponent<HudDraggableControl>();
+            if ((layoutControl != null && layoutControl.IsDraggable) || input == null) return;
             switch (axis)
             {
                 case VehicleHoldAxis.Forward: input.SetDriveButton(axis, true); break;
