@@ -11,7 +11,7 @@ namespace Aaravali.Lite.Editor
     /// <summary>Repeatable Unity Editor build entry points. Android output is a development APK, not a signed store release.</summary>
     public static class AaravaliBuildAutomation
     {
-        private const string AndroidOutput = "Builds/Android/Aaravali-Lite-Dev.apk";
+        private const string AndroidOutput = "Builds/Android/Aravali-The-Sacred-Soil-Lite-Dev.apk";
         private const string ServerOutput = "Builds/LinuxServer/AaravaliServer.x86_64";
         private static readonly string[] RequiredScenes =
         {
@@ -29,9 +29,9 @@ namespace Aaravali.Lite.Editor
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(AndroidOutput));
-            PlayerSettings.productName = "AARAVALI: THE SACRED SOIL LITE";
-            PlayerSettings.companyName = "Aaravali";
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.aaravali.thesacredsoil.lite");
+            PlayerSettings.productName = "ARAVALI: THE SACRED SOIL - Lite";
+            PlayerSettings.companyName = "ARAVALI";
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.aravali.thesacredsoil.lite");
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
@@ -60,7 +60,7 @@ namespace Aaravali.Lite.Editor
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(ServerOutput));
-            PlayerSettings.productName = "AARAVALI: THE SACRED SOIL LITE SERVER";
+            PlayerSettings.productName = "ARAVALI: THE SACRED SOIL - Lite Server";
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.IL2CPP);
             EditorUserBuildSettings.standaloneBuildSubtarget = StandaloneBuildSubtarget.Server;
 
