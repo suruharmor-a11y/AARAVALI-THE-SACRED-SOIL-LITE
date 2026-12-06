@@ -16,6 +16,11 @@ namespace Aaravali.Lite.Network
     [DisallowMultipleComponent]
     public sealed class MatchmakerClient : MonoBehaviour
     {
+        [Serializable] private sealed class ConnectionAuthPayload
+        {
+            public string playerId;
+            public string accessToken;
+        }
         public const string QueueName = "AARAVALI_BR_60";
         private static readonly TimeSpan MaximumSearchDuration = TimeSpan.FromMinutes(2);
         public bool IsSearching { get; private set; }
@@ -91,11 +96,18 @@ namespace Aaravali.Lite.Network
                             transport.UseEncryption = true;
                             transport.SetConnectionData(assignment.Ip, (ushort)assignment.Port.Value);
                             string playerAccessToken = AuthenticationService.Instance.AccessToken;
-                            if (string.IsNullOrWhiteSpace(playerAccessToken))
-                                throw new InvalidOperationException("Unity Authentication token is unavailable; sign in again before joining.");
+                            string playerId = AuthenticationService.Instance.PlayerId;
+                            if (string.IsNullOrWhiteSpace(playerAccessToken) || string.IsNullOrWhiteSpace(playerId))
+                                throw new InvalidOperationException("Unity Authentication identity is unavailable; sign in again before joining.");
                             // Sent only after DTLS is configured; the dedicated server verifies
-                            // its RS256 signature and Matchmaker player allowlist before spawning.
-                            manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(playerAccessToken);
+                            // the signed token, then confirms this Player ID with Unity Auth and
+                            // checks the Matchmaker allowlist before spawning.
+                            manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(
+                                JsonUtility.ToJson(new ConnectionAuthPayload
+                                {
+                                    playerId = playerId,
+                                    accessToken = playerAccessToken
+                                }));
                             var connection = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                             Action<ulong> onConnected = clientId =>
                             {
