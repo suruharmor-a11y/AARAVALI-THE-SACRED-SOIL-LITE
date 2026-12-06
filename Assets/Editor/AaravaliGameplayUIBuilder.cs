@@ -102,6 +102,7 @@ namespace Aaravali.Lite.Editor
             MobileStanceInputRouter stance = canvasObject.AddComponent<MobileStanceInputRouter>();
             MobileVehicleInput vehicleInput = canvasObject.AddComponent<MobileVehicleInput>();
             MobileInteractInput interactInput = canvasObject.AddComponent<MobileInteractInput>();
+            MobileFireButtonSettings fireSettings = canvasObject.AddComponent<MobileFireButtonSettings>();
             var aimSerialized = new SerializedObject(aim);
             aimSerialized.FindProperty("toggleAim").boolValue = true;
             aimSerialized.ApplyModifiedPropertiesWithoutUndo();
@@ -113,6 +114,10 @@ namespace Aaravali.Lite.Editor
                 new Vector2(-170f, 250f), new Vector2(185f, 185f), new Vector2(1f, 0f));
             Button fireLeftButton = CreateButton(canvasObject.transform, "Fire_Left_Button", "LEFT FIRE",
                 new Vector2(390f, 260f), new Vector2(165f, 130f), new Vector2(0f, 0f));
+            Button fireModeButton = CreateButton(canvasObject.transform, "Fire_Mode_Button", "FIRE: HOLD",
+                new Vector2(-390f, 1140f), new Vector2(210f, 90f), new Vector2(1f, 0f));
+            fireButton.gameObject.AddComponent<MobileFireButtonInput>().Configure(combat, fireSettings);
+            fireLeftButton.gameObject.AddComponent<MobileFireButtonInput>().Configure(combat, fireSettings);
             Button interactButton = CreateButton(canvasObject.transform, "Interact_Button", "INTERACT",
                 new Vector2(-390f, 1030f), new Vector2(210f, 95f), new Vector2(1f, 0f));
             Button reloadButton = CreateButton(canvasObject.transform, "Reload_Button", "RELOAD",
@@ -156,8 +161,7 @@ namespace Aaravali.Lite.Editor
             vehicleLeft.gameObject.AddComponent<MobileVehicleHoldButton>().Configure(vehicleInput, VehicleHoldAxis.Left);
             vehicleRight.gameObject.AddComponent<MobileVehicleHoldButton>().Configure(vehicleInput, VehicleHoldAxis.Right);
 
-            UnityEventTools.AddPersistentListener(fireButton.onClick, combat.FirePressed);
-            UnityEventTools.AddPersistentListener(fireLeftButton.onClick, combat.FirePressed);
+            UnityEventTools.AddPersistentListener(fireModeButton.onClick, fireSettings.ToggleMode);
             UnityEventTools.AddPersistentListener(interactButton.onClick, interactInput.InteractPressed);
             UnityEventTools.AddPersistentListener(reloadButton.onClick, combat.ReloadPressed);
             UnityEventTools.AddPersistentListener(pickupButton.onClick, loot.PickupPressed);
