@@ -125,6 +125,24 @@ if hud_layout_path.is_file():
         if contract not in hud_source:
             errors.append(f"Custom HUD layout contract missing: {contract}")
 
+world_builder_path = ROOT / "Assets/Editor/AaravaliWorldBuilder.cs"
+if world_builder_path.is_file():
+    world_builder_source = world_builder_path.read_text(encoding="utf-8")
+    for contract in ["CreateNetworkVehicles", "CreateNetworkDoors", "Network_Drivable_Vehicles",
+                     "Network_Interactable_Doors"]:
+        if contract not in world_builder_source:
+            errors.append(f"Generated world interaction/vehicle content missing: {contract}")
+
+hud_builder_path = ROOT / "Assets/Editor/AaravaliGameplayUIBuilder.cs"
+if hud_builder_path.is_file():
+    hud_builder_source = hud_builder_path.read_text(encoding="utf-8")
+    for contract in ["MobileHudLayoutManager", "Sprint_Button", "Crouch_Button",
+                     "Prone_Button", "Peek_Left_Button", "Peek_Right_Button",
+                     "Free_Look_Button", "Vehicle_Enter_Exit_Button",
+                     "Vehicle_Forward_Button", "Interact_Button", "Fire_Left_Button"]:
+        if contract not in hud_builder_source:
+            errors.append(f"Gameplay HUD control missing: {contract}")
+
 setup_path = ROOT / "Assets/Editor/AaravaliOneClickSetup.cs"
 if setup_path.is_file():
     setup_source = setup_path.read_text(encoding="utf-8")
