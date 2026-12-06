@@ -439,5 +439,44 @@ class GameplayContractTests(unittest.TestCase):
         self.assertNotIn("Authorization = new AuthenticationHeaderValue", client_sources)
 
 
+    def test_direct_dedicated_server_transport_requires_dtls_certificates(self):
+        server = source("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
+        client = source("Assets/Scripts/Network/MatchmakerClient.cs")
+        self.assertIn("ARAVALI_SERVER_CERTIFICATE_PEM", server)
+        self.assertIn("ARAVALI_SERVER_PRIVATE_KEY_PEM", server)
+        self.assertIn("transport.SetServerSecrets", server)
+        self.assertIn("transport.UseEncryption = true", server)
+        self.assertIn("refusing plaintext dedicated-server startup", server)
+        self.assertIn("trustedServerCertificate", client)
+        self.assertIn("transport.SetClientSecrets", client)
+        self.assertIn("transport.UseEncryption = true", client)
+        self.assertIn("refusing plaintext UDP", client)
+
+    def test_weapon_swap_does_not_reset_individual_weapon_fire_cooldowns(self):
+        code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
+        self.assertIn("nextAllowedShotByWeapon", code)
+        self.assertIn("nextAllowedShotByWeapon[activeWeaponIndex]", code)
+        switch = code[code.index("private void SwitchWeaponRequestRpc"):code.index("public void AddReserveAmmoServer")]
+        self.assertNotIn("nextAllowedShotByWeapon", switch)
+
+    def test_vehicle_entry_is_rate_limited_and_requires_line_of_sight(self):
+        code = source("Assets/Scripts/Gameplay/NetworkVehicleController.cs")
+        self.assertIn("EnterRequestCooldown", code)
+        self.assertIn("nextEntryRequestAt", code)
+        self.assertIn("Physics.Raycast", code)
+        self.assertIn("MatchPhase.InProgress", code)
+        self.assertIn("health.IsEliminated.Value", code)
+
+    def test_player_cannot_move_fire_loot_or_toggle_doors_while_vehicle_capsule_is_disabled(self):
+        movement = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
+        combat = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
+        loot = source("Assets/Scripts/Gameplay/WorldLootPickup.cs")
+        doors = source("Assets/Scripts/Gameplay/NetworkDoorInteractable.cs")
+        self.assertIn("!controller.enabled", movement)
+        self.assertIn("!selfController.enabled", combat)
+        self.assertIn("!playerController.enabled", loot)
+        self.assertIn("!playerController.enabled", doors)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
