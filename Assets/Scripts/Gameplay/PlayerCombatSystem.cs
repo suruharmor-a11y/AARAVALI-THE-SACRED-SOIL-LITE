@@ -46,6 +46,10 @@ namespace Aaravali.Lite.Gameplay
         private float nextAllowedShot;
         private float reloadCompletesAt;
         private float nextWeaponSwitchTime;
+        private float nextReloadRequestTime;
+        private float nextFireRpcAt;
+        private const float MinimumAimVectorMagnitude = 0.80f;
+        private const float MaximumAimVectorMagnitude = 1.20f;
 
         public string CurrentWeaponName => GetWeaponSettings(EquippedWeaponIndex.Value).displayName;
         public int WeaponCount => weaponLoadout != null ? weaponLoadout.Length : 0;
@@ -116,11 +120,18 @@ namespace Aaravali.Lite.Gameplay
         private void FireRequestRpc(Vector3 requestedDirection)
         {
             if (!IsServer || !IsSpawned || IsReloading.Value || MagazineAmmo.Value <= 0 ||
+                Time.time < nextFireRpcAt ||
                 float.IsNaN(requestedDirection.x) || float.IsNaN(requestedDirection.y) ||
                 float.IsNaN(requestedDirection.z) || float.IsInfinity(requestedDirection.x) ||
                 float.IsInfinity(requestedDirection.y) || float.IsInfinity(requestedDirection.z) ||
                 requestedDirection.sqrMagnitude < 0.01f)
                 return;
+
+            float requestedMagnitude = requestedDirection.magnitude;
+            if (requestedMagnitude < MinimumAimVectorMagnitude || requestedMagnitude > MaximumAimVectorMagnitude)
+                return;
+            PlayerHealthArmorSystem selfHealth = GetComponent<PlayerHealthArmorSystem>();
+            if (selfHealth == null || selfHealth.IsEliminated.Value) return;
 
             MatchStateManager match = FindFirstObjectByType<MatchStateManager>();
             if (match == null || match.Phase.Value != MatchPhase.InProgress) return;
@@ -132,6 +143,7 @@ namespace Aaravali.Lite.Gameplay
                 ? requestedDirection.normalized : transform.forward;
             Vector3 origin = transform.TransformPoint(serverMuzzleOffset);
             nextAllowedShot = Time.time + (1f / Mathf.Max(0.05f, settings.shotsPerSecond));
+            nextFireRpcAt = Time.time + 0.005f;
             MagazineAmmo.Value--;
             SaveSelectedWeaponAmmo();
 
@@ -161,7 +173,10 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void ReloadRequestRpc()
         {
-            if (!IsServer || !IsSpawned || IsReloading.Value) return;
+            if (!IsServer || !IsSpawned || IsReloading.Value || Time.time < nextReloadRequestTime) return;
+            nextReloadRequestTime = Time.time + 0.20f;
+            PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
+            if (health == null || health.IsEliminated.Value) return;
             WeaponSettings settings = GetWeaponSettings(EquippedWeaponIndex.Value);
             if (MagazineAmmo.Value >= settings.magazineCapacity || ReserveAmmo.Value <= 0)
                 return;
@@ -173,7 +188,7 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SwitchWeaponRequestRpc()
         {
-            if (!IsServer || !IsSpawned || IsReloading.Value || weaponLoadout.Length < 2 ||
+            if (!IsServer || !IsSpawned || IsReloading.Value || weaponLoadout == null || weaponLoadout.Length < 2 ||
                 Time.time < nextWeaponSwitchTime)
                 return;
 
@@ -187,7 +202,7 @@ namespace Aaravali.Lite.Gameplay
 
         public void AddReserveAmmoServer(int amount)
         {
-            if (!IsServer || amount <= 0 || IsReloading.Value) return;
+            if (!IsServer || amount <= 0 || IsReloading.Value || !IsSpawned) return;
             ReserveAmmo.Value = Mathf.Min(999, ReserveAmmo.Value + amount);
             SaveSelectedWeaponAmmo();
         }
