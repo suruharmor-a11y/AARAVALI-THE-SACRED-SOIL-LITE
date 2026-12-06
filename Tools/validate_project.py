@@ -160,6 +160,49 @@ if setup_path.is_file():
         if contract not in setup_source:
             errors.append(f"One-click setup contract missing: {contract}")
 
+security_doc = ROOT / "Docs/SECURITY_HARDENING.md"
+if not security_doc.is_file():
+    errors.append("Missing multiplayer security hardening document")
+
+security_contracts = {
+    "Assets/Scripts/Gameplay/NetworkPlayerMovement.cs": [
+        "InputRpcInterval", "InputTimeout", "allowedPlanarDistance", "controller.Move"
+    ],
+    "Assets/Scripts/Gameplay/PlayerCombatSystem.cs": [
+        "FireRequestRpcInterval", "nextAllowedShot", "reloadCompletesAt",
+        "selfHealth.IsEliminated.Value", "target.ApplyDamageServer"
+    ],
+    "Assets/Scripts/Gameplay/NetworkVehicleController.cs": [
+        "DriveRpcInterval", "DriveInputTimeout", "planarVelocity",
+        "DriverClientId.Value", "body.MovePosition"
+    ],
+    "Assets/Scripts/Gameplay/WorldLootPickup.cs": [
+        "PickupRequestCooldown", "collected.Value", "pickupRange",
+        "playerHealth.IsEliminated.Value"
+    ],
+    "Assets/Scripts/Gameplay/NetworkDoorInteractable.cs": [
+        "InteractionCooldown", "interactionRange", "health.IsEliminated.Value",
+        "IsOpen.Value = !IsOpen.Value"
+    ],
+}
+for relative, contracts in security_contracts.items():
+    path = ROOT / relative
+    if not path.is_file():
+        errors.append(f"Missing security-critical source: {relative}")
+        continue
+    source = path.read_text(encoding="utf-8", errors="replace")
+    for contract in contracts:
+        if contract not in source:
+            errors.append(f"Security contract missing in {relative}: {contract}")
+
+client_sources = "\\n".join(
+    path.read_text(encoding="utf-8", errors="replace")
+    for path in (ROOT / "Assets/Scripts").rglob("*.cs")
+)
+for forbidden in ["ROCKET_SCIENCE_MULTIPLAY_API_KEY", "Authorization = new AuthenticationHeaderValue"]:
+    if forbidden in client_sources:
+        errors.append(f"Provider credential wiring leaked into client source: {forbidden}")
+
 scripts = list((ROOT / "Assets").rglob("*.cs"))
 for path in scripts:
     source = path.read_text(encoding="utf-8-sig", errors="replace")
