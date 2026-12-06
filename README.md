@@ -11,7 +11,7 @@ Unity 6 online Battle Royale project — evolving source foundation.
 - Static validation and gameplay source-contract tests run in GitHub Actions. These tests inspect source contracts; they are not a Unity Editor compile or PlayMode simulation.
 - Relay-hosted rooms remain capped at 16 players. The dedicated-server 60-player deployment path is not yet implemented, load-tested, or proven.
 
-## Required Unity integration
+## Procedural greybox map generator\n\nIn Unity Editor, open the gameplay scene and run `Aaravali > Generate Aravalli Greybox World`. It creates a 1.2 km procedural Aravalli terrain, prototype village blocks, rock outcrops, dirt-road blocks and 60 spawn markers under `AARAVALI_GENERATED_WORLD`. This is a greybox foundation, not final art or a finished production map.\n\n## Required Unity integration
 
 Open with Unity `6000.0.28f1`, restore packages, inspect Console errors, and configure:
 - NetworkManager, UnityTransport, player NetworkObject prefab and NetworkTransform.
