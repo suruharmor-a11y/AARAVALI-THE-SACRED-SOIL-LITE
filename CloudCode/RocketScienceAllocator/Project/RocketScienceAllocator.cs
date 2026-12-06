@@ -45,6 +45,9 @@ public sealed class RocketScienceAllocator(
 
         try
         {
+            if (request == null || string.IsNullOrWhiteSpace(request.MatchId))
+                throw new InvalidOperationException("Matchmaker request did not contain a valid MatchId.");
+
             string fleetId = await RequireSecretAsync(context, FleetIdSecretName);
             string buildConfigValue = await RequireSecretAsync(context, BuildConfigSecretName);
             string defaultRegion = await RequireSecretAsync(context, RegionSecretName);
@@ -77,6 +80,9 @@ public sealed class RocketScienceAllocator(
             }
 
             ProcessAllocationResponse result = JsonConvert.DeserializeObject<ProcessAllocationResponse>(responseContent);
+            if (result == null || string.IsNullOrWhiteSpace(result.AllocationId))
+                throw new InvalidOperationException("Rocket Science returned success without an allocationId.");
+
             return new AllocateResponse(AllocateStatus.Created)
             {
                 AllocationData = new Dictionary<string, object>
@@ -96,12 +102,16 @@ public sealed class RocketScienceAllocator(
     [CloudCodeFunction("Matchmaker_PollAllocation")]
     public async Task<PollResponse> Poll(IExecutionContext context, PollRequest request)
     {
-        string allocationId = request.AllocationData["allocationId"]?.ToString() ?? string.Empty;
         string projectId = context.ProjectId;
         string environmentId = context.EnvironmentId;
 
         try
         {
+            if (request?.AllocationData == null ||
+                !request.AllocationData.TryGetValue("allocationId", out object allocationValue))
+                throw new InvalidOperationException("Matchmaker allocation data did not contain allocationId.");
+
+            string allocationId = allocationValue?.ToString() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(allocationId))
                 throw new InvalidOperationException("Matchmaker allocation data did not contain allocationId.");
 
