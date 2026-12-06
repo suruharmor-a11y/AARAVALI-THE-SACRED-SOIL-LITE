@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Static contract tests for core Battle Royale gameplay authority and flow."""
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def source(path: str) -> str:
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+class GameplayContractTests(unittest.TestCase):
+    def test_combat_requests_are_server_rpc_and_owner_only(self):
+        code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
+        self.assertIn('[Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]', code)
+        self.assertIn("target.ApplyDamageServer", code)
+        self.assertIn("MagazineAmmo.Value--", code)
+        self.assertIn("maximumRange", code)
+
+    def test_spawn_manager_waits_for_network_player_object(self):
+        code = source("Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs")
+        self.assertIn("OnClientConnectedCallback", code)
+        self.assertIn("PlaceWhenPlayerExists", code)
+        self.assertIn("player.transform.SetPositionAndRotation", code)
+
+    def test_safe_zone_preserves_fractional_damage(self):
+        code = source("Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs")
+        self.assertIn("Dictionary<ulong, float> fractionalDamage", code)
+        self.assertIn("damagePerSecond * tickSeconds", code)
+        self.assertIn("Mathf.FloorToInt(carry)", code)
+        self.assertIn("health.ApplyDamageServer(damage)", code)
+
+    def test_elimination_updates_alive_state(self):
+        code = source("Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs")
+        self.assertIn("IsEliminated.Value = true", code)
+        self.assertIn("state.SetAlive(false)", code)
+
+    def test_relay_host_limit_is_not_claimed_as_60_player_capacity(self):
+        code = source("Assets/Scripts/Network/RoomRelayManager.cs")
+        self.assertIn("RelayRoomLimit = 16", code)
+        self.assertIn("capacity - 1", code)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
