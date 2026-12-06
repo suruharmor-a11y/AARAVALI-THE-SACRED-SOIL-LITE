@@ -16,7 +16,7 @@ Unity 6 online Battle Royale project — evolving source foundation.
 Open with Unity `6000.0.28f1`, restore packages, inspect Console errors, and configure:
 - Inspect the generated NetworkManager, UnityTransport, player NetworkObject prefab and NetworkTransform; assign any project-specific settings.
 - PlayerHealthArmorSystem, PlayerStateSync, PlayerCombatSystem, NetworkPlayerMovement, ThirdPersonCameraRig, CharacterController, MobilePlayerMovementInput and MobileCombatInput on the player prefab.
-- OnlineLobbyUI fields/buttons for create, quick join, invite-code join and leave; BattleRoyaleHUD labels; virtual joystick/touch-look/jump callbacks; MobileCombatInput fire/reload buttons; and MobileLootPickupInput interaction callback.
+- OnlineLobbyUI fields/buttons for create, quick join, invite-code join and leave; BattleRoyaleHUD labels; MobileVirtualJoystick and MobileTouchLookArea pointer handlers plus jump-button callback; MobileCombatInput fire/reload buttons; and MobileLootPickupInput interaction callback.
 - BattleRoyaleSpawnManager and BattleRoyaleZoneController on server-owned scene NetworkObjects.
 - Authored spawn transforms, collision layers, weapon presentation/input, map geometry, lighting and gameplay UI.
 - Unity Dashboard project linkage and service configuration.
