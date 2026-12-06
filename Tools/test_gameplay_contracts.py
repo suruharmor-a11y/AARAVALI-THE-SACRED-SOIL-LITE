@@ -146,6 +146,15 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("clientId != manager.LocalClientId", code)
         self.assertIn('StatusChanged?.Invoke("Host disconnected. Leaving the room...")', code)
 
+    def test_dedicated_server_bootstrap_targets_60_and_uses_multiplay_allocation(self):
+        code = source("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
+        self.assertIn("MaximumPlayers = 60", code)
+        self.assertIn("SubscribeToServerEventsAsync", code)
+        self.assertIn("StartServerQueryHandlerAsync", code)
+        self.assertIn("StartServer()", code)
+        self.assertIn("ReadyServerForPlayersAsync", code)
+        self.assertIn("ConnectedClients.Count < MaximumPlayers", code)
+
     def test_relay_host_limit_is_not_claimed_as_60_player_capacity(self):
         code = source("Assets/Scripts/Network/RoomRelayManager.cs")
         self.assertIn("RelayRoomLimit = 16", code)
