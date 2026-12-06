@@ -1,0 +1,59 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Aaravali.Lite.Network
+{
+    /// <summary>Server assigns each player to one of 15 four-player squads.</summary>
+    [DisallowMultipleComponent]
+    public sealed class SquadAssignmentSystem : NetworkBehaviour
+    {
+        public const int SquadCount = 15;
+        public const int PlayersPerSquad = 4;
+        public const int MaximumPlayers = SquadCount * PlayersPerSquad;
+        public const byte Unassigned = byte.MaxValue;
+
+        public readonly NetworkVariable<byte> SquadId = new(
+            Unassigned, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<byte> SquadMemberIndex = new(
+            Unassigned, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+        public override void OnNetworkSpawn()
+        {
+            if (IsServer) AssignUnassignedPlayers();
+        }
+
+        private void AssignUnassignedPlayers()
+        {
+            NetworkManager manager = NetworkManager.Singleton;
+            if (!IsServer || manager == null) return;
+
+            var counts = new int[SquadCount];
+            foreach (NetworkClient client in manager.ConnectedClientsList)
+            {
+                SquadAssignmentSystem assignment = client.PlayerObject != null
+                    ? client.PlayerObject.GetComponent<SquadAssignmentSystem>() : null;
+                if (assignment != null && assignment.SquadId.Value < SquadCount)
+                    counts[assignment.SquadId.Value]++;
+            }
+
+            foreach (NetworkClient client in manager.ConnectedClientsList)
+            {
+                if (client.PlayerObject == null) continue;
+                SquadAssignmentSystem assignment = client.PlayerObject.GetComponent<SquadAssignmentSystem>();
+                if (assignment == null || assignment.SquadId.Value != Unassigned) continue;
+
+                int squad = -1;
+                for (int i = 0; i < SquadCount; i++)
+                {
+                    if (counts[i] < PlayersPerSquad) { squad = i; break; }
+                }
+                if (squad < 0) return;
+
+                assignment.SquadId.Value = (byte)squad;
+                assignment.SquadMemberIndex.Value = (byte)counts[squad];
+                counts[squad]++;
+            }
+        }
+    }
+}
