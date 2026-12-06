@@ -198,6 +198,24 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("clientId != manager.LocalClientId", code)
         self.assertIn('StatusChanged?.Invoke("Host disconnected. Leaving the room...")', code)
 
+    def test_matchmaker_client_requests_60_player_queue_and_connects_to_assignment(self):
+        code = source("Assets/Scripts/Network/MatchmakerClient.cs")
+        self.assertIn('QueueName = "AARAVALI_BR_60"', code)
+        self.assertIn("CreateTicketAsync", code)
+        self.assertIn("GetTicketAsync", code)
+        self.assertIn("MultiplayAssignment.StatusOptions.Found", code)
+        self.assertIn("transport.SetConnectionData(assignment.Ip", code)
+        self.assertIn("manager.StartClient()", code)
+        self.assertIn("DeleteTicketAsync", code)
+
+    def test_main_menu_exposes_matchmaking_and_cancel_buttons(self):
+        menu = source("Assets/Editor/AaravaliMenuBuilder.cs")
+        ui = source("Assets/Scripts/UI/OnlineLobbyUI.cs")
+        self.assertIn("FIND 60-PLAYER MATCH", menu)
+        self.assertIn("CANCEL SEARCH", menu)
+        self.assertIn("matchmakeButton", ui)
+        self.assertIn("CancelMatchmakingAsync", ui)
+
     def test_dedicated_server_bootstrap_targets_60_and_uses_multiplay_allocation(self):
         code = source("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
         self.assertIn("MaximumPlayers = 60", code)
