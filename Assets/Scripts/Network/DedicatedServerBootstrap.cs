@@ -3,6 +3,7 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -35,11 +36,15 @@ namespace Aaravali.Lite.Network
         private readonly HashSet<ulong> reservedClientIds = new();
         private readonly HashSet<string> expectedPlayerIds = new(StringComparer.Ordinal);
         private readonly HashSet<string> admittedPlayerIds = new(StringComparer.Ordinal);
+        private readonly HashSet<string> pendingPlayerIds = new(StringComparer.Ordinal);
         private readonly Dictionary<ulong, string> authenticatedPlayerIdsByClientId = new();
+        private readonly Dictionary<ulong, string> pendingPlayerIdsByClientId = new();
         private readonly Dictionary<string, RSA> signingKeysById = new(StringComparer.Ordinal);
         private const string PlayerAuthJwksUrl = "https://player-auth.services.api.unity.com/.well-known/jwks.json";
         private const string PlayerAuthIssuer = "https://player-auth.services.api.unity.com";
         private const int MaximumConnectionPayloadBytes = 8192;
+        private static readonly HttpClient PlayerAuthHttpClient = new() { Timeout = TimeSpan.FromSeconds(10) };
+        private static readonly SemaphoreSlim PlayerAuthRequestGate = new(12, 12);
         private float nextQueryUpdate;
 
         private async void Start()
@@ -138,20 +143,33 @@ namespace Aaravali.Lite.Network
                 return;
             }
 
-            string token = Encoding.UTF8.GetString(request.Payload);
-            if (!TryValidatePlayerToken(token, out string playerId))
+            ConnectionAuthPayload payload;
+            try
+            {
+                payload = JsonUtility.FromJson<ConnectionAuthPayload>(Encoding.UTF8.GetString(request.Payload));
+            }
+            catch
+            {
+                response.Reason = "AARAVALI authentication payload is malformed.";
+                return;
+            }
+
+            if (payload == null || string.IsNullOrWhiteSpace(payload.playerId) ||
+                string.IsNullOrWhiteSpace(payload.accessToken) ||
+                !TryValidatePlayerToken(payload.accessToken, payload.playerId))
             {
                 response.Reason = "AARAVALI player authentication failed.";
                 return;
             }
 
+            string playerId = payload.playerId;
             if (!expectedPlayerIds.Contains(playerId))
             {
                 response.Reason = "Player is not assigned to this Matchmaker allocation.";
                 return;
             }
 
-            if (admittedPlayerIds.Contains(playerId))
+            if (admittedPlayerIds.Contains(playerId) || pendingPlayerIds.Contains(playerId))
             {
                 response.Reason = "This authenticated player is already connected.";
                 return;
@@ -165,21 +183,102 @@ namespace Aaravali.Lite.Network
                 return;
             }
 
-            response.Approved = true;
-            response.CreatePlayerObject = true;
+            // Keep NGO's approval pending while Unity Authentication confirms that this
+            // signed token belongs to the claimed Player ID and the account is not disabled.
             reservedClientIds.Add(request.ClientNetworkId);
-            admittedPlayerIds.Add(playerId);
-            authenticatedPlayerIdsByClientId[request.ClientNetworkId] = playerId;
+            pendingPlayerIds.Add(playerId);
+            pendingPlayerIdsByClientId[request.ClientNetworkId] = playerId;
+            response.Pending = true;
+            _ = CompleteConnectionApprovalAsync(request.ClientNetworkId, response, playerId, payload.accessToken);
         }
 
         private void HandleClientDisconnected(ulong clientId)
         {
             reservedClientIds.Remove(clientId);
+            if (pendingPlayerIdsByClientId.TryGetValue(clientId, out string pendingPlayerId))
+            {
+                pendingPlayerIdsByClientId.Remove(clientId);
+                pendingPlayerIds.Remove(pendingPlayerId);
+            }
             if (authenticatedPlayerIdsByClientId.TryGetValue(clientId, out string playerId))
             {
                 authenticatedPlayerIdsByClientId.Remove(clientId);
                 admittedPlayerIds.Remove(playerId);
             }
+        }
+
+        private async Task CompleteConnectionApprovalAsync(ulong clientId,
+            NetworkManager.ConnectionApprovalResponse response, string playerId, string token)
+        {
+            bool authenticated = false;
+            try
+            {
+                authenticated = await VerifyPlayerWithUnityAuthenticationAsync(playerId, token);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[Aaravali Auth] Player verification failed ({ex.GetType().Name}).");
+            }
+
+            if (!pendingPlayerIdsByClientId.TryGetValue(clientId, out string pendingId) ||
+                !string.Equals(pendingId, playerId, StringComparison.Ordinal))
+                return; // Client disconnected or allocation was released while verification was pending.
+
+            pendingPlayerIdsByClientId.Remove(clientId);
+            pendingPlayerIds.Remove(playerId);
+            if (!authenticated || networkManager == null || !networkManager.IsListening)
+            {
+                reservedClientIds.Remove(clientId);
+                response.Approved = false;
+                response.CreatePlayerObject = false;
+                response.Reason = "Unity Authentication could not verify this player.";
+                response.Pending = false;
+                return;
+            }
+
+            admittedPlayerIds.Add(playerId);
+            authenticatedPlayerIdsByClientId[clientId] = playerId;
+            response.Approved = true;
+            response.CreatePlayerObject = true;
+            response.Pending = false;
+        }
+
+        private async Task<bool> VerifyPlayerWithUnityAuthenticationAsync(string playerId, string token)
+        {
+            string projectId = Application.cloudProjectId;
+            if (string.IsNullOrWhiteSpace(projectId)) return false;
+
+            await PlayerAuthRequestGate.WaitAsync();
+            try
+            {
+                string url = "https://player-auth.services.api.unity.com/v1/users/" +
+                    Uri.EscapeDataString(playerId);
+                using var request = new HttpRequestMessage(HttpMethod.Get, url);
+                request.Headers.Add("ProjectId", projectId);
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                using HttpResponseMessage response = await PlayerAuthHttpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode) return false;
+
+                string json = await response.Content.ReadAsStringAsync();
+                PlayerAuthUserResponse user = JsonUtility.FromJson<PlayerAuthUserResponse>(json);
+                return user != null && !user.disabled &&
+                    string.Equals(user.id, playerId, StringComparison.Ordinal);
+            }
+            finally
+            {
+                PlayerAuthRequestGate.Release();
+            }
+        }
+
+        [Serializable] private sealed class ConnectionAuthPayload
+        {
+            public string playerId;
+            public string accessToken;
+        }
+        [Serializable] private sealed class PlayerAuthUserResponse
+        {
+            public string id;
+            public bool disabled;
         }
 
         private async Task LoadExpectedMatchPlayersAsync(string allocationId)
@@ -278,15 +377,16 @@ namespace Aaravali.Lite.Network
             catch { return false; }
 
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (!signatureValid || claims.iss != PlayerAuthIssuer ||
-                string.IsNullOrWhiteSpace(claims.sub) ||
-                claims.exp <= now || (claims.nbf > 0 && claims.nbf > now + 30) ||
+            if (!signatureValid || claims.exp <= now ||
+                (claims.nbf > 0 && claims.nbf > now + 30) ||
+                (!string.IsNullOrWhiteSpace(claims.iss) && claims.iss != PlayerAuthIssuer) ||
+                (!string.IsNullOrWhiteSpace(claims.sub) &&
+                 !string.Equals(claims.sub, playerId, StringComparison.Ordinal)) ||
                 (!string.IsNullOrWhiteSpace(claims.project_id) &&
                  !string.IsNullOrWhiteSpace(Application.cloudProjectId) &&
                  claims.project_id != Application.cloudProjectId))
                 return false;
 
-            playerId = claims.sub;
             return true;
         }
 
@@ -381,7 +481,9 @@ namespace Aaravali.Lite.Network
                 expectedPlayerIds.Clear();
                 expectedMatchPlayersLoaded = false;
                 admittedPlayerIds.Clear();
+                pendingPlayerIds.Clear();
                 authenticatedPlayerIdsByClientId.Clear();
+                pendingPlayerIdsByClientId.Clear();
                 await ReloadGameplaySceneAsync();
                 if (multiplay != null) await multiplay.ReadyServerForPlayersAsync();
                 Debug.Log("[Aaravali Dedicated Server] Allocation released; world reset and process returned to ready pool.");
