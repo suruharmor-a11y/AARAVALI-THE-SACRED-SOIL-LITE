@@ -344,6 +344,8 @@ namespace Aaravali.Lite.Editor
                 Undo.AddComponent<RoomRelayManager>(networkRoot);
             if (Object.FindFirstObjectByType<DedicatedServerBootstrap>() == null)
                 Undo.AddComponent<DedicatedServerBootstrap>(networkRoot);
+            if (networkRoot.GetComponent<NetworkRootPersistence>() == null)
+                Undo.AddComponent<NetworkRootPersistence>(networkRoot);
 
             EditorUtility.SetDirty(manager);
             EditorUtility.SetDirty(networkRoot);
