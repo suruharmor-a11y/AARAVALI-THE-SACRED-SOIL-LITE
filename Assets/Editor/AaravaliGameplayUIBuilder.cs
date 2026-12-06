@@ -60,6 +60,9 @@ namespace Aaravali.Lite.Editor
             TMP_Text kills = CreateText(canvasObject.transform, "Kills_Value",
                 "KILLS: --", new Vector2(-40f, 145f), new Vector2(220f, 60f), 26f,
                 new Color(0.98f, 0.78f, 0.30f), new Vector2(1f, 0f), new Vector2(1f, 0f));
+            TMP_Text weapon = CreateText(canvasObject.transform, "Weapon_Value",
+                "WEAPON: --", new Vector2(-40f, 210f), new Vector2(300f, 60f), 24f,
+                new Color(0.98f, 0.78f, 0.30f), new Vector2(1f, 0f), new Vector2(1f, 0f));
 
             BattleRoyaleHUD hud = canvasObject.AddComponent<BattleRoyaleHUD>();
             var hudSerialized = new SerializedObject(hud);
@@ -70,6 +73,7 @@ namespace Aaravali.Lite.Editor
             hudSerialized.FindProperty("healthLabel").objectReferenceValue = health;
             hudSerialized.FindProperty("armorLabel").objectReferenceValue = armor;
             hudSerialized.FindProperty("ammoLabel").objectReferenceValue = ammo;
+            hudSerialized.FindProperty("weaponLabel").objectReferenceValue = weapon;
             hudSerialized.FindProperty("killsLabel").objectReferenceValue = kills;
             hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -102,11 +106,14 @@ namespace Aaravali.Lite.Editor
                 new Vector2(-390f, 250f), new Vector2(170f, 110f), new Vector2(1f, 0f));
             Button jumpButton = CreateButton(canvasObject.transform, "Jump_Button", "JUMP",
                 new Vector2(-390f, 455f), new Vector2(170f, 110f), new Vector2(1f, 0f));
+            Button weaponButton = CreateButton(canvasObject.transform, "Weapon_Switch_Button", "NEXT WEAPON",
+                new Vector2(-390f, 600f), new Vector2(210f, 100f), new Vector2(1f, 0f));
 
             UnityEventTools.AddPersistentListener(fireButton.onClick, combat.FirePressed);
             UnityEventTools.AddPersistentListener(reloadButton.onClick, combat.ReloadPressed);
             UnityEventTools.AddPersistentListener(pickupButton.onClick, loot.PickupPressed);
             UnityEventTools.AddPersistentListener(jumpButton.onClick, jump.JumpPressed);
+            UnityEventTools.AddPersistentListener(weaponButton.onClick, combat.NextWeaponPressed);
 
             EditorUtility.SetDirty(canvasObject);
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
