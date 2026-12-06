@@ -39,7 +39,7 @@ namespace Aaravali.Lite.Editor
                 "WAITING FOR PLAYERS", new Vector2(0f, -70f), new Vector2(700f, 70f), 30f, Color.white,
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
             TMP_Text alive = CreateText(canvasObject.transform, "Alive_Count",
-                "ALIVE: --", new Vector2(-400f, -70f), new Vector2(250f, 70f), 28f, Color.white,
+                "ALIVE: --", new Vector2(40f, -70f), new Vector2(250f, 70f), 28f, Color.white,
                 new Vector2(0f, 1f), new Vector2(0f, 1f));
             TMP_Text countdown = CreateText(canvasObject.transform, "Match_Countdown",
                 "", new Vector2(0f, -155f), new Vector2(300f, 90f), 46f,
