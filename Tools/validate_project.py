@@ -47,10 +47,12 @@ required_scripts = [
     "Assets/Scripts/Gameplay/MatchStateManager.cs",
     "Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs",
     "Assets/Scripts/Gameplay/PlayerCombatSystem.cs",
+    "Assets/Scripts/Gameplay/NetworkPlayerMovement.cs",
     "Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs",
     "Assets/Scripts/Gameplay/WorldLootPickup.cs",
     "Assets/Scripts/UI/BattleRoyaleHUD.cs",
     "Assets/Scripts/UI/MobileCombatInput.cs",
+    "Assets/Scripts/UI/MobilePlayerMovementInput.cs",
     "Assets/Scripts/UI/MobileLootPickupInput.cs",
 ]
 for relative in required_scripts:
