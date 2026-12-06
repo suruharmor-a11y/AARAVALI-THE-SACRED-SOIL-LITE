@@ -163,7 +163,8 @@ if setup_path.is_file():
 admission_path = ROOT / "Assets/Scripts/Network/DedicatedServerBootstrap.cs"
 if admission_path.is_file():
     admission_source = admission_path.read_text(encoding="utf-8", errors="replace")
-    for contract in ["GetPayloadAllocationFromJsonAs<MatchmakingResults>",
+    for contract in ["GetPayloadAllocationFromJsonAs<MatchmakingResults>", "results.MatchId",
+                     "LoadExpectedMatchPlayersAsync(config.AllocationId)",
                      "expectedPlayerIds.Contains(playerId)", "TryValidatePlayerToken",
                      "RSASignaturePadding.Pkcs1", "HashAlgorithmName.SHA256",
                      "PlayerAuthJwksUrl", "claims.exp <= now"]:
