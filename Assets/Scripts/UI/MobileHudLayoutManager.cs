@@ -150,7 +150,7 @@ namespace Aaravali.Lite.UI
             foreach (Button button in buttons)
                 if (button.name == "HUD_Tool_1")
                 {
-                    Text label = button.GetComponentInChildren<Text>();
+                    TMP_Text label = button.GetComponentInChildren<TMP_Text>();
                     if (label != null) label.text = "LAYOUT SLOT: " + (selectedSlot + 1);
                     break;
                 }
