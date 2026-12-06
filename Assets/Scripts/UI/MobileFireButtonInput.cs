@@ -59,7 +59,8 @@ namespace Aaravali.Lite.UI
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (combat == null || settings == null) return;
+            HudDraggableControl layoutControl = GetComponent<HudDraggableControl>();
+            if ((layoutControl != null && layoutControl.IsDraggable) || combat == null || settings == null) return;
             if (settings.Mode == MobileFireButtonMode.Tap)
             {
                 combat.FirePressed();
