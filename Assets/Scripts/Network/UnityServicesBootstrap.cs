@@ -53,11 +53,16 @@ namespace Aaravali.Lite.Network
             {
                 if (UnityServices.State != ServicesInitializationState.Initialized)
                     await UnityServices.InitializeAsync();
+
+#if UNITY_SERVER
+                IsReady = UnityServices.State == ServicesInitializationState.Initialized;
+                string message = IsReady ? "Dedicated server services initialized." : "Dedicated server services did not initialize.";
+#else
                 if (!AuthenticationService.Instance.IsSignedIn)
                     await AuthenticationService.Instance.SignInAnonymouslyAsync();
-
                 IsReady = AuthenticationService.Instance.IsSignedIn;
                 string message = IsReady ? PlayerId : "Authentication did not complete.";
+#endif
                 ReadyChanged?.Invoke(IsReady, message);
                 if (!IsReady) Debug.LogError(message);
             }
