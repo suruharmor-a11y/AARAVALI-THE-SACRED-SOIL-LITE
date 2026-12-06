@@ -26,6 +26,8 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("target.ApplyDamageServer", code)
         self.assertIn("MagazineAmmo.Value--", code)
         self.assertIn("maximumRange", code)
+        self.assertIn("float.IsNaN(requestedDirection.x)", code)
+        self.assertIn("nextWeaponSwitchTime", code)
 
     def test_services_bootstrap_serializes_initialization_and_allows_retry(self):
         code = source("Assets/Scripts/Network/UnityServicesBootstrap.cs")
@@ -122,6 +124,7 @@ class GameplayContractTests(unittest.TestCase):
         code = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
         self.assertIn("RpcInvokePermission.Owner", code)
         self.assertIn("Vector2.ClampMagnitude(move, 1f)", code)
+        self.assertIn("float.IsNaN(yaw)", code)
         self.assertIn("controller.Move", code)
         self.assertIn("if (!IsServer", code)
 
