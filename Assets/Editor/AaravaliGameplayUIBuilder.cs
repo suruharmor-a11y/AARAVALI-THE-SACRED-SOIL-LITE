@@ -100,6 +100,7 @@ namespace Aaravali.Lite.Editor
             MobileJumpInputRouter jump = canvasObject.AddComponent<MobileJumpInputRouter>();
             MobileAimInput aim = canvasObject.AddComponent<MobileAimInput>();
             MobileStanceInputRouter stance = canvasObject.AddComponent<MobileStanceInputRouter>();
+            MobileVehicleInput vehicleInput = canvasObject.AddComponent<MobileVehicleInput>();
             var aimSerialized = new SerializedObject(aim);
             aimSerialized.FindProperty("toggleAim").boolValue = true;
             aimSerialized.ApplyModifiedPropertiesWithoutUndo();
@@ -133,6 +134,20 @@ namespace Aaravali.Lite.Editor
                 new Vector2(-440f, 500f), new Vector2(145f, 90f), new Vector2(1f, 0f));
             Button eyeButton = CreateButton(canvasObject.transform, "Free_Look_Button", "EYE LOOK",
                 new Vector2(-600f, 610f), new Vector2(145f, 90f), new Vector2(1f, 0f));
+            Button vehicleButton = CreateButton(canvasObject.transform, "Vehicle_Enter_Exit_Button", "ENTER / EXIT",
+                new Vector2(-390f, 890f), new Vector2(210f, 95f), new Vector2(1f, 0f));
+            Button vehicleForward = CreateButton(canvasObject.transform, "Vehicle_Forward_Button", "DRIVE",
+                new Vector2(165f, 730f), new Vector2(150f, 95f), new Vector2(0f, 0f));
+            Button vehicleReverse = CreateButton(canvasObject.transform, "Vehicle_Reverse_Button", "REVERSE",
+                new Vector2(165f, 835f), new Vector2(150f, 95f), new Vector2(0f, 0f));
+            Button vehicleLeft = CreateButton(canvasObject.transform, "Vehicle_Left_Button", "LEFT",
+                new Vector2(0f, 730f), new Vector2(150f, 95f), new Vector2(0f, 0f));
+            Button vehicleRight = CreateButton(canvasObject.transform, "Vehicle_Right_Button", "RIGHT",
+                new Vector2(330f, 730f), new Vector2(150f, 95f), new Vector2(0f, 0f));
+            vehicleForward.gameObject.AddComponent<MobileVehicleHoldButton>().Configure(vehicleInput, VehicleHoldAxis.Forward);
+            vehicleReverse.gameObject.AddComponent<MobileVehicleHoldButton>().Configure(vehicleInput, VehicleHoldAxis.Reverse);
+            vehicleLeft.gameObject.AddComponent<MobileVehicleHoldButton>().Configure(vehicleInput, VehicleHoldAxis.Left);
+            vehicleRight.gameObject.AddComponent<MobileVehicleHoldButton>().Configure(vehicleInput, VehicleHoldAxis.Right);
 
             UnityEventTools.AddPersistentListener(fireButton.onClick, combat.FirePressed);
             UnityEventTools.AddPersistentListener(reloadButton.onClick, combat.ReloadPressed);
@@ -147,6 +162,7 @@ namespace Aaravali.Lite.Editor
             UnityEventTools.AddPersistentListener(peekLeftButton.onClick, stance.PeekLeft);
             UnityEventTools.AddPersistentListener(peekRightButton.onClick, stance.PeekRight);
             UnityEventTools.AddPersistentListener(eyeButton.onClick, stance.FreeLookToggle);
+            UnityEventTools.AddPersistentListener(vehicleButton.onClick, vehicleInput.EnterExitPressed);
 
             EditorUtility.SetDirty(canvasObject);
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
