@@ -292,14 +292,17 @@ namespace Aaravali.Lite.Editor
 
         private static void CreateNetworkingBootstrap()
         {
-            GameObject networkRoot = GameObject.Find("Aaravali_Network_Root");
+            NetworkManager existingManager = Object.FindFirstObjectByType<NetworkManager>();
+            GameObject networkRoot = existingManager != null
+                ? existingManager.gameObject : GameObject.Find("Aaravali_Network_Root");
             if (networkRoot == null)
             {
                 networkRoot = new GameObject("Aaravali_Network_Root");
                 Undo.RegisterCreatedObjectUndo(networkRoot, "Create Aaravali network root");
             }
 
-            NetworkManager manager = networkRoot.GetComponent<NetworkManager>();
+            NetworkManager manager = existingManager != null
+                ? existingManager : networkRoot.GetComponent<NetworkManager>();
             if (manager == null) manager = Undo.AddComponent<NetworkManager>(networkRoot);
             UnityTransport transport = networkRoot.GetComponent<UnityTransport>();
             if (transport == null) transport = Undo.AddComponent<UnityTransport>(networkRoot);
@@ -334,9 +337,9 @@ namespace Aaravali.Lite.Editor
             }
             manager.NetworkConfig.PlayerPrefab = playerPrefab;
 
-            if (networkRoot.GetComponent<UnityServicesBootstrap>() == null)
+            if (Object.FindFirstObjectByType<UnityServicesBootstrap>() == null)
                 Undo.AddComponent<UnityServicesBootstrap>(networkRoot);
-            if (networkRoot.GetComponent<RoomRelayManager>() == null)
+            if (Object.FindFirstObjectByType<RoomRelayManager>() == null)
                 Undo.AddComponent<RoomRelayManager>(networkRoot);
 
             EditorUtility.SetDirty(manager);
