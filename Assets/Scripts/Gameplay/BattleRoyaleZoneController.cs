@@ -3,50 +3,55 @@ using UnityEngine;
 
 namespace Aaravali.Lite.Gameplay
 {
-    [RequireComponent(typeof(SphereCollider))]
     public sealed class BattleRoyaleZoneController : NetworkBehaviour
     {
         [SerializeField, Min(1f)] private float initialRadius = 250f;
         [SerializeField, Min(1f)] private float finalRadius = 15f;
         [SerializeField, Min(1f)] private float shrinkDuration = 600f;
         [SerializeField, Min(0f)] private float damagePerSecond = 5f;
-        public readonly NetworkVariable<float> Radius = new(250f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        private SphereCollider zone;
-        private float elapsed;
+        [SerializeField, Min(0.1f)] private float damageTickSeconds = 1f;
 
-        private void Awake()
-        {
-            zone = GetComponent<SphereCollider>();
-            zone.isTrigger = true;
-        }
+        public readonly NetworkVariable<float> Radius = new(250f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private float elapsed;
+        private float nextDamageTick;
 
         public override void OnNetworkSpawn()
         {
             if (IsServer) Radius.Value = initialRadius;
-            Radius.OnValueChanged += OnRadiusChanged;
-            ApplyRadius(Radius.Value);
         }
-
-        public override void OnNetworkDespawn() => Radius.OnValueChanged -= OnRadiusChanged;
 
         private void Update()
         {
             if (!IsServer || !IsSpawned) return;
+
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / shrinkDuration);
             Radius.Value = Mathf.Lerp(initialRadius, finalRadius, t);
+
+            if (Time.time < nextDamageTick) return;
+            nextDamageTick = Time.time + damageTickSeconds;
+            ApplyZoneDamageToPlayers();
         }
 
-        private void OnTriggerStay(Collider other)
+        private void ApplyZoneDamageToPlayers()
         {
-            if (!IsServer || !other.CompareTag("Player")) return;
-            var health = other.GetComponentInParent<PlayerHealthArmorSystem>();
-            if (health == null || !health.IsSpawned) return;
-            if (Vector3.Distance(transform.position, other.bounds.center) > Radius.Value)
-                health.ApplyDamageServer(Mathf.CeilToInt(damagePerSecond * Time.fixedDeltaTime));
-        }
+            var manager = NetworkManager.Singleton;
+            if (manager == null) return;
 
-        private void OnRadiusChanged(float oldValue, float newValue) => ApplyRadius(newValue);
-        private void ApplyRadius(float value) { if (zone != null) zone.radius = Mathf.Max(0.1f, value); }
+            int damage = Mathf.CeilToInt(damagePerSecond * damageTickSeconds);
+            if (damage <= 0) return;
+
+            foreach (var client in manager.ConnectedClientsList)
+            {
+                var playerObject = client.PlayerObject;
+                if (playerObject == null || !playerObject.IsSpawned) continue;
+
+                float distance = Vector3.Distance(transform.position, playerObject.transform.position);
+                if (distance <= Radius.Value) continue;
+
+                var health = playerObject.GetComponent<PlayerHealthArmorSystem>();
+                if (health != null) health.ApplyDamageServer(damage);
+            }
+        }
     }
 }
