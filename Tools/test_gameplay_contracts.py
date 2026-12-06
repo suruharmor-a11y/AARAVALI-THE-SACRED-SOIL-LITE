@@ -42,6 +42,8 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("[Rpc(SendTo.Server)]", code)
         self.assertIn("rpcParams.Receive.SenderClientId", code)
         self.assertIn("Vector3.Distance", code)
+        self.assertIn("playerHealth.IsEliminated.Value", code)
+        self.assertIn("Physics.Raycast", code)
         self.assertIn("NetworkObject.Despawn(true)", code)
 
     def test_hud_reads_replicated_match_and_player_state(self):
