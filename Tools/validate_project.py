@@ -5,9 +5,8 @@ import json, re, sys
 
 ROOT = Path(__file__).resolve().parents[1]
 errors = []
-manifest_path = ROOT / "Packages/manifest.json"
 try:
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "Packages/manifest.json").read_text(encoding="utf-8"))
     required = ["com.unity.netcode.gameobjects", "com.unity.services.authentication",
                 "com.unity.services.core", "com.unity.services.lobby", "com.unity.services.relay"]
     for package in required:
@@ -26,14 +25,14 @@ for scene in ["01_MainMenu", "02_Lobby", "03_BattleRoyale_Aravalli"]:
     if not meta_path.is_file():
         errors.append(f"Missing scene meta: {scene}")
         continue
-    match = re.search(r"guid:\\s*([0-9a-f]+)", meta_path.read_text(encoding="utf-8"))
+    match = re.search(r"guid:\s*([0-9a-f]+)", meta_path.read_text(encoding="utf-8"))
     if not match or match.group(1) not in build:
         errors.append(f"Scene GUID not registered: {scene}")
 
 scripts = list((ROOT / "Assets").rglob("*.cs"))
 for path in scripts:
     source = path.read_text(encoding="utf-8-sig", errors="replace")
-    clean = re.sub(r"/\\*.*?\\*/|//[^\\n]*|\\\"(?:\\\\.|[^\\\"\\\\])*\\\"|'(?:\\\\.|[^'\\\\])*'", "", source, flags=re.S)
+    clean = re.sub(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'", "", source, flags=re.S)
     for left, right in [("{", "}"), ("(", ")"), ("[", "]")]:
         depth = 0
         for char in clean:
