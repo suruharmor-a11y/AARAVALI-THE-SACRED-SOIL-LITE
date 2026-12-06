@@ -33,6 +33,7 @@ namespace Aaravali.Lite.Network
         private bool operationInProgress;
 
         public Lobby CurrentLobby => currentLobby;
+        public string CurrentLobbyCode => currentLobby != null ? currentLobby.LobbyCode : string.Empty;
         public bool IsBusy => operationInProgress;
         public event Action<string> StatusChanged;
 
@@ -131,6 +132,53 @@ namespace Aaravali.Lite.Network
             catch (Exception ex)
             {
                 Debug.LogError($"Quick join failed: {ex}");
+                StatusChanged?.Invoke(ex.Message);
+                if (currentLobby != null && !isLobbyHost)
+                {
+                    try { await LobbyService.Instance.RemovePlayerAsync(currentLobby.Id, AuthenticationPlayerId()); }
+                    catch (Exception cleanupError) { Debug.LogWarning(cleanupError.Message); }
+                    currentLobby = null;
+                }
+                return false;
+            }
+            finally { operationInProgress = false; }
+        }
+
+        public async Task<bool> JoinByCodeAsync(string lobbyCode)
+        {
+            if (operationInProgress) return false;
+            if (string.IsNullOrWhiteSpace(lobbyCode))
+            {
+                StatusChanged?.Invoke("Enter a valid room code.");
+                return false;
+            }
+
+            operationInProgress = true;
+            try
+            {
+                if (!ServicesReady()) throw new InvalidOperationException("Unity Services sign-in is not ready.");
+                var manager = RequireNetworkManager();
+                var transport = RequireTransport(manager);
+
+                currentLobby = await LobbyService.Instance.JoinLobbyByCodeAsync(lobbyCode.Trim());
+                if (currentLobby.Data == null ||
+                    !currentLobby.Data.TryGetValue(RelayCodeKey, out DataObject relayCode) ||
+                    string.IsNullOrWhiteSpace(relayCode.Value))
+                    throw new InvalidOperationException("The room did not provide a Relay join code.");
+
+                JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(relayCode.Value);
+                transport.SetRelayServerData(new RelayServerData(allocation, "dtls"));
+                if (!manager.StartClient())
+                    throw new InvalidOperationException("Netcode could not start the Relay client.");
+
+                isLobbyHost = false;
+                manager.OnClientDisconnectCallback += HandleNetworkDisconnect;
+                StatusChanged?.Invoke("Joined room by code. Connecting to host...");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Join by room code failed: {ex}");
                 StatusChanged?.Invoke(ex.Message);
                 if (currentLobby != null && !isLobbyHost)
                 {
