@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using Aaravali.Lite.Gameplay;
+using Aaravali.Lite.Network;
 using Aaravali.Lite.UI;
 using Unity.Netcode;
 using Unity.Netcode.Components;
@@ -341,6 +342,8 @@ namespace Aaravali.Lite.Editor
                 Undo.AddComponent<UnityServicesBootstrap>(networkRoot);
             if (Object.FindFirstObjectByType<RoomRelayManager>() == null)
                 Undo.AddComponent<RoomRelayManager>(networkRoot);
+            if (Object.FindFirstObjectByType<DedicatedServerBootstrap>() == null)
+                Undo.AddComponent<DedicatedServerBootstrap>(networkRoot);
 
             EditorUtility.SetDirty(manager);
             EditorUtility.SetDirty(networkRoot);
