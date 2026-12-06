@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace Aaravali.Lite.Gameplay
 {
+    /// <summary>Server-authoritative stationary-center safe zone with bandwidth-throttled radius replication.</summary>
     public sealed class BattleRoyaleZoneController : NetworkBehaviour
     {
         [SerializeField, Min(1f)] private float initialRadius = 250f;
@@ -11,11 +12,13 @@ namespace Aaravali.Lite.Gameplay
         [SerializeField, Min(1f)] private float shrinkDuration = 600f;
         [SerializeField, Min(0f)] private float damagePerSecond = 5f;
         [SerializeField, Min(0.1f)] private float damageTickSeconds = 1f;
+        [SerializeField, Min(0.05f)] private float radiusReplicationInterval = 0.25f;
 
         public readonly NetworkVariable<float> Radius = new(250f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        private readonly Dictionary<ulong, float> fractionalDamage = new Dictionary<ulong, float>();
+        private readonly Dictionary<ulong, float> fractionalDamage = new();
         private float elapsed;
         private float nextDamageTick;
+        private float nextRadiusSync;
 
         public override void OnNetworkSpawn()
         {
@@ -24,22 +27,24 @@ namespace Aaravali.Lite.Gameplay
                 Radius.Value = initialRadius;
                 elapsed = 0f;
                 nextDamageTick = Time.time;
+                nextRadiusSync = Time.time;
                 fractionalDamage.Clear();
             }
         }
 
-        public override void OnNetworkDespawn()
-        {
-            fractionalDamage.Clear();
-        }
+        public override void OnNetworkDespawn() => fractionalDamage.Clear();
 
         private void Update()
         {
             if (!IsServer || !IsSpawned) return;
 
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / Mathf.Max(1f, shrinkDuration));
-            Radius.Value = Mathf.Lerp(initialRadius, finalRadius, t);
+            if (Time.time >= nextRadiusSync)
+            {
+                float t = Mathf.Clamp01(elapsed / Mathf.Max(1f, shrinkDuration));
+                Radius.Value = Mathf.Lerp(initialRadius, finalRadius, t);
+                nextRadiusSync = Time.time + Mathf.Max(0.05f, radiusReplicationInterval);
+            }
 
             if (Time.time < nextDamageTick) return;
             float tick = Mathf.Max(0.1f, damageTickSeconds);
@@ -52,12 +57,15 @@ namespace Aaravali.Lite.Gameplay
             var manager = NetworkManager.Singleton;
             if (manager == null) return;
 
+            Vector3 center = transform.position;
             foreach (var client in manager.ConnectedClientsList)
             {
                 var playerObject = client.PlayerObject;
                 if (playerObject == null || !playerObject.IsSpawned) continue;
 
-                float distance = Vector3.Distance(transform.position, playerObject.transform.position);
+                Vector3 position = playerObject.transform.position;
+                float distance = Vector2.Distance(new Vector2(center.x, center.z),
+                    new Vector2(position.x, position.z));
                 if (distance <= Radius.Value)
                 {
                     fractionalDamage.Remove(client.ClientId);
