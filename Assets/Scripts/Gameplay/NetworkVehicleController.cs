@@ -59,7 +59,10 @@ namespace Aaravali.Lite.Gameplay
             ulong sender = rpcParams.Receive.SenderClientId;
             if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(sender, out NetworkClient client)) return;
             NetworkObject player = client.PlayerObject;
-            if (player == null || !player.IsSpawned ||
+            PlayerHealthArmorSystem health = player != null ? player.GetComponent<PlayerHealthArmorSystem>() : null;
+            MatchStateManager match = FindFirstObjectByType<MatchStateManager>();
+            if (health == null || health.IsEliminated.Value || match == null || match.Phase.Value != MatchPhase.InProgress ||
+                player == null || !player.IsSpawned ||
                 Vector3.Distance(player.transform.position, transform.position) > enterDistance) return;
             CharacterController capsule = player.GetComponent<CharacterController>();
             if (capsule == null || !capsule.enabled) return;
@@ -86,10 +89,10 @@ namespace Aaravali.Lite.Gameplay
         private void DriveRequestRpc(Vector2 input, RpcParams rpcParams = default)
         {
             if (!IsServer || rpcParams.Receive.SenderClientId != DriverClientId.Value ||
-                float.IsNaN(input.x) || float.IsNaN(input.y) ||
-                float.IsInfinity(input.x) || float.IsInfinity(input.y) || input.sqrMagnitude > 1.10f ||
                 Time.time - lastDriveRpcAt < DriveRpcInterval) return;
             lastDriveRpcAt = Time.time;
+            if (float.IsNaN(input.x) || float.IsNaN(input.y) ||
+                float.IsInfinity(input.x) || float.IsInfinity(input.y) || input.sqrMagnitude > 1.10f) return;
             lastDriveInputAt = Time.time;
             requestedDrive = Vector2.ClampMagnitude(input, 1f);
         }
@@ -112,10 +115,12 @@ namespace Aaravali.Lite.Gameplay
             float speedLimit = Mathf.Max(driveSpeed, reverseSpeed);
             currentSpeed = Mathf.Clamp(Mathf.MoveTowards(currentSpeed, targetSpeed, Mathf.Max(0.1f, acceleration) * Time.fixedDeltaTime), -reverseSpeed, driveSpeed);
             Vector3 actualVelocity = body.velocity;
+            Vector3 planarVelocity = new Vector3(actualVelocity.x, 0f, actualVelocity.z);
             float maxAllowedVelocity = speedLimit + PhysicsSpeedTolerance;
-            if (actualVelocity.sqrMagnitude > maxAllowedVelocity * maxAllowedVelocity)
+            if (planarVelocity.sqrMagnitude > maxAllowedVelocity * maxAllowedVelocity)
             {
-                body.velocity = Vector3.ClampMagnitude(actualVelocity, maxAllowedVelocity);
+                Vector3 clampedPlanar = Vector3.ClampMagnitude(planarVelocity, maxAllowedVelocity);
+                body.velocity = new Vector3(clampedPlanar.x, actualVelocity.y, clampedPlanar.z);
                 Debug.LogWarning($"[AntiCheat] Clamped abnormal vehicle velocity for driver {DriverClientId.Value}.");
             }
             float turn = requestedDrive.x * turnSpeed * Mathf.Clamp01(Mathf.Abs(currentSpeed) / Mathf.Max(1f, driveSpeed));
