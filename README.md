@@ -32,7 +32,7 @@ Open with Unity `6000.0.28f1`, restore packages, inspect Console errors, and con
 - OnlineLobbyUI fields/buttons for create, quick join, invite-code join and leave; BattleRoyaleHUD labels; MobileVirtualJoystick and MobileTouchLookArea pointer handlers plus jump-button callback; MobileCombatInput fire/reload buttons; and MobileLootPickupInput interaction callback.
 - BattleRoyaleSpawnManager, BattleRoyaleZoneController, MatchStateManager and the three MissionObjectiveController sites on server-owned scene NetworkObjects.
 - Authored spawn transforms, collision layers, weapon presentation/input, map geometry, lighting and gameplay UI.
-- Unity Dashboard project linkage, Rocket Science fleet/build configuration, the Cloud Code allocator secret/configuration, `AARAVALI_BR_60` Matchmaker queue and server deployment.
+- Unity Dashboard project linkage, Rocket Science fleet/build configuration, the `AARAVALI_BR_60` Matchmaker queue and server deployment. Add these Unity Cloud Code secrets in the same project/environment before deploying the allocator module: `ROCKET_SCIENCE_MULTIPLAY_API_KEY`, `ROCKET_SCIENCE_MULTIPLAY_FLEET_ID`, `ROCKET_SCIENCE_MULTIPLAY_BUILD_CONFIG_ID` (positive integer), and `ROCKET_SCIENCE_MULTIPLAY_REGION_ID`. Project and environment IDs are read from the Cloud Code execution context.
 
 Build menus: `Aaravali > Build Android Development APK` creates a debug/development ARM64 APK; `Aaravali > Build Linux Dedicated Server` creates a headless server build. Both require the matching Unity Hub build modules and a successful Unity compile. The Android output is not a signed store release.
 
