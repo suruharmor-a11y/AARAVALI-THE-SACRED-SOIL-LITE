@@ -42,6 +42,6 @@ Never report any of these gates as complete without the corresponding artifact o
 ## Multiplayer security release gates
 
 - Generate and pin the public dedicated-server DTLS certificate in the client `MatchmakerClient.trustedServerCertificate` field; inject the matching certificate and private key only as dedicated-server environment variables. Follow `Docs/DEDICATED_SERVER_DTLS_SETUP.md`.
-- Implement and test a one-time, short-lived server-verifiable Matchmaker admission credential or server-side expected-player allowlist. Current DTLS protects the direct transport, but the current connection approval callback still only enforces capacity and does not prove Matchmaker ticket membership.
+- Run live allocation tests proving the server receives the Matchmaker payload, verifies the Unity Authentication JWT via JWKS, and admits only listed Player IDs. Test invalid signature, expired token, wrong issuer, unlisted Player ID, duplicate connection and reconnect behavior.
 - Verify malformed RPCs, movement/vehicle limits, fire/reload cadence, duplicate pickups, line-of-sight and eliminated-player restrictions in server/client test sessions.
 - No XP or persistent progression exists yet; do not award local/client-supplied progression until a server-owned persistent reward ledger is implemented.
