@@ -1,10 +1,10 @@
+using UnityEngine;
 #if UNITY_SERVER
 using System;
 using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Multiplay;
-using UnityEngine;
 
 namespace Aaravali.Lite.Network
 {
@@ -15,6 +15,7 @@ namespace Aaravali.Lite.Network
     [DisallowMultipleComponent]
     public sealed class DedicatedServerBootstrap : MonoBehaviour
     {
+#if UNITY_SERVER
         public const int MaximumPlayers = 60;
         private IMultiplayService multiplay;
         private IServerEvents serverEvents;
@@ -162,6 +163,7 @@ namespace Aaravali.Lite.Network
                 catch (Exception ex) { Debug.LogWarning($"[Aaravali Dedicated Server] Event unsubscribe: {ex.Message}"); }
             }
         }
+#endif
     }
 }
-#endif
+
