@@ -1,0 +1,121 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace Aaravali.Lite.Editor
+{
+    /// <summary>Repeatable Unity Editor build entry points. Android output is a development APK, not a signed store release.</summary>
+    public static class AaravaliBuildAutomation
+    {
+        private const string AndroidOutput = "Builds/Android/Aaravali-Lite-Dev.apk";
+        private const string ServerOutput = "Builds/LinuxServer/AaravaliServer.x86_64";
+        private static readonly string[] RequiredScenes =
+        {
+            "01_MainMenu", "02_Lobby", "03_BattleRoyale_Aravalli"
+        };
+
+        [MenuItem("Aaravali/Build Android Development APK")]
+        public static void BuildAndroidDevelopmentApk()
+        {
+            if (!ValidateBuildScenes()) return;
+            if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+            {
+                Debug.LogError("Aaravali Android build target could not be activated. Install Android Build Support in Unity Hub.");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(AndroidOutput));
+            PlayerSettings.productName = "AARAVALI: THE SACRED SOIL LITE";
+            PlayerSettings.companyName = "Aaravali";
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.aaravali.thesacredsoil.lite");
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+            EditorUserBuildSettings.buildAppBundle = false;
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = EnabledScenePaths(),
+                locationPathName = AndroidOutput,
+                target = BuildTarget.Android,
+                options = BuildOptions.Development | BuildOptions.AllowDebugging
+            };
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            LogBuildResult(report, AndroidOutput);
+        }
+
+        [MenuItem("Aaravali/Build Linux Dedicated Server")]
+        public static void BuildLinuxDedicatedServer()
+        {
+            if (!ValidateBuildScenes()) return;
+            if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneLinux64))
+            {
+                Debug.LogError("Aaravali Linux build target could not be activated. Install Linux Dedicated Server Build Support in Unity Hub.");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(ServerOutput));
+            PlayerSettings.productName = "AARAVALI: THE SACRED SOIL LITE SERVER";
+            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.IL2CPP);
+            EditorUserBuildSettings.standaloneBuildSubtarget = StandaloneBuildSubtarget.Server;
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = EnabledScenePaths(),
+                locationPathName = ServerOutput,
+                target = BuildTarget.StandaloneLinux64,
+                subtarget = (int)StandaloneBuildSubtarget.Server,
+                options = BuildOptions.Development
+            };
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            LogBuildResult(report, ServerOutput);
+        }
+
+        private static bool ValidateBuildScenes()
+        {
+            string[] enabled = EnabledScenePaths();
+            foreach (string required in RequiredScenes)
+            {
+                if (!enabled.Any(path => Path.GetFileNameWithoutExtension(path) == required))
+                {
+                    Debug.LogError($"Aaravali build blocked: scene {required} is missing or disabled in Build Settings.");
+                    return false;
+                }
+            }
+
+            if (!File.Exists("Assets/Generated/AaravaliPlayer.prefab"))
+                Debug.LogWarning("Aaravali player prefab asset is not present yet. Run Build Online Main Menu before building.");
+
+            return true;
+        }
+
+        private static string[] EnabledScenePaths() =>
+            EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
+
+        private static void LogBuildResult(BuildReport report, string outputPath)
+        {
+            if (report == null)
+            {
+                Debug.LogError("Aaravali build did not return a BuildReport.");
+                return;
+            }
+
+            if (report.summary.result != BuildResult.Succeeded)
+            {
+                Debug.LogError($"Aaravali build failed: {report.summary.result}; errors={report.summary.totalErrors}; warnings={report.summary.totalWarnings}");
+                return;
+            }
+
+            Debug.Log($"Aaravali build succeeded: {outputPath}; size={report.summary.totalSize} bytes; duration={report.summary.totalTime}.");
+            if (outputPath.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+                Debug.LogWarning("This is a DEVELOPMENT APK. Configure a private release keystore and perform device/security tests before publishing.");
+        }
+    }
+}
+#endif
