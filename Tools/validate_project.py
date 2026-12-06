@@ -47,6 +47,7 @@ required_scripts = [
     "Assets/Scripts/Network/UnityServicesBootstrap.cs",
     "Assets/Scripts/Network/PlayerStateSync.cs",
     "Assets/Scripts/Network/RoomRelayManager.cs",
+    "Assets/Scripts/Network/MatchmakerClient.cs",
     "Assets/Scripts/Network/DedicatedServerBootstrap.cs",
     "Assets/Scripts/Network/NetworkRootPersistence.cs",
     "Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs",
