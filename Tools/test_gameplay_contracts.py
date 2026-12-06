@@ -53,6 +53,12 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("MagazineAmmo.Value", code)
         self.assertIn("PlayerStateSync", code)
 
+    def test_editor_validator_checks_scene_networkobject_requirements(self):
+        code = source("Assets/Editor/AaravaliProjectValidator.cs")
+        self.assertIn("requires a NetworkObject", code)
+        self.assertIn("NetworkConfig.PlayerPrefab", code)
+        self.assertIn("NetworkPlayerMovement", code)
+
     def test_procedural_world_builder_creates_map_and_spawn_markers(self):
         code = source("Assets/Editor/AaravaliWorldBuilder.cs")
         self.assertIn("TerrainData", code)
