@@ -153,6 +153,12 @@ namespace Aaravali.Lite.Gameplay
                 currentSpeed = 0f;
                 return;
             }
+            PlayerHealthArmorSystem driverHealth = driverPlayer.GetComponent<PlayerHealthArmorSystem>();
+            if (driverHealth == null || driverHealth.IsEliminated.Value)
+            {
+                ReleaseDriver();
+                return;
+            }
             if (Time.time - lastDriveInputAt > DriveInputTimeout) requestedDrive = Vector2.zero;
             float targetSpeed = requestedDrive.y >= 0f
                 ? requestedDrive.y * driveSpeed
