@@ -195,7 +195,7 @@ namespace Aaravali.Lite.Editor
             landmarkRoot.SetParent(root, false);
             CreateFortSite(landmarkRoot, wall, roof, "Kumbhalgarh_Fort", new Vector3(180f, 0f, 930f), 1.0f);
             CreateFortSite(landmarkRoot, wall, roof, "Chittorgarh_Fort", new Vector3(1010f, 0f, 970f), 1.25f);
-            CreatePalaceSite(landmarkRoot, wall, roof, "City_Palace", new Vector3(625f, 0f, 600f));
+            CreatePalaceSite(landmarkRoot, wall, roof, "City_Palace", new Vector3(710f, 0f, 600f));
             CreateFortSite(landmarkRoot, wall, roof, "Sajjangarh_Monsoon_Palace", new Vector3(330f, 0f, 690f), 0.8f);
 
             Transform forestRoot = new GameObject("Aravalli_Forest_Habitats").transform;
@@ -208,8 +208,8 @@ namespace Aaravali.Lite.Editor
             {
                 float angle = i * 2.39996323f;
                 float radius = 145f + (i % 9) * 18f;
-                float x = Mathf.Repeat(330f + Mathf.Cos(angle) * radius, WorldSize);
-                float z = Mathf.Repeat(330f + Mathf.Sin(angle) * radius, WorldSize);
+                float x = Mathf.Repeat(420f + Mathf.Cos(angle) * radius, WorldSize);
+                float z = Mathf.Repeat(350f + Mathf.Sin(angle) * radius, WorldSize);
                 float groundY = SampleApproxHeight(x, z);
                 float height = 5f + (i % 4) * 1.1f;
                 CreateDecoration(PrimitiveType.Cylinder, forestRoot, $"Habitat_Tree_Trunk_{i:00}",
