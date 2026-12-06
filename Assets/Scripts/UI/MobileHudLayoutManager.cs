@@ -223,7 +223,8 @@ namespace Aaravali.Lite.UI
                     image.color = color;
                 }
             }
-            PlayerPrefs.DeleteKey(PreferencePrefix + selectedSlot);
+            for (int slot = 0; slot < 3; slot++)
+                PlayerPrefs.DeleteKey(PreferencePrefix + slot);
             PlayerPrefs.Save();
         }
     }
