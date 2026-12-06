@@ -12,7 +12,7 @@ The working branch contains an initial online Battle Royale source foundation un
 - Server-authoritative CharacterController movement driven by owner-submitted, rate-limited mobile joystick/look/jump input.
 - Owner-local third-person follow camera with touch-look input and collision avoidance.
 - UGUI virtual joystick and touch-look pointer handlers for mobile movement and camera control.
-- Server-authoritative hitscan fire requests, fire-rate limiting, magazine/reserve ammo and reload.
+- Server-authoritative three-weapon loadout (Assault Rifle, SMG, Sniper Rifle), weapon switching, per-weapon magazine/reserve ammo, hitscan fire and reload.
 - Server-side spawn assignment using authored spawn points or a fallback radius.
 - Match waiting/countdown/in-progress/finished state, per-player elimination placement and winner tracking.
 - Shrinking safe zone with horizontal distance checks, fractional damage accumulation and throttled radius replication.
@@ -22,7 +22,7 @@ The working branch contains an initial online Battle Royale source foundation un
 
 ## Unity Editor tooling
 - `Aaravali/Build Online Main Menu` creates the persistent NetworkManager/UnityTransport root, services and Relay managers, a registered capsule player prefab with CharacterController/movement/camera components, EventSystem and a working create/quick-join/invite-code/leave menu.
-- `Aaravali/Build Mobile Gameplay HUD` creates a portrait HUD, virtual joystick, touch-look surface and persistent fire/reload/pickup/jump button callbacks.
+- `Aaravali/Build Mobile Gameplay HUD` creates a portrait HUD with weapon/ammo/health/match status, virtual joystick, touch-look surface and persistent fire/reload/pickup/jump/weapon-switch button callbacks.
 - `Aaravali/Generate Aravalli Greybox World` creates a procedural 1.2 km terrain, village blockout, rock outcrops, dirt-road blockout, 60 spawn markers, ammo/armor/health loot prefabs and 36 placed scene pickups, plus scene NetworkObjects for spawn, zone and match managers. It is a greybox, not final art.
 - `Aaravali/Build Android Development APK` builds a development-only ARM64 APK when Android Build Support is installed.
 - `Aaravali/Build Linux Dedicated Server` builds a headless Linux server target for Multiplay when Linux Dedicated Server Build Support is installed.
