@@ -10,6 +10,7 @@ The working branch contains an initial online Battle Royale source foundation un
 - Server-authoritative health, armor, elimination and alive-state synchronization.
 - Server-authoritative CharacterController movement driven by owner-submitted, rate-limited mobile joystick/look/jump input.
 - Owner-local third-person follow camera with touch-look input and collision avoidance.
+- UGUI virtual joystick and touch-look pointer handlers for mobile movement and camera control.
 - Server-authoritative hitscan fire requests, fire-rate limiting, magazine/reserve ammo and reload.
 - Server-side spawn assignment using authored spawn points or a fallback radius.
 - Match waiting/countdown/in-progress/finished state, per-player elimination placement and winner tracking.
