@@ -46,3 +46,20 @@ export ARAVALI_SERVER_PRIVATE_KEY_PEM="$(cat .secrets/aravali-server-private-key
 - The development CA and leaf certificate above are suitable for controlled testing only. For production, use a managed CA/certificate issuance and rotation process; keep the CA private key offline and the server private key in hosting secrets.
 - Relay rooms already request the Relay `dtls` protocol in their RelayServerData.
 - DTLS protects the transport and authenticates the server certificate. The server separately verifies the Unity Authentication token and checks its Player ID against the allocation's Matchmaker player list before spawning. Both checks are required.
+
+
+## Player Authentication API access policy
+
+Connection approval calls the Unity Get Player endpoint using the player's ID token. If your Unity project has a deny-by-default Access Control policy, allow only this read route for players:
+
+```json
+{
+  "Sid": "AllowMatchServerPlayerLookup",
+  "Effect": "Allow",
+  "Action": ["Read"],
+  "Principal": "Player",
+  "Resource": "urn:ugs:player-auth:/v1/users/**"
+}
+```
+
+The server spaces these lookups below Unity's 15-requests/second per-IP limit. Unity also documents a 600-requests/hour per-IP limit, so keep one allocation per dedicated-server instance and monitor API 429 responses. Any failed or denied lookup rejects the connection.
