@@ -193,6 +193,8 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn('? "JAL" :', code)
         self.assertIn('? "ZAM" : "JNG"', code)
         self.assertIn("mapCamera.orthographic = true", code)
+        self.assertIn("mapCamera.enabled = false", code)
+        self.assertIn("mapCamera.Render()", code)
         self.assertIn("RenderTexture", code)
         builder = source("Assets/Editor/AaravaliGameplayUIBuilder.cs")
         self.assertIn("BattleRoyale_Minimap_Frame", builder)
