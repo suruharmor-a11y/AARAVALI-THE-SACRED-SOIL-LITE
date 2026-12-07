@@ -449,7 +449,7 @@ class GameplayContractTests(unittest.TestCase):
     def test_main_menu_exposes_matchmaking_and_cancel_buttons(self):
         menu = source("Assets/Editor/AaravaliMenuBuilder.cs")
         ui = source("Assets/Scripts/UI/OnlineLobbyUI.cs")
-        self.assertIn("FIND 60-PLAYER MATCH", menu)
+        self.assertIn("FIND DEDICATED MATCH", menu)
         self.assertIn("CANCEL SEARCH", menu)
         self.assertIn("matchmakeButton", ui)
         self.assertIn("CancelMatchmakingAsync", ui)
