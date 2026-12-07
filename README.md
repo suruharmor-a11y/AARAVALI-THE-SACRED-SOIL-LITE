@@ -11,7 +11,7 @@ Server-authoritative combat, movement, vehicles, loot, doors, match state and Cl
 - Default branch: `main`.
 - Working branch: `feature/unity6-online-foundation`.
 - Runtime source currently includes Unity Services authentication bootstrap, Relay Lobby create/quick-join/invite-code join, replicated player state, health/armor/elimination, server-authoritative player movement, Assault Rifle/SMG/Sniper Rifle loadout and switching, hitscan combat/reload, health/armor/ammo loot pickup, squad-aware spawn assignment (15 four-player clusters), a server-enforced 60-player squad cap, match countdown/winner/placement tracking, three server-authoritative Jal/Zameen/Jungle capture objectives with contested capture and hold scoring, and a match-gated shrinking safe zone with a server-replicated drifting center, visible client-side boundary ring and fractional damage accumulation. Online Lobby UI controller, TMP-based replicated HUD presenter, server-authoritative player movement, owner-local TPS/FPP camera with free-look and smooth optic zoom, per-scope camera/ADS/gyro sensitivity, gyroscope modes, server-authoritative sprint/crouch/prone/peek movement, tap/hold dual-side fire, reload, weapon switch, loot and door interaction, three-slot draggable HUD customization, a north-up tactical minimap with local-player and squad-colored Jal/Zameen/Jungle objective markers, an on-demand minimap camera, RAM-tier Android quality/frame-rate defaults, and network vehicle enter/exit/drive controls are included as source and Editor generation logic. An Editor menu validator audits the active scene and player prefab setup.
-- Three minimal scene bootstrap files and Unity project metadata/build settings are present. The Editor builders can populate the menu and gameplay scenes with a prototype online flow, greybox world, generated network vehicles/doors and a configurable touch HUD when run and saved in Unity; these generated assets have not yet been executed or device-tested.
+- Three minimal scene bootstrap files and Unity project metadata/build settings are present. The One-Click generator now authors and validates all three scenes: the Main Menu with Relay and optional direct IPv4 controls, a shared pre-match Lobby with host-only Start Battle/Leave actions, and the Battle Royale scene with a 60-point squad spawn array, safe zone, scene-synchronized loot, three network vehicles, doors, Mewar/Aravalli landmark markers, HUD and minimap wiring. These Editor-generated assets still require Unity Editor execution and compile/device validation; the source generator itself has not yet been run in this environment.
 - Static validation and gameplay source-contract tests run in GitHub Actions. These tests inspect source contracts; they are not a Unity Editor compile or PlayMode simulation.
 - Relay-hosted rooms remain capped at 16 players. A separate Rocket Science dedicated-server bootstrap, Unity Matchmaker ticket client and Cloud Code allocator module now form the source path for a 60-player queue; fleet deployment, Cloud Code configuration and 60-client load testing are not yet verified.
 
@@ -29,7 +29,7 @@ Manual build workflows (both require the repository Actions secret `UNITY_LICENS
 
 ## Editor scene builders
 
-**One-click setup:** after Unity has imported packages, open any scene and run `Aaravali > ONE-CLICK: Generate And Save Lite Scenes`. This ensures all three required scenes (Main Menu, Lobby, Battle Royale) are enabled in Build Settings, creates the online menu and persistent NetworkManager/player prefab in `01_MainMenu`, then generates and saves the 1.2 km Aravalli greybox, mission sites, wildlife, loot, spawn zones, NetworkObjects and mobile HUD in `03_BattleRoyale_Aravalli`. It imports and checks the required scene assets before reporting setup success. The Lobby scene is registered for builds but is not yet a separate authored lobby flow.
+**One-click setup:** after Unity has imported packages, open any scene and run `Aaravali > ONE-CLICK: Generate And Save Lite Scenes`. This ensures all three required scenes (Main Menu, Lobby, Battle Royale) are enabled in Build Settings, creates the online menu and persistent NetworkManager/player prefab in `01_MainMenu`, then generates and saves the 1.2 km Aravalli greybox, mission sites, wildlife, loot, spawn zones, NetworkObjects and mobile HUD in `03_BattleRoyale_Aravalli`. It imports and checks the required scene assets before reporting setup success. The Lobby scene is generated as a shared pre-match flow. Relay rooms and direct-IP hosts load it first; the host then synchronizes the Battle Royale scene to connected clients.
 
 For manual setup, the individual commands remain available:
 1. `Aaravali > Build Online Main Menu` in `01_MainMenu`.
@@ -52,7 +52,9 @@ Open with Unity `6000.0.28f1`, restore packages, inspect Console errors, and con
 
 Build menus: `Aaravali > Build Android Development APK` creates a debug/development ARM64 APK; `Aaravali > Build Linux Dedicated Server` creates a headless server build. Both require the matching Unity Hub build modules and a successful Unity compile. The Android output is not a signed store release.
 
-Then run Unity compilation, PlayMode tests, two-device Relay tests, and Android release signing.
+Then run Unity compilation, PlayMode tests, two-device Relay/direct-IP tests, and Android release signing.
+
+Local batchmode commands (Unity 6000.0.28f1 required): `bash Tools/build_unity_android.sh` and `bash Tools/build_unity_linux_server.sh`. Set `UNITY_EDITOR` to the Unity Editor executable first. Direct IPv4 is a same-LAN development smoke-test path only; it uses unencrypted UDP. Prefer Relay for internet play.
 
 ## Release status
 
