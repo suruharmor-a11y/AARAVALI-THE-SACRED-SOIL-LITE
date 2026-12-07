@@ -31,6 +31,16 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("DefaultExecutionOrder(-10000)", persistence)
         self.assertIn("Destroy(gameObject)", persistence)
 
+    def test_generated_gameplay_scene_is_component_audited_before_save(self):
+        setup = (ROOT / "Assets/Editor/AaravaliOneClickSetup.cs").read_text(encoding="utf-8")
+        for required in ["ValidateGeneratedBattleSceneContents()", "UnityTransport",
+                         "BattleRoyaleSpawnManager", "BattleRoyaleZoneController",
+                         "MissionObjectiveController", "WildlifeHabitatAgent",
+                         "NetworkVehicleController", "NetworkDoorInteractable",
+                         "BattleRoyaleHUD", "BattleRoyaleMinimap",
+                         "MobileHudLayoutManager", "MobilePerformanceBootstrap"]:
+            self.assertIn(required, setup)
+
     def test_android_build_fails_closed_without_unity_license(self):
         workflow = (ROOT / ".github/workflows/unity-android-build.yml").read_text(encoding="utf-8")
         self.assertIn("secrets.UNITY_LICENSE", workflow)
