@@ -17,7 +17,7 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("PlayersPerSquad = 4", code)
         self.assertIn("MaximumPlayers = SquadCount * PlayersPerSquad", code)
         self.assertIn("NetworkVariable<byte> SquadId", code)
-        self.assertIn("counts[i] < PlayersPerSquad", code)
+        self.assertIn("counts[i] < teamSize", code)
 
     def test_squad_assignment_updates_server_owned_team_id(self):
         code = source("Assets/Scripts/Network/SquadAssignmentSystem.cs")
@@ -44,6 +44,7 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn('displayName = "Assault Rifle"', code)
         self.assertIn('displayName = "SMG"', code)
         self.assertIn('displayName = "Sniper Rifle"', code)
+        self.assertIn('displayName = "Aravalli Dhanush"', code)
         self.assertIn("SwitchWeaponRequestRpc", code)
         self.assertIn("magazineAmmoByWeapon", code)
         self.assertIn("reserveAmmoByWeapon", code)
@@ -88,8 +89,10 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("int readyPlayers = CountAlivePlayers(manager)", code)
         self.assertIn("if (readyPlayers >= minimumPlayers)", code)
         self.assertIn("if (readyPlayers < minimumPlayers)", code)
-        self.assertIn("AlivePlayers.Value == 1", code)
-        self.assertIn("WinnerClientId.Value = AlivePlayers.Value == 1", code)
+        self.assertIn("MatchPhase.Warmup", code)
+        self.assertIn("WarmupCountdown.Value = warmupSeconds", code)
+        self.assertIn("CountAliveTeams(manager)", code)
+        self.assertIn("WinnerSquadId.Value", code)
         self.assertIn("? FindLastSurvivor(manager) : ulong.MaxValue", code)
         self.assertIn("lobby.SetMatchStartedAsync(false)", code)
 
