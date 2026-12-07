@@ -135,6 +135,8 @@ namespace Aaravali.Lite.UI
 
             if (statusLabel != null)
                 statusLabel.text = "HOST DISCONNECTED. RETURNING TO MAIN MENU...";
+            if (subscribedManager.IsListening)
+                subscribedManager.Shutdown();
             SceneManager.LoadScene("01_MainMenu", LoadSceneMode.Single);
         }
 
