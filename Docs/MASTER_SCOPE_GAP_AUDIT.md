@@ -58,7 +58,9 @@ The working branch now includes:
 - Local batchmode scripts for Android ARM64 IL2CPP APK and Linux headless server builds.
 - Additional static CI contracts for the three-scene and direct-IP source paths.
 
-These are source changes only. No Unity Editor compile, generated-scene execution, APK, server executable, or physical-device test has yet been produced.
+These are source changes only. Latest GitHub Actions source-validation run: 113 Python source-contract tests passed; Rocket Science Cloud Code .NET build passed. This CI does not compile Unity C# or execute Editor scene generation. No Unity Editor compile, generated-scene execution, APK, server executable, or physical-device test has yet been produced.
+
+Latest source branch commit at this audit update: `26f5dceafde0e9879d16dd30d6e3274ae2a13d36`. CI evidence: https://github.com/suruharmor-a11y/AARAVALI-THE-SACRED-SOIL-LITE/actions/runs/47875195033
 ## Lite first playable acceptance (must pass before calling it playable)
 
 1. Unity 6000.0.28f1 restores all packages and compiles with zero errors.
