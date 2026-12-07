@@ -1,5 +1,10 @@
 #if UNITY_EDITOR
 using System.IO;
+using Aaravali.Lite.Gameplay;
+using Aaravali.Lite.Network;
+using Aaravali.Lite.UI;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -64,6 +69,7 @@ namespace Aaravali.Lite.Editor
             // Main Menu. Give it its own bootstrap root; clients/hosts retain the menu
             // root and discard this duplicate before its NetworkManager initializes.
             AaravaliWorldBuilder.EnsureNetworkingBootstrap();
+            ValidateGeneratedBattleSceneContents();
             if (!EditorSceneManager.SaveScene(battleScene))
                 throw new IOException("Could not save the generated Battle Royale scene.");
 
@@ -71,6 +77,59 @@ namespace Aaravali.Lite.Editor
             AssetDatabase.Refresh();
             ValidateGeneratedSceneFiles();
             Debug.Log("ARAVALI Lite scenes generated and saved for build: online menu, persistent services/player prefab, greybox world, mission sites, wildlife, loot, spawn zones and mobile HUD.");
+        }
+
+        private static void ValidateGeneratedBattleSceneContents()
+        {
+            NetworkManager manager = Object.FindFirstObjectByType<NetworkManager>();
+            if (manager == null || manager.GetComponent<UnityTransport>() == null)
+                throw new System.InvalidOperationException("Generated Battle Royale scene has no NetworkManager + UnityTransport.");
+
+            GameObject playerPrefab = manager.NetworkConfig != null ? manager.NetworkConfig.PlayerPrefab : null;
+            if (playerPrefab == null)
+                throw new System.InvalidOperationException("Generated network player prefab is not assigned.");
+            Require<PlayerHealthArmorSystem>(playerPrefab, "player prefab");
+            Require<PlayerStateSync>(playerPrefab, "player prefab");
+            Require<SquadAssignmentSystem>(playerPrefab, "player prefab");
+            Require<PlayerCombatSystem>(playerPrefab, "player prefab");
+            Require<NetworkPlayerMovement>(playerPrefab, "player prefab");
+            Require<ThirdPersonCameraRig>(playerPrefab, "player prefab");
+            Require<CharacterController>(playerPrefab, "player prefab");
+            Require<NetworkObject>(playerPrefab, "player prefab");
+            Require<NetworkTransform>(playerPrefab, "player prefab");
+
+            RequireSceneObject<MatchStateManager>("match state");
+            RequireSceneObject<BattleRoyaleSpawnManager>("spawn manager");
+            RequireSceneObject<BattleRoyaleZoneController>("safe zone");
+
+            if (Object.FindObjectsByType<MissionObjectiveController>(FindObjectsSortMode.None).Length < 3)
+                throw new System.InvalidOperationException("The three Jal, Zameen and Jungle mission sites were not generated.");
+            if (Object.FindObjectsByType<WildlifeHabitatAgent>(FindObjectsSortMode.None).Length < 4)
+                throw new System.InvalidOperationException("Protected wildlife habitat agents were not generated.");
+            if (Object.FindObjectsByType<NetworkVehicleController>(FindObjectsSortMode.None).Length < 1)
+                throw new System.InvalidOperationException("No network vehicle was generated.");
+            if (Object.FindObjectsByType<NetworkDoorInteractable>(FindObjectsSortMode.None).Length < 1)
+                throw new System.InvalidOperationException("No network door was generated.");
+
+            RequireSceneObject<BattleRoyaleHUD>("Battle Royale HUD");
+            RequireSceneObject<BattleRoyaleMinimap>("Battle Royale minimap");
+            RequireSceneObject<MobileHudLayoutManager>("mobile HUD layout");
+            RequireSceneObject<MobilePerformanceBootstrap>("mobile performance bootstrap");
+        }
+
+        private static void RequireSceneObject<T>(string description) where T : Component
+        {
+            T component = Object.FindFirstObjectByType<T>();
+            if (component == null)
+                throw new System.InvalidOperationException("Generated Battle Royale scene is missing " + description + ".");
+            if (component is NetworkBehaviour && component.GetComponent<NetworkObject>() == null)
+                throw new System.InvalidOperationException(description + " requires a NetworkObject on the same GameObject.");
+        }
+
+        private static void Require<T>(GameObject target, string description) where T : Component
+        {
+            if (target.GetComponent<T>() == null)
+                throw new System.InvalidOperationException("Generated " + description + " is missing " + typeof(T).Name + ".");
         }
 
         private static void EnsureBuildScenesRegistered()
