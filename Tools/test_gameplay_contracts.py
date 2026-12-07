@@ -177,6 +177,8 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("WorldToViewportPoint", code)
         self.assertIn("MissionObjectiveController", code)
         self.assertIn("ControllingSquad.Value", code)
+        self.assertIn('? "JAL" :', code)
+        self.assertIn('? "ZAM" : "JNG"', code)
         self.assertIn("mapCamera.orthographic = true", code)
         self.assertIn("RenderTexture", code)
         builder = source("Assets/Editor/AaravaliGameplayUIBuilder.cs")
