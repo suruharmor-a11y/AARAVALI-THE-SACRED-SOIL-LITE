@@ -84,6 +84,12 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("? FindLastSurvivor(manager) : ulong.MaxValue", code)
         self.assertIn("lobby.SetMatchStartedAsync(false)", code)
 
+    def test_safe_zone_clears_fractional_damage_for_eliminated_players(self):
+        code = source("Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs")
+        self.assertIn("health.IsEliminated.Value", code)
+        self.assertIn("fractionalDamage.Remove(client.ClientId)", code)
+        self.assertIn("if (damage > 0) health.ApplyDamageServer(damage)", code)
+
     def test_safe_zone_preserves_fractional_damage(self):
         code = source("Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs")
         self.assertIn("Dictionary<ulong, float> fractionalDamage", code)
