@@ -409,6 +409,15 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("capacity - 1", code)
 
 
+    def test_invalid_movement_rpc_is_throttled_without_refreshing_valid_input_timeout(self):
+        code = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
+        self.assertIn("lastInputRpcAt", code)
+        method = code[code.index("private void SubmitInputRpc"):code.index("private void Update")]
+        self.assertLess(method.index("lastInputRpcAt = Time.time"), method.index("float.IsNaN(move.x)"))
+        self.assertLess(method.index("float.IsNaN(move.x)"), method.index("lastInputReceivedAt = Time.time"))
+        stance = code[code.index("private void SubmitStanceRpc"):code.index("public void ResetStanceForVehicle")]
+        self.assertLess(stance.index("lastStanceReceivedAt = Time.time"), stance.index("health.IsEliminated.Value"))
+
     def test_movement_is_server_simulated_rate_limited_and_rejects_impossible_displacement(self):
         code = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
         self.assertIn("RpcInvokePermission.Owner", code)
