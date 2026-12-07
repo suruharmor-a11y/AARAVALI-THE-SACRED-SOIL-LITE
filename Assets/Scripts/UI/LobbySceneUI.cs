@@ -93,7 +93,10 @@ namespace Aaravali.Lite.UI
         public void SelectOutfit(int value)
         {
             string outfit = value == 0 ? "MEWARI / BHIL TRADITIONAL" : "MODERN TACTICAL GEAR";
-            PlayerPrefs.SetString("AARAVALI_OUTFIT", outfit); PlayerPrefs.Save(); Refresh();
+            PlayerPrefs.SetString("AARAVALI_OUTFIT", outfit); PlayerPrefs.Save();
+            Renderer[] preview = new Renderer[4];
+            for (int i = 0; i < preview.Length; i++) { GameObject character = GameObject.Find("Team_Character_" + (i + 1)); if (character != null) { Renderer r = character.GetComponent<Renderer>(); if (r != null) { r.material.color = value == 0 ? new Color(.72f,.22f,.16f) : new Color(.22f,.28f,.34f); } } }
+            Refresh();
             HandleStatus("Character preview preference: " + outfit + ".");
         }
 
