@@ -48,6 +48,7 @@ namespace Aaravali.Lite.Gameplay
         private float nextWeaponSwitchTime;
         private float nextReloadRequestTime;
         private float nextFireRpcAt;
+        private double ServerClock => NetworkManager != null ? NetworkManager.ServerTime.Time : Time.timeAsDouble;
         private const float MinimumAimVectorMagnitude = 0.80f;
         private const float MaximumAimVectorMagnitude = 1.20f;
         private const float FireRequestRpcInterval = 1f / 40f;
@@ -94,7 +95,7 @@ namespace Aaravali.Lite.Gameplay
                 IsReloading.Value = false;
                 return;
             }
-            if (Time.time < reloadCompletesAt) return;
+            if (ServerClock < reloadCompletesAt) return;
 
             WeaponSettings settings = GetWeaponSettings(EquippedWeaponIndex.Value);
             int needed = Mathf.Max(0, settings.magazineCapacity - MagazineAmmo.Value);
@@ -126,8 +127,8 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void FireRequestRpc(Vector3 requestedDirection)
         {
-            if (!IsServer || !IsSpawned || Time.time < nextFireRpcAt) return;
-            nextFireRpcAt = Time.time + FireRequestRpcInterval;
+            if (!IsServer || !IsSpawned || ServerClock < nextFireRpcAt) return;
+            nextFireRpcAt = (float)(ServerClock + FireRequestRpcInterval);
 
             if (IsReloading.Value || MagazineAmmo.Value <= 0 ||
                 float.IsNaN(requestedDirection.x) || float.IsNaN(requestedDirection.y) ||
@@ -147,12 +148,12 @@ namespace Aaravali.Lite.Gameplay
 
             WeaponSettings settings = GetWeaponSettings(EquippedWeaponIndex.Value);
             int activeWeaponIndex = Mathf.Clamp(EquippedWeaponIndex.Value, 0, weaponLoadout.Length - 1);
-            if (Time.time < nextAllowedShotByWeapon[activeWeaponIndex]) return;
+            if (!ServerAntiCheatPolicy.IsFireCooldownReady(ServerClock, nextAllowedShotByWeapon[activeWeaponIndex])) return;
 
             Vector3 direction = requestedDirection.sqrMagnitude > 0.01f
                 ? requestedDirection.normalized : transform.forward;
             Vector3 origin = transform.TransformPoint(serverMuzzleOffset);
-            nextAllowedShotByWeapon[activeWeaponIndex] = Time.time + (1f / Mathf.Max(0.05f, settings.shotsPerSecond));
+            nextAllowedShotByWeapon[activeWeaponIndex] = (float)(ServerClock + (1f / Mathf.Max(0.05f, settings.shotsPerSecond)));
             MagazineAmmo.Value--;
             SaveSelectedWeaponAmmo();
 
@@ -170,8 +171,8 @@ namespace Aaravali.Lite.Gameplay
                     SquadAssignmentSystem vehicleSquad = vehicleDriver.PlayerObject != null
                         ? vehicleDriver.PlayerObject.GetComponent<SquadAssignmentSystem>() : null;
                     if (shooterSquadForVehicle != null && vehicleSquad != null &&
-                        shooterSquadForVehicle.SquadId.Value != SquadAssignmentSystem.Unassigned &&
-                        shooterSquadForVehicle.SquadId.Value == vehicleSquad.SquadId.Value)
+                        !ServerAntiCheatPolicy.CanDamageSquad(shooterSquadForVehicle.SquadId.Value,
+                            vehicleSquad.SquadId.Value, SquadAssignmentSystem.Unassigned))
                         return; // Preserve the same four-player squad friendly-fire rule for occupied vehicles.
                 }
                 vehicleTarget.ApplyDamageServer(Mathf.Max(0, settings.damagePerShot), OwnerClientId);
@@ -185,8 +186,8 @@ namespace Aaravali.Lite.Gameplay
             SquadAssignmentSystem shooterSquad = GetComponent<SquadAssignmentSystem>();
             SquadAssignmentSystem targetSquad = hit.collider.GetComponentInParent<SquadAssignmentSystem>();
             if (shooterSquad != null && targetSquad != null &&
-                shooterSquad.SquadId.Value != SquadAssignmentSystem.Unassigned &&
-                shooterSquad.SquadId.Value == targetSquad.SquadId.Value)
+                !ServerAntiCheatPolicy.CanDamageSquad(shooterSquad.SquadId.Value,
+                    targetSquad.SquadId.Value, SquadAssignmentSystem.Unassigned))
                 return; // Prevent friendly fire inside a four-player squad.
 
             target.ApplyDamageServer(Mathf.Max(0, settings.damagePerShot));
@@ -235,8 +236,8 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void ReloadRequestRpc()
         {
-            if (!IsServer || !IsSpawned || Time.time < nextReloadRequestTime) return;
-            nextReloadRequestTime = Time.time + 0.20f;
+            if (!IsServer || !IsSpawned || ServerClock < nextReloadRequestTime) return;
+            nextReloadRequestTime = (float)(ServerClock + 0.20f);
             if (IsReloading.Value) return;
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
             CharacterController playerController = GetComponent<CharacterController>();
@@ -246,14 +247,14 @@ namespace Aaravali.Lite.Gameplay
                 return;
 
             IsReloading.Value = true;
-            reloadCompletesAt = Time.time + Mathf.Max(0.1f, settings.reloadDuration);
+            reloadCompletesAt = (float)(ServerClock + Mathf.Max(0.1f, settings.reloadDuration));
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SwitchWeaponRequestRpc()
         {
-            if (!IsServer || !IsSpawned || Time.time < nextWeaponSwitchTime) return;
-            nextWeaponSwitchTime = Time.time + 0.25f;
+            if (!IsServer || !IsSpawned || ServerClock < nextWeaponSwitchTime) return;
+            nextWeaponSwitchTime = (float)(ServerClock + 0.25f);
             if (IsReloading.Value || weaponLoadout == null || weaponLoadout.Length < 2) return;
             CharacterController playerController = GetComponent<CharacterController>();
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
