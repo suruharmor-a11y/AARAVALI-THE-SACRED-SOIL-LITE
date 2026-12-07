@@ -15,6 +15,10 @@ Server-authoritative combat, movement, vehicles, loot, doors, match state and Cl
 - Static validation and gameplay source-contract tests run in GitHub Actions. These tests inspect source contracts; they are not a Unity Editor compile or PlayMode simulation.
 - Relay-hosted rooms remain capped at 16 players. A separate Rocket Science dedicated-server bootstrap, Unity Matchmaker ticket client and Cloud Code allocator module now form the source path for a 60-player queue; fleet deployment, Cloud Code configuration and 60-client load testing are not yet verified.
 
+## Master scope and gap audit
+
+See [Docs/MASTER_SCOPE_GAP_AUDIT.md](Docs/MASTER_SCOPE_GAP_AUDIT.md) for the feature-by-feature status against the FINAL MASTER GAME DESIGN, the Lite playable acceptance gates, Full Version expansion scope, and honest progress-reporting rules.
+
 ## Editor scene builders
 
 **One-click setup:** after Unity has imported packages, open any scene and run `Aaravali > ONE-CLICK: Generate And Save Lite Scenes`. This ensures all three required scenes (Main Menu, Lobby, Battle Royale) are enabled in Build Settings, creates the online menu and persistent NetworkManager/player prefab in `01_MainMenu`, then generates and saves the 1.2 km Aravalli greybox, mission sites, wildlife, loot, spawn zones, NetworkObjects and mobile HUD in `03_BattleRoyale_Aravalli`. It imports and checks the required scene assets before reporting setup success. The Lobby scene is registered for builds but is not yet a separate authored lobby flow.
