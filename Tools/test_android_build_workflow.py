@@ -167,6 +167,16 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertEqual(builder.count("CreateButton(panel.transform"), 8)
         self.assertIn("FindObjectsSortMode.None).Length < 8", setup)
 
+    def test_battle_scene_validator_requires_all_mobile_hud_bridges_and_controls(self):
+        setup = (ROOT / "Assets/Editor/AaravaliOneClickSetup.cs").read_text(encoding="utf-8")
+        for required in ["MobileCombatInput", "MobileLootPickupInput", "MobileJumpInputRouter",
+                         "MobileAimInput", "MobileStanceInputRouter", "MobileVehicleInput",
+                         "MobileInteractInput", "MobileFireButtonSettings", "AimSensitivityPanel",
+                         "AimSensitivitySettingsBridge", "MobileVirtualJoystick", "MobileTouchLookArea",
+                         "MobileFireButtonInput", "MobileVehicleHoldButton"]:
+            self.assertIn(required, setup)
+        self.assertIn("Length < 15", setup)
+
     def test_server_interaction_line_of_sight_ignores_player_self_colliders(self):
         helper = (ROOT / "Assets/Scripts/Gameplay/ServerLineOfSight.cs").read_text(encoding="utf-8")
         for gameplay_file in ["WorldLootPickup.cs", "NetworkDoorInteractable.cs", "NetworkVehicleController.cs"]:
