@@ -224,7 +224,6 @@ namespace Aaravali.Lite.Gameplay
             CharacterController playerController = GetComponent<CharacterController>();
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
             if (health == null || health.IsEliminated.Value || playerController == null || !playerController.enabled) return;
-            nextWeaponSwitchTime = Time.time + 0.25f;
             SaveSelectedWeaponAmmo();
             int nextIndex = (EquippedWeaponIndex.Value + 1) % weaponLoadout.Length;
             EquippedWeaponIndex.Value = nextIndex;
