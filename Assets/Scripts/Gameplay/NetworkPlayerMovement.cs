@@ -85,8 +85,8 @@ namespace Aaravali.Lite.Gameplay
             prone = isProne;
             crouched = !prone && isCrouched;
             sprinting = run && !crouched && !prone;
-            peekDirection = peek;
-            PeekDirectionState.Value = peek;
+            peekDirection = (sbyte)Mathf.Clamp(peek, -1, 1);
+            PeekDirectionState.Value = peekDirection;
             if (controller != null)
             {
                 float targetHeight = prone ? 0.85f : crouched ? 1.25f : standingHeight;
