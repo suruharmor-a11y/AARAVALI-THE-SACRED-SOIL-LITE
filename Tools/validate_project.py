@@ -64,6 +64,7 @@ required_scripts = [
     "Assets/Scripts/Gameplay/AimSensitivitySettings.cs",
     "Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs",
     "Assets/Scripts/Gameplay/WorldLootPickup.cs",
+    "Assets/Scripts/Gameplay/ServerLineOfSight.cs",
     "Assets/Scripts/Gameplay/NetworkVehicleController.cs",
     "Assets/Scripts/Gameplay/NetworkDoorInteractable.cs",
     "Assets/Scripts/Gameplay/MobilePerformanceBootstrap.cs",
@@ -226,6 +227,10 @@ security_contracts = {
     "Assets/Scripts/Gameplay/NetworkVehicleController.cs": [
         "DriveRpcInterval", "DriveInputTimeout", "planarVelocity",
         "DriverClientId.Value", "body.MovePosition", "VehicleHealth", "IsDisabled", "ApplyDamageServer"
+    ],
+    "Assets/Scripts/Gameplay/ServerLineOfSight.cs": [
+        "Physics.RaycastNonAlloc", "hitTransform.IsChildOf(observer)",
+        "nearestTransform == target || nearestTransform.IsChildOf(target)", "if (hitCount >= Hits.Length) return false"
     ],
     "Assets/Scripts/Gameplay/WorldLootPickup.cs": [
         "PickupRequestCooldown", "collected.Value", "pickupRange",
