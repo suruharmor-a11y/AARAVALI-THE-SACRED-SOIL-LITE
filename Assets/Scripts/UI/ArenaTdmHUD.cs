@@ -33,6 +33,7 @@ namespace Aaravali.Lite.UI
         }
         private void Update()
         {
+            if(scoreLabel==null&&phaseLabel==null)return;
             ArenaTdmMatchController match=FindFirstObjectByType<ArenaTdmMatchController>();
             if(match==null)return;
             if(scoreLabel!=null)scoreLabel.text="TEAM 1  "+match.TeamOneKills.Value+"  /  40     •     "+match.TeamTwoKills.Value+"  /  40  TEAM 2";
