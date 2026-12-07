@@ -313,6 +313,7 @@ namespace Aaravali.Lite.Editor
             CreateLake(waterRoot, water, "Pichola_Lake", new Vector3(610f, 0f, 640f), 105f, 78f);
             CreateLake(waterRoot, water, "Fatehsagar_Lake", new Vector3(830f, 0f, 850f), 115f, 72f);
             CreateLake(waterRoot, water, "Udaisagar_Lake", new Vector3(960f, 0f, 270f), 150f, 95f);
+            CreateLake(waterRoot, water, "Rajsamand_Lake", new Vector3(430f, 0f, 930f), 130f, 82f);
 
             Transform landmarkRoot = new GameObject("Mewar_Heritage_Landmarks").transform;
             landmarkRoot.SetParent(root, false);
@@ -320,6 +321,9 @@ namespace Aaravali.Lite.Editor
             CreateFortSite(landmarkRoot, wall, roof, "Chittorgarh_Fort", new Vector3(1010f, 0f, 970f), 1.25f);
             CreatePalaceSite(landmarkRoot, wall, roof, "City_Palace", new Vector3(710f, 0f, 600f));
             CreateFortSite(landmarkRoot, wall, roof, "Sajjangarh_Monsoon_Palace", new Vector3(330f, 0f, 690f), 0.8f);
+            CreateLocationMarker(landmarkRoot, "Jaisamand_Sanctuary", new Vector3(245f, 0f, 345f));
+            CreateLocationMarker(landmarkRoot, "Nauchowki_Pal", new Vector3(475f, 0f, 900f));
+            CreateLocationMarker(landmarkRoot, "Udaipur_City", new Vector3(675f, 0f, 665f));
 
             Transform forestRoot = new GameObject("Aravalli_Forest_Habitats").transform;
             forestRoot.SetParent(root, false);
@@ -344,6 +348,16 @@ namespace Aaravali.Lite.Editor
             CreateMapLabel(landmarkRoot, "JAL • JALASHEY", new Vector3(600f, 0f, 1060f));
             CreateMapLabel(landmarkRoot, "ZAMEEN • VIRASAT", new Vector3(600f, 0f, 120f));
             CreateMapLabel(landmarkRoot, "JUNGLE • ARAVALLI", new Vector3(120f, 0f, 580f));
+        }
+
+
+        private static void CreateLocationMarker(Transform parent, string markerName, Vector3 center)
+        {
+            Transform marker = new GameObject(markerName).transform;
+            marker.SetParent(parent, false);
+            float groundY = SampleApproxHeight(center.x, center.z);
+            marker.position = new Vector3(center.x, groundY, center.z);
+            CreateMapLabel(marker, markerName.Replace("_", " "), marker.position + Vector3.up * 4f);
         }
 
         private static void CreateLake(Transform parent, Material material, string lakeName, Vector3 center, float width, float depth)
