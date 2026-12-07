@@ -113,8 +113,8 @@ namespace Aaravali.Lite.UI
                 ? $"AMMO: {combat.MagazineAmmo.Value} / {combat.ReserveAmmo.Value}" : "AMMO: --");
             Set(weaponLabel, combat != null ? $"WEAPON: {combat.CurrentWeaponName}" : "WEAPON: --");
             Set(killsLabel, playerState != null ? $"KILLS: {playerState.Kills.Value}" : "KILLS: --");
-            Set(squadLabel, squadAssignment != null && squadAssignment.SquadId.Value < SquadAssignmentSystem.SquadCount
-                ? $"SQUAD: {squadAssignment.SquadId.Value + 1}/{SquadAssignmentSystem.SquadCount}" : "SQUAD: --");
+            Set(squadLabel, squadAssignment != null && squadAssignment.SquadId.Value < GameModeRules.MaximumTeams(GameModeRules.SelectedMode)
+                ? $"SQUAD: {squadAssignment.SquadId.Value + 1}/{GameModeRules.MaximumTeams(GameModeRules.SelectedMode)}" : "SQUAD: --");
             Set(placementLabel, playerState != null && playerState.Placement.Value > 0
                 ? $"PLACE: #{playerState.Placement.Value}" : "PLACE: --");
         }
