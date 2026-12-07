@@ -86,9 +86,47 @@ namespace Aaravali.Lite.Network
             {
                 Debug.LogError($"Create Relay room failed: {ex}");
                 StatusChanged?.Invoke(ex.Message);
+                await CleanupFailedRoomCreationAsync();
                 return false;
             }
             finally { operationInProgress = false; }
+        }
+
+        private async Task CleanupFailedRoomCreationAsync()
+        {
+            // A failure after Lobby creation must not leave a discoverable room behind.
+            // Only shut down Netcode when this operation had already become the host.
+            if (heartbeatRoutine != null)
+            {
+                StopCoroutine(heartbeatRoutine);
+                heartbeatRoutine = null;
+            }
+
+            if (isLobbyHost && NetworkManager.Singleton != null)
+            {
+                NetworkManager manager = NetworkManager.Singleton;
+                manager.OnClientDisconnectCallback -= HandleNetworkDisconnect;
+                if (manager.IsListening) manager.Shutdown();
+            }
+
+            if (currentLobby != null)
+            {
+                string lobbyId = currentLobby.Id;
+                try
+                {
+                    await LobbyService.Instance.DeleteLobbyAsync(lobbyId);
+                }
+                catch (Exception cleanupError)
+                {
+                    Debug.LogWarning($"Failed to delete partially-created Relay lobby: {cleanupError.Message}");
+                }
+                finally
+                {
+                    currentLobby = null;
+                }
+            }
+
+            isLobbyHost = false;
         }
 
         private static void TryLoadGameplayScene(NetworkManager manager)
