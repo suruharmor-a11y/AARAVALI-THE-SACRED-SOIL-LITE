@@ -20,6 +20,16 @@ This runbook covers the first verifiable AARAVALI: THE SACRED SOIL LITE build. I
 6. Resolve every red error before attempting a build. Review warnings; some are expected in a deliberately limited Lite greybox, but missing runtime bootstrap/network components are not.
 7. Save all generated scenes and prefabs. The build automation also regenerates the Lite scenes before packaging.
 
+## Unity Dashboard project linkage (required for Relay/Lobby/Matchmaker)
+
+1. Open the project in Unity 6000.0.28f1.
+2. Open **Edit > Project Settings > Services** and link this project to the correct Unity Dashboard organization/project. The linked Project ID must be present in Unity project settings; the runtime now reports a clear error when `Application.cloudProjectId` is empty.
+3. In the same Dashboard project/environment, enable/configure Authentication, Lobby and Relay for the two-phone Relay test.
+4. Configure the Matchmaker queue `AARAVALI_BR_60`, Cloud Code module deployment and Multiplay/Rocket Science fleet/build/region only when preparing the dedicated-server path.
+5. Do not paste Dashboard credentials, provider API keys, signing material or private certificates into Git or chat. Store provider credentials in the intended Unity Cloud Code Secret Manager / hosting environment.
+
+Direct IPv4 LAN smoke testing does not require Unity Dashboard linkage; Relay, Lobby, Authentication and Matchmaker do.
+
 ## 3. Build a local Android development APK
 
 1. Switch the active build target to Android.
