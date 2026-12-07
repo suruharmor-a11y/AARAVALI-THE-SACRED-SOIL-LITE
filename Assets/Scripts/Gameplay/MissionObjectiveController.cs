@@ -107,7 +107,7 @@ namespace Aaravali.Lite.Gameplay
                 ControllingSquad.Value = presentSquad;
                 capturingSquad = NeutralSquad;
                 CaptureProgress.Value = 1f;
-                ObjectivePoints.Value = 5;
+                ObjectivePoints.Value = Mathf.Clamp(ObjectivePoints.Value + 5, 0, 1000000);
                 nextScoreTime = Time.time + scoreInterval;
                 Debug.Log($"Mission objective captured: {objectiveName} by Squad {presentSquad + 1}.");
             }
