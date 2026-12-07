@@ -65,6 +65,11 @@ namespace Aaravali.Lite.Network
             }
             catch (Exception exception)
             {
+                if (manager != null)
+                {
+                    manager.OnClientDisconnectCallback -= HandleClientDisconnected;
+                    if (manager.IsListening) manager.Shutdown();
+                }
                 Debug.LogException(exception);
                 StatusChanged?.Invoke($"Direct-IP host failed: {exception.Message}");
                 return false;
@@ -106,6 +111,11 @@ namespace Aaravali.Lite.Network
             }
             catch (Exception exception)
             {
+                if (manager != null)
+                {
+                    manager.OnClientDisconnectCallback -= HandleClientDisconnected;
+                    if (manager.IsListening) manager.Shutdown();
+                }
                 Debug.LogException(exception);
                 StatusChanged?.Invoke($"Direct-IP join failed: {exception.Message}");
                 return false;
@@ -160,6 +170,11 @@ namespace Aaravali.Lite.Network
             if (manager == null || transport == null)
             {
                 StatusChanged?.Invoke("NetworkManager or UnityTransport is missing. Run Aaravali One-Click Setup.");
+                return false;
+            }
+            if (manager.NetworkConfig == null || !manager.NetworkConfig.EnableSceneManagement)
+            {
+                StatusChanged?.Invoke("NGO scene management is disabled; shared Lobby transitions cannot work.");
                 return false;
             }
             return true;
