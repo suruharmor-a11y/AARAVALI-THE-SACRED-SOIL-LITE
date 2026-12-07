@@ -249,7 +249,10 @@ class GameplayContractTests(unittest.TestCase):
         relay = source("Assets/Scripts/Network/RoomRelayManager.cs")
         persistence = source("Assets/Scripts/Network/NetworkRootPersistence.cs")
         self.assertIn('LoadScene(', relay)
-        self.assertIn('gameplayScene, LoadSceneMode.Single', relay)
+        self.assertIn('lobbyScene, LoadSceneMode.Single', relay)
+        self.assertIn('const string lobbyScene = "02_Lobby"', relay)
+        self.assertIn('03_BattleRoyale_Aravalli', relay)
+        self.assertIn('StartBattleFromLobbyAsync', relay)
         self.assertIn("DontDestroyOnLoad(gameObject)", persistence)
 
     def test_procedural_world_builder_creates_map_and_spawn_markers(self):
