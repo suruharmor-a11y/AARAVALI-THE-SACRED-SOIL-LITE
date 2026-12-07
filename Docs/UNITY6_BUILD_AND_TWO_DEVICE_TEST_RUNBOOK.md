@@ -1,0 +1,79 @@
+# Unity 6 Build and Two-Device Test Runbook
+
+This runbook covers the first verifiable AARAVALI: THE SACRED SOIL LITE build. It does not claim that the project has already compiled or passed device tests.
+
+## 1. Before opening Unity
+
+- Use Unity Editor **6000.0.28f1** (match `ProjectSettings/ProjectVersion.txt`).
+- Install Android Build Support, Android SDK & NDK tools, and OpenJDK through Unity Hub for APK work.
+- Install Linux Dedicated Server Build Support for the server build.
+- Clone the repository and check out `feature/unity6-online-foundation`.
+- Let Unity Package Manager finish resolving `Packages/manifest.json` before running any generator.
+
+## 2. Generate the Lite scenes and prefabs
+
+1. Open the project in Unity.
+2. Wait for script compilation and package resolution to finish.
+3. Run **Aaravali > One-Click Lite Setup** from the Unity menu.
+4. Open `Assets/Scenes/01_MainMenu.unity`, `02_Lobby.unity`, and `03_BattleRoyale_Aravalli.unity` one by one.
+5. In each scene run **Aaravali > Validate Active Scene Setup**.
+6. Resolve every red error before attempting a build. Review warnings; some are expected in a deliberately limited Lite greybox, but missing runtime bootstrap/network components are not.
+7. Save all generated scenes and prefabs. The build automation also regenerates the Lite scenes before packaging.
+
+## 3. Build a local Android development APK
+
+1. Switch the active build target to Android.
+2. Confirm Android ARM64 is selected and the device has USB debugging enabled.
+3. Run **Aaravali > Build Android Development APK**.
+4. Expected output: `build/Android/ARAVALI-The-Sacred-Soil-Lite.apk`.
+5. Install on a physical Android phone and retain the Unity Player log for failures.
+6. This is a development APK, not a store-ready signed release. Do not publish it as-is.
+
+## 4. GitHub Actions Android build
+
+1. In the repository, open **Settings > Secrets and variables > Actions**.
+2. Add a repository secret named exactly `UNITY_LICENSE` containing the valid Unity license XML.
+3. Never paste the license XML, keystore, signing password, or service credentials into an issue, commit, or ChatGPT message.
+4. Open **Actions > Aaravali Unity 6 Android Build > Run workflow**.
+5. Select `feature/unity6-online-foundation` and run it.
+6. A successful workflow uploads the artifact `ARAVALI-Lite-Android-Development` for 14 days.
+
+## 5. Build the Linux dedicated server
+
+1. Install Linux Dedicated Server Build Support for the same Unity Editor version.
+2. Run **Aaravali > Build Linux Dedicated Server**, or trigger **Actions > Aaravali Unity 6 Linux Dedicated Server Build** after adding `UNITY_LICENSE`.
+3. Expected executable: `Builds/LinuxServer/AaravaliServer.x86_64`.
+4. The build artifact is not a deployed server. A hosting allocation, open UDP port, Unity Multiplay/Rocket Science configuration, Matchmaker configuration, and private DTLS certificate/key environment variables are still required.
+5. Generate deployment certificates using `Tools/generate_dedicated_server_cert.sh` and follow `Docs/DEDICATED_SERVER_DTLS_SETUP.md`. Keep the private key out of Git and client builds.
+6. The server deliberately refuses to start if its DTLS certificate/private key are missing; do not weaken this security check to make a local test appear successful.
+
+## 6. Two-phone smoke test (user + brother)
+
+Run only after a valid APK exists and the Unity Services project is configured.
+
+1. Install the same build on two separate Android phones.
+2. Confirm both phones can sign in to Unity Authentication.
+3. Connect both phones to the same network for an initial local/Relay smoke test; then repeat on separate mobile networks.
+4. On phone A, create a room. On phone B, join using the room code or invite flow.
+5. Confirm both players appear once, receive a squad assignment, and see replicated movement.
+6. Test walking, sprint, crouch, prone, jump, camera/free-look, aiming, firing, reload, weapon switch, loot, doors, and vehicle entry/exit.
+7. Confirm a player cannot damage a squadmate, cannot fire while eliminated, and cannot keep moving after input stops or the connection is lost.
+8. Confirm both clients see health, ammo, alive count, safe-zone state, and match phase consistently.
+9. Capture logs from both devices and record phone model, Android version, RAM, network type, FPS, crashes, and observed defects.
+
+## 7. Dedicated-server acceptance (not covered by the two-phone Relay test)
+
+- Deploy the Linux server build to the configured hosting provider.
+- Configure the allocation roster and Matchmaker ticket path.
+- Verify that only expected allocation player IDs with valid Unity Authentication tokens are admitted.
+- Verify DTLS is enabled end-to-end and plaintext dedicated-server startup is rejected.
+- Test two clients against the dedicated server before scaling up.
+- Run staged load tests (4, 8, 16, 32, then 60 clients) and record CPU, RAM, bandwidth, tick rate, latency, disconnects, and server logs.
+- Do not advertise 60-player readiness until the 60-client test and reconnect/failure tests pass.
+
+## Evidence and status rules
+
+- Source-validation CI is not a Unity compile.
+- A successful Unity build is not proof that the game is playable.
+- A two-phone Relay match is not proof of the 60-player dedicated-server path.
+- Record each gate separately: source validation, Unity compile, generated-scene validation, Android APK, two-device Relay match, dedicated-server deployment, and 60-client load/security test.
