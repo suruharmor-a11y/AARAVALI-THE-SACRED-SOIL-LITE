@@ -14,7 +14,7 @@ This runbook covers the first verifiable AARAVALI: THE SACRED SOIL LITE build. I
 
 1. Open the project in Unity.
 2. Wait for script compilation and package resolution to finish.
-3. Run **Aaravali > One-Click Lite Setup** from the Unity menu.
+3. Run **Aaravali > ONE-CLICK: Generate And Save Lite Scenes** from the Unity menu.
 4. Open `Assets/Scenes/01_MainMenu.unity`, `02_Lobby.unity`, and `03_BattleRoyale_Aravalli.unity` one by one.
 5. In each scene run **Aaravali > Validate Active Scene Setup**.
 6. Resolve every red error before attempting a build. Review warnings; some are expected in a deliberately limited Lite greybox, but missing runtime bootstrap/network components are not.
