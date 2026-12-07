@@ -27,6 +27,8 @@ namespace Aaravali.Lite.Gameplay
         public override void OnNetworkSpawn()
         {
             if (!IsServer) return;
+            minimumPlayers = Mathf.Clamp(minimumPlayers, 2, SquadAssignmentSystem.MaximumPlayers);
+            countdownSeconds = Mathf.Clamp(countdownSeconds, 3, 120);
             Phase.Value = MatchPhase.Waiting;
             AlivePlayers.Value = 0;
             Countdown.Value = 0;
