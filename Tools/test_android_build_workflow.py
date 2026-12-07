@@ -199,6 +199,7 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("clientId == manager.LocalClientId", direct)
         self.assertIn("OnClientDisconnectCallback += HandleClientDisconnected", lobby)
         self.assertIn("OnClientDisconnectCallback -= HandleClientDisconnected", lobby)
+        self.assertIn("subscribedManager.Shutdown()", lobby)
         self.assertIn('SceneManager.LoadScene("01_MainMenu", LoadSceneMode.Single)', lobby)
 
     def test_server_interaction_line_of_sight_ignores_player_self_colliders(self):
