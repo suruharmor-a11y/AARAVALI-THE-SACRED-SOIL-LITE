@@ -12,7 +12,7 @@ class AntiCheatContractTests(unittest.TestCase):
     def test_server_policy_rejects_speed_and_teleport_budget_excess(self):
         policy = read("Assets/Scripts/Gameplay/ServerAntiCheatPolicy.cs")
         self.assertIn("IsMovementWithinBudget", policy)
-        self.assertIn("planar.sqrMagnitude <= budget * budget", policy)
+        self.assertIn("displacement.sqrMagnitude <= budget * budget", policy)
         self.assertIn("IsFinite(previous)", policy)
 
     def test_server_policy_rejects_fire_rate_spam_and_uses_server_clock(self):
@@ -29,6 +29,14 @@ class AntiCheatContractTests(unittest.TestCase):
         self.assertIn("pickupRange = Mathf.Clamp(pickupRange, 0.5f, 4f)", loot)
         self.assertIn("collected.Value = true", loot)
         self.assertIn("NetworkVariableWritePermission.Server", loot)
+
+    def test_environmental_objective_awards_server_stewardship_to_controlling_squad(self):
+        objective = read("Assets/Scripts/Gameplay/MissionObjectiveController.cs")
+        state = read("Assets/Scripts/Network/PlayerStateSync.cs")
+        self.assertIn("AwardSquadStewardship", objective)
+        self.assertIn("state.AwardStewardshipServer(points)", objective)
+        self.assertIn("NetworkVariable<int> StewardshipScore", state)
+        self.assertIn("NetworkVariableWritePermission.Server", state)
 
     def test_friendly_fire_is_blocked_by_server_policy(self):
         combat = read("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
