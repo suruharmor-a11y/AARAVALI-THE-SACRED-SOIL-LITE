@@ -14,7 +14,7 @@ jobs:
   build-android:
     name: Unity 6 Android Development APK
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Require Unity license
         env:
@@ -30,7 +30,7 @@ jobs:
         with:
           lfs: true
 
-      - name: Build Android APK with Unity 6
+      - name: Build generated Android APK with Unity 6
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -38,15 +38,21 @@ jobs:
           projectPath: .
           unityVersion: 6000.0.28f1
           targetPlatform: Android
+          buildMethod: Aaravali.Lite.Editor.AaravaliBuildAutomation.BuildAndroidDevelopmentApk
           buildsPath: build
           buildName: ARAVALI-The-Sacred-Soil-Lite
           versioning: Semantic
           allowDirtyBuild: false
 
-      - name: Upload Android build
+      - name: Verify APK exists and is non-empty
+        run: |
+          test -s build/Android/ARAVALI-The-Sacred-Soil-Lite.apk
+          file build/Android/ARAVALI-The-Sacred-Soil-Lite.apk
+
+      - name: Upload Android development APK
         uses: actions/upload-artifact@v4
         with:
           name: ARAVALI-Lite-Android-Development
-          path: build/Android/**
+          path: build/Android/ARAVALI-The-Sacred-Soil-Lite.apk
           if-no-files-found: error
           retention-days: 14
