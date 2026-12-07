@@ -118,6 +118,7 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("router port forwarding", direct)
         self.assertIn("transport.SetConnectionData", direct)
         self.assertIn("manager.Shutdown()", direct)
+        self.assertIn("!manager.NetworkConfig.EnableSceneManagement", direct)
 
     def test_relay_and_direct_ip_hosts_enter_shared_lobby_before_battle(self):
         relay = (ROOT / "Assets/Scripts/Network/RoomRelayManager.cs").read_text(encoding="utf-8")
