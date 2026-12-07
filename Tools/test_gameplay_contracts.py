@@ -422,6 +422,11 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("capacity - 1", code)
 
 
+    def test_server_clamps_owner_peek_stance_input(self):
+        code = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
+        self.assertIn("peekDirection = (sbyte)Mathf.Clamp(peek, -1, 1)", code)
+        self.assertIn("PeekDirectionState.Value = peekDirection", code)
+
     def test_invalid_movement_rpc_is_throttled_without_refreshing_valid_input_timeout(self):
         code = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
         self.assertIn("lastInputRpcAt", code)
