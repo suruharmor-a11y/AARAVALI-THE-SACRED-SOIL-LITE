@@ -15,11 +15,12 @@ namespace Aaravali.Lite.Gameplay
         private readonly Dictionary<ulong,float> respawnAt = new Dictionary<ulong,float>();
         private readonly HashSet<ulong> observedEliminations = new HashSet<ulong>();
         private float nextTick;
+        private float nextWarmupAt;
 
         public override void OnNetworkSpawn()
         {
             if (!IsServer) return;
-            TeamOneKills.Value=0;TeamTwoKills.Value=0;WarmupSeconds.Value=3;WinningTeam.Value=byte.MaxValue;
+            TeamOneKills.Value=0;TeamTwoKills.Value=0;WarmupSeconds.Value=3;WinningTeam.Value=byte.MaxValue;nextWarmupAt=Time.time+1f;
         }
 
         public void RegisterKillServer(byte squadId)
@@ -35,7 +36,7 @@ namespace Aaravali.Lite.Gameplay
         {
             if(!IsServer||!IsSpawned||NetworkManager.Singleton==null||Time.time<nextTick)return;
             nextTick=Time.time+.25f;
-            if(WarmupSeconds.Value>0){if(Time.frameCount%4==0)WarmupSeconds.Value--;return;}
+            if(WarmupSeconds.Value>0){if(Time.time>=nextWarmupAt){WarmupSeconds.Value--;nextWarmupAt=Time.time+1f;}return;}
             if(WinningTeam.Value!=byte.MaxValue)return;
             foreach(NetworkClient client in NetworkManager.Singleton.ConnectedClientsList)
             {
