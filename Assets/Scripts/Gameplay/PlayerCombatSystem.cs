@@ -201,8 +201,9 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void ReloadRequestRpc()
         {
-            if (!IsServer || !IsSpawned || IsReloading.Value || Time.time < nextReloadRequestTime) return;
+            if (!IsServer || !IsSpawned || Time.time < nextReloadRequestTime) return;
             nextReloadRequestTime = Time.time + 0.20f;
+            if (IsReloading.Value) return;
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
             CharacterController playerController = GetComponent<CharacterController>();
             if (health == null || health.IsEliminated.Value || playerController == null || !playerController.enabled) return;
