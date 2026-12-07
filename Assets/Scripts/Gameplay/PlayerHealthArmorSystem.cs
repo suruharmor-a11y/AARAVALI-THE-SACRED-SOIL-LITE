@@ -53,6 +53,17 @@ namespace Aaravali.Lite.Gameplay
             }
         }
 
+        public void RespawnServer()
+        {
+            if (!IsServer || !IsSpawned) return;
+            Health.Value = maximumHealth;
+            Armor.Value = 0;
+            damageContributors.Clear();
+            IsEliminated.Value = false;
+            PlayerStateSync state = GetComponent<PlayerStateSync>();
+            if (state != null) state.SetAlive(true);
+        }
+
         public void AddArmorServer(int amount)
         {
             if (IsServer && !IsEliminated.Value && amount > 0)
