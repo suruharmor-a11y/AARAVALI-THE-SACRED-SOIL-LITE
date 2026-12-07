@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+using Aaravali.Lite.Gameplay;
 
 namespace Aaravali.Lite.Network
 {
@@ -28,13 +29,16 @@ namespace Aaravali.Lite.Network
             NetworkManager manager = NetworkManager.Singleton;
             if (!IsServer || manager == null) return;
 
-            var counts = new int[SquadCount];
+            AaravaliGameMode mode = GameModeRules.SelectedMode;
+            int teamSize = GameModeRules.TeamSize(mode);
+            int teamCount = GameModeRules.MaximumTeams(mode);
+            var counts = new int[teamCount];
             var rejectedClients = new List<ulong>();
             foreach (NetworkClient client in manager.ConnectedClientsList)
             {
                 SquadAssignmentSystem assignment = client.PlayerObject != null
                     ? client.PlayerObject.GetComponent<SquadAssignmentSystem>() : null;
-                if (assignment != null && assignment.SquadId.Value < SquadCount)
+                if (assignment != null && assignment.SquadId.Value < teamCount)
                     counts[assignment.SquadId.Value]++;
             }
 
@@ -47,7 +51,7 @@ namespace Aaravali.Lite.Network
                 int squad = -1;
                 for (int i = 0; i < SquadCount; i++)
                 {
-                    if (counts[i] < PlayersPerSquad) { squad = i; break; }
+                    if (counts[i] < teamSize) { squad = i; break; }
                 }
                 if (squad < 0)
                 {
