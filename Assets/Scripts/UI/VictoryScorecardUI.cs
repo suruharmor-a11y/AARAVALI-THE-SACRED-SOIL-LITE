@@ -34,6 +34,7 @@ namespace Aaravali.Lite.UI
         private void Start()
         {
             BuildUi();
+            TMP_Settings.LoadDefaultSettings();
             sun = RenderSettings.sun != null ? RenderSettings.sun : FindFirstObjectByType<Light>();
             if (sun != null) { RenderSettings.sun = sun; originalSunColor = sun.color; originalSunIntensity = sun.intensity; }
         }
@@ -51,7 +52,7 @@ namespace Aaravali.Lite.UI
         {
             sequenceRunning = true;
             bool localWon = IsLocalWinningTeam(match);
-            if (!localWon) { sequenceRunning = false; yield break; }
+            if (!localWon) { shown = true; sequenceRunning = false; yield break; }
             bannerRoot.SetActive(true);
             bannerText.text = "अरावली के सच्चे रक्षक — विजय!\nGUARDIANS OF THE SACRED SOIL — VICTORY!";
             if (sun != null) { sun.color = new Color(1f, 0.78f, 0.32f); sun.intensity = Mathf.Max(originalSunIntensity, 1.35f); }
@@ -153,10 +154,10 @@ namespace Aaravali.Lite.UI
         private void PlayAgain() { LoadNetworkScene("03_BattleRoyale_Aravalli"); }
         private void LoadNetworkScene(string scene)
         {
-            NetworkManager manager = NetworkManager.Singleton;
-            if (manager == null || !manager.IsHost || manager.SceneManager == null) { statusText.text = "Only the room host can change the shared match scene."; return; }
-            SceneEventProgressStatus result = manager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
-            statusText.text = result == SceneEventProgressStatus.Started ? "Loading " + scene + "..." : "Scene transition failed: " + result;
+            MatchStateManager match = FindFirstObjectByType<MatchStateManager>();
+            if (match == null) { statusText.text = "Match transition service is unavailable."; return; }
+            match.RequestPostMatchScene(scene);
+            statusText.text = "Requesting shared scene transition...";
         }
         private void ShareCard()
         {
