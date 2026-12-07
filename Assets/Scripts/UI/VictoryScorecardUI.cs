@@ -37,8 +37,8 @@ namespace Aaravali.Lite.UI
             return;
 #endif
             if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer && !NetworkManager.Singleton.IsClient) return;
-            BuildUi();
             TMP_Settings.LoadDefaultSettings();
+            BuildUi();
             sun = RenderSettings.sun != null ? RenderSettings.sun : FindFirstObjectByType<Light>();
             if (sun != null) { RenderSettings.sun = sun; originalSunColor = sun.color; originalSunIntensity = sun.intensity; }
         }
