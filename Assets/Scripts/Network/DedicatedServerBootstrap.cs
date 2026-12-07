@@ -1,5 +1,6 @@
 using UnityEngine;
 #if UNITY_SERVER
+using Aaravali.Lite.Gameplay;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -34,6 +35,7 @@ namespace Aaravali.Lite.Network
         private bool startupInProgress;
         private bool serverStartInProgress;
         private bool expectedMatchPlayersLoaded;
+        private bool serverMatchModeSet;
         private readonly HashSet<ulong> reservedClientIds = new();
         private readonly HashSet<string> expectedPlayerIds = new(StringComparer.Ordinal);
         private readonly HashSet<string> admittedPlayerIds = new(StringComparer.Ordinal);
@@ -165,7 +167,8 @@ namespace Aaravali.Lite.Network
             }
 
             if (payload == null || string.IsNullOrWhiteSpace(payload.playerId) ||
-                string.IsNullOrWhiteSpace(payload.accessToken) ||
+                string.IsNullOrWhiteSpace(payload.accessToken) || string.IsNullOrWhiteSpace(payload.gameMode) ||
+                string.IsNullOrWhiteSpace(payload.queueName) ||
                 !TryValidatePlayerToken(payload.accessToken, payload.playerId))
             {
                 response.Reason = "AARAVALI player authentication failed.";
@@ -191,7 +194,7 @@ namespace Aaravali.Lite.Network
             pendingPlayerIds.Add(playerId);
             pendingPlayerIdsByClientId[request.ClientNetworkId] = playerId;
             response.Pending = true;
-            _ = CompleteConnectionApprovalAsync(request.ClientNetworkId, response, playerId, payload.accessToken);
+            _ = CompleteConnectionApprovalAsync(request.ClientNetworkId, response, playerId, payload.accessToken, payload.gameMode, payload.queueName);
         }
 
         private void HandleClientDisconnected(ulong clientId)
@@ -210,7 +213,7 @@ namespace Aaravali.Lite.Network
         }
 
         private async Task CompleteConnectionApprovalAsync(ulong clientId,
-            NetworkManager.ConnectionApprovalResponse response, string playerId, string token)
+            NetworkManager.ConnectionApprovalResponse response, string playerId, string token, string gameMode, string queueName)
         {
             bool authenticated = false;
             try
@@ -236,6 +239,34 @@ namespace Aaravali.Lite.Network
                 response.Reason = "Unity Authentication could not verify this player.";
                 response.Pending = false;
                 return;
+            }
+
+            if (!GameModeRules.TryParse(gameMode, out AaravaliGameMode requestedMode) ||
+                string.IsNullOrWhiteSpace(GameModeRules.MatchmakerQueueName(requestedMode)) ||
+                !string.Equals(GameModeRules.MatchmakerQueueName(requestedMode), queueName, StringComparison.Ordinal))
+            {
+                reservedClientIds.Remove(clientId);
+                response.Approved = false;
+                response.CreatePlayerObject = false;
+                response.Reason = "The selected game mode does not match an allowed dedicated Matchmaker queue.";
+                response.Pending = false;
+                return;
+            }
+            if (serverMatchModeSet && GameModeRules.SelectedMode != requestedMode)
+            {
+                reservedClientIds.Remove(clientId);
+                response.Approved = false;
+                response.CreatePlayerObject = false;
+                response.Reason = "All players in this allocation must use the same game mode.";
+                response.Pending = false;
+                return;
+            }
+            if (!serverMatchModeSet)
+            {
+                GameModeRules.SelectedMode = requestedMode;
+                MatchStateManager match = FindFirstObjectByType<MatchStateManager>();
+                if (match != null) match.SetGameModeServer(requestedMode);
+                serverMatchModeSet = true;
             }
 
             admittedPlayerIds.Add(playerId);
@@ -289,6 +320,8 @@ namespace Aaravali.Lite.Network
         {
             public string playerId;
             public string accessToken;
+            public string gameMode;
+            public string queueName;
         }
         [Serializable] public sealed class PlayerAuthUserResponse
         {
@@ -455,6 +488,7 @@ namespace Aaravali.Lite.Network
             if (serverStarted || serverStartInProgress || networkManager == null)
                 return;
             serverStartInProgress = true;
+            serverMatchModeSet = false;
             try
             {
                 // Matchmaker payload is server-to-server allocation data. Only its player
@@ -496,6 +530,7 @@ namespace Aaravali.Lite.Network
                 if (networkManager != null && networkManager.IsListening)
                     networkManager.Shutdown();
                 serverStarted = false;
+                serverMatchModeSet = false;
                 reservedClientIds.Clear();
                 expectedPlayerIds.Clear();
                 expectedMatchPlayersLoaded = false;
