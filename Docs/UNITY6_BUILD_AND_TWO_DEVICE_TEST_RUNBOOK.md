@@ -118,3 +118,13 @@ Run only after a valid APK exists and the Unity Services project is configured.
 - Post-match Lobby/Replay transitions are requested by clients but executed and allowlisted on the server. Share Victory Card currently copies a share-ready text card to the system clipboard.
 - Relay-hosted rooms remain limited to 16 players; the 60-player Solo/Duo/Squad capacity applies to the dedicated-server configuration. The four TDM arenas and custom 1v1/2v2 are intended for private host/Relay/LAN rooms unless their own dedicated Matchmaker queues are configured.
 - The Mewari/Bhili, Hindi, English, Gujarati and Marathi choices currently persist the player's language preference; complete translated text tables are a separate localization content task. Outfit selection updates the lobby character preview preference and preview colors; production character clothing assets remain art work.
+
+
+### Dedicated Matchmaker mode queues
+
+The main menu lets the player select Solo, Duo or Squad before searching. The client creates tickets in:
+- `AARAVALI_BR_SOLO_60`
+- `AARAVALI_BR_DUO_60`
+- `AARAVALI_BR_60` (existing Squad queue)
+
+Create the two new Solo and Duo queues in the same Unity Matchmaker environment and point them to the existing 60-player dedicated-server fleet/build. The client sends the selected mode and queue in its DTLS-protected connection payload; after Unity Authentication verifies the player, the dedicated server validates the mode/queue mapping and requires every admitted player in that allocation to use the same mode before player spawning. The server then applies the corresponding team size and spawn allocation. Custom 1v1, Custom 2v2 and 4v4 TDM remain private Relay/LAN room modes.
