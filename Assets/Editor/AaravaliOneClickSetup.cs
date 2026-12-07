@@ -180,8 +180,8 @@ namespace Aaravali.Lite.Editor
             RequireSceneObject<BattleRoyaleZoneController>("safe zone");
 
             MissionObjectiveController[] objectives = Object.FindObjectsByType<MissionObjectiveController>(FindObjectsSortMode.None);
-            if (objectives.Length < 3)
-                throw new System.InvalidOperationException("The three Jal, Zameen and Jungle mission sites were not generated.");
+            if (objectives.Length < 4)
+                throw new System.InvalidOperationException("The four Jal, Zameen, Jungle and Wildlife mission sites were not generated.");
             foreach (MissionObjectiveController objective in objectives)
                 Require<NetworkObject>(objective.gameObject, "mission objective " + objective.name);
 
