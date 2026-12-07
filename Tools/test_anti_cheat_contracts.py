@@ -30,6 +30,12 @@ class AntiCheatContractTests(unittest.TestCase):
         self.assertIn("collected.Value = true", loot)
         self.assertIn("NetworkVariableWritePermission.Server", loot)
 
+    def test_scene_builder_generates_fourth_wildlife_protection_objective(self):
+        builder = read("Assets/Editor/AaravaliWorldBuilder.cs")
+        validator = read("Assets/Editor/AaravaliProjectValidator.cs")
+        self.assertIn('"WILDLIFE • PROTECTION", "WILDLIFE"', builder)
+        self.assertIn("objectives.Length < 4", validator)
+
     def test_environmental_objective_awards_server_stewardship_to_controlling_squad(self):
         objective = read("Assets/Scripts/Gameplay/MissionObjectiveController.cs")
         state = read("Assets/Scripts/Network/PlayerStateSync.cs")
