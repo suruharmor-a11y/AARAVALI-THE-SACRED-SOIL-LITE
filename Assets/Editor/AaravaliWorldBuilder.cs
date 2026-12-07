@@ -517,9 +517,11 @@ namespace Aaravali.Lite.Editor
             Material jal = CreateMaterial("Mission_Jal_Marker", new Color(0.12f, 0.58f, 0.82f));
             Material zameen = CreateMaterial("Mission_Zameen_Marker", new Color(0.78f, 0.55f, 0.22f));
             Material jungle = CreateMaterial("Mission_Jungle_Marker", new Color(0.22f, 0.58f, 0.28f));
+            Material wildlife = CreateMaterial("Mission_Wildlife_Marker", new Color(0.66f, 0.48f, 0.30f));
             CreateMissionObjective(missionRoot, "JAL • WATER PROTECT", "JAL", new Vector3(220f, 0f, 410f), jal);
             CreateMissionObjective(missionRoot, "ZAMEEN • HERITAGE", "ZAMEEN", new Vector3(710f, 0f, 600f), zameen);
             CreateMissionObjective(missionRoot, "JUNGLE • HABITAT", "JUNGLE", new Vector3(420f, 0f, 350f), jungle);
+            CreateMissionObjective(missionRoot, "WILDLIFE • PROTECTION", "WILDLIFE", new Vector3(455f, 0f, 370f), wildlife);
         }
 
         private static void CreateMissionObjective(Transform parent, string objectName, string objectiveName,
