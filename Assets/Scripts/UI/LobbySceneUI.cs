@@ -18,12 +18,16 @@ namespace Aaravali.Lite.UI
 
         private RoomRelayManager relay;
         private DirectIpConnectionManager directIp;
+        private NetworkManager subscribedManager;
         private bool busy;
 
         private void Start()
         {
             relay = FindFirstObjectByType<RoomRelayManager>();
             directIp = FindFirstObjectByType<DirectIpConnectionManager>();
+            subscribedManager = NetworkManager.Singleton;
+            if (subscribedManager != null)
+                subscribedManager.OnClientDisconnectCallback += HandleClientDisconnected;
             if (relay != null) relay.StatusChanged += HandleStatus;
             if (directIp != null) directIp.StatusChanged += HandleStatus;
             if (startBattleButton != null) startBattleButton.onClick.AddListener(StartBattleClicked);
@@ -35,6 +39,8 @@ namespace Aaravali.Lite.UI
         {
             if (relay != null) relay.StatusChanged -= HandleStatus;
             if (directIp != null) directIp.StatusChanged -= HandleStatus;
+            if (subscribedManager != null)
+                subscribedManager.OnClientDisconnectCallback -= HandleClientDisconnected;
             if (startBattleButton != null) startBattleButton.onClick.RemoveListener(StartBattleClicked);
             if (leaveButton != null) leaveButton.onClick.RemoveListener(LeaveClicked);
         }
@@ -119,6 +125,17 @@ namespace Aaravali.Lite.UI
             {
                 busy = false;
             }
+        }
+
+        private void HandleClientDisconnected(ulong clientId)
+        {
+            if (subscribedManager == null || subscribedManager.IsServer ||
+                clientId != subscribedManager.LocalClientId)
+                return;
+
+            if (statusLabel != null)
+                statusLabel.text = "HOST DISCONNECTED. RETURNING TO MAIN MENU...";
+            SceneManager.LoadScene("01_MainMenu", LoadSceneMode.Single);
         }
 
         private void HandleStatus(string message)
