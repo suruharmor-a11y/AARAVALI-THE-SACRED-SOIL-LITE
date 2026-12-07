@@ -181,6 +181,18 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn('FindProperty("squadLabel")', builder)
         self.assertIn('FindProperty("placementLabel")', builder)
 
+    def test_dedicated_match_start_uses_validated_allocation_roster_size(self):
+        match = source("Assets/Scripts/Gameplay/MatchStateManager.cs")
+        server = source("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
+        self.assertIn("ConfigureMinimumPlayersForServer(int expectedPlayers)", match)
+        self.assertIn("Mathf.Clamp(expectedPlayers, 2, SquadAssignmentSystem.MaximumPlayers)", match)
+        self.assertIn("matchState.ConfigureMinimumPlayersForServer(expectedPlayerIds.Count)", server)
+        self.assertIn("await LoadExpectedMatchPlayersAsync(config.AllocationId)", server)
+        self.assertLess(server.index("await LoadExpectedMatchPlayersAsync(config.AllocationId)"),
+                        server.index("matchState.ConfigureMinimumPlayersForServer(expectedPlayerIds.Count)"))
+        self.assertLess(server.index("matchState.ConfigureMinimumPlayersForServer(expectedPlayerIds.Count)"),
+                        server.index("networkManager.StartServer()"))
+
     def test_match_and_safe_zone_configuration_is_bounded_server_side(self):
         match = source("Assets/Scripts/Gameplay/MatchStateManager.cs")
         zone = source("Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs")
