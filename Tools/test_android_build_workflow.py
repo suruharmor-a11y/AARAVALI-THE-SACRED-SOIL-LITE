@@ -70,6 +70,15 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("BuildTarget.StandaloneLinux64", method)
         self.assertIn("StandaloneBuildSubtarget.Server", method)
 
+    def test_server_interaction_line_of_sight_ignores_player_self_colliders(self):
+        helper = (ROOT / "Assets/Scripts/Gameplay/ServerLineOfSight.cs").read_text(encoding="utf-8")
+        for gameplay_file in ["WorldLootPickup.cs", "NetworkDoorInteractable.cs", "NetworkVehicleController.cs"]:
+            source = (ROOT / "Assets/Scripts/Gameplay" / gameplay_file).read_text(encoding="utf-8")
+            self.assertIn("ServerLineOfSight.HasClearPath", source)
+        self.assertIn("hitTransform.IsChildOf(observer)", helper)
+        self.assertIn("hitTransform.IsChildOf(target)", helper)
+        self.assertIn("candidate.distance < nearestDistance", helper)
+
     def test_combat_raycast_skips_shooters_own_colliders_and_uses_nearest_hit(self):
         combat = (ROOT / "Assets/Scripts/Gameplay/PlayerCombatSystem.cs").read_text(encoding="utf-8")
         self.assertIn("Physics.RaycastNonAlloc(origin, direction, combatHitBuffer", combat)
