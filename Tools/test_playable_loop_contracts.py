@@ -7,7 +7,7 @@ def read(p): return (ROOT/p).read_text(encoding="utf-8")
 class PlayableLoopTests(unittest.TestCase):
     def test_victory_banner_slow_motion_and_scorecard_buttons(self):
         c=read("Assets/Scripts/UI/VictoryScorecardUI.cs")
-        for s in ["अरावली के सच्चे रक्षक","Time.timeScale = 0.45f","WaitForSecondsRealtime","Continue_Lobby","Play_Again","Share_Victory","DamageDealt","SurvivalSeconds","Assists","StewardshipScore","PlayerLevel"]:
+        for s in ["अरावली के सच्चे रक्षक","Time.timeScale = 0.45f","Time.unscaledDeltaTime","Continue_Lobby","Play_Again","Share_Victory","DamageDealt","SurvivalSeconds","Assists","StewardshipScore","PlayerLevel"]:
             self.assertIn(s,c)
     def test_player_stats_are_server_write_only_and_assists_are_tracked(self):
         c=read("Assets/Scripts/Network/PlayerStateSync.cs")
