@@ -148,6 +148,24 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("BuildPipeline.BuildPlayer", code)
         self.assertIn("DEVELOPMENT APK", code)
 
+    def test_hud_shows_local_squad_and_elimination_placement(self):
+        hud = source("Assets/Scripts/UI/BattleRoyaleHUD.cs")
+        builder = source("Assets/Editor/AaravaliGameplayUIBuilder.cs")
+        self.assertIn("squadAssignment.SquadId.Value + 1", hud)
+        self.assertIn("playerState.Placement.Value", hud)
+        self.assertIn('FindProperty("squadLabel")', builder)
+        self.assertIn('FindProperty("placementLabel")', builder)
+
+    def test_match_and_safe_zone_configuration_is_bounded_server_side(self):
+        match = source("Assets/Scripts/Gameplay/MatchStateManager.cs")
+        zone = source("Assets/Scripts/Gameplay/BattleRoyaleZoneController.cs")
+        self.assertIn("Mathf.Clamp(minimumPlayers, 2, SquadAssignmentSystem.MaximumPlayers)", match)
+        self.assertIn("Mathf.Clamp(countdownSeconds, 3, 120)", match)
+        self.assertIn("Mathf.Clamp(initialRadius, 20f, 1000f)", zone)
+        self.assertIn("Mathf.Clamp(finalRadius, 1f, initialRadius)", zone)
+        self.assertIn("Mathf.Clamp(shrinkDuration, 30f, 3600f)", zone)
+        self.assertIn("Mathf.Clamp(damagePerSecond, 0f, 100f)", zone)
+
     def test_tactical_minimap_tracks_local_player_and_replicated_objectives(self):
         code = source("Assets/Scripts/UI/BattleRoyaleMinimap.cs")
         self.assertIn("NetworkManager.Singleton.LocalClient.PlayerObject", code)
