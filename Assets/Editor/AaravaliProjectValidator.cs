@@ -20,6 +20,25 @@ namespace Aaravali.Lite.Editor
         {
             var errors = new List<string>();
             var warnings = new List<string>();
+            string sceneName = SceneManager.GetActiveScene().name;
+
+            // The Lobby intentionally relies on the persistent NetworkManager from the
+            // Main Menu at runtime. It must not be reported as broken when opened alone
+            // in the Editor, where that persistent runtime root does not exist.
+            if (sceneName == "02_Lobby")
+            {
+                ValidateLobbyScene(errors, warnings);
+                ShowValidationReport(sceneName, errors, warnings);
+                return;
+            }
+
+            if (sceneName == "01_MainMenu")
+            {
+                ValidateMainMenuScene(errors, warnings);
+                ShowValidationReport(sceneName, errors, warnings);
+                return;
+            }
+
             NetworkManager manager = Object.FindFirstObjectByType<NetworkManager>();
 
             if (manager == null)
@@ -153,7 +172,85 @@ namespace Aaravali.Lite.Editor
                     warnings.Add("Battle Royale minimap is missing; rebuild the gameplay HUD.");
             }
 
-            string sceneName = SceneManager.GetActiveScene().name;
+            ShowValidationReport(sceneName, errors, warnings);
+        }
+
+        private static void ValidateMainMenuScene(List<string> errors, List<string> warnings)
+        {
+            if (Object.FindFirstObjectByType<Canvas>() == null)
+                errors.Add("Main Menu Canvas is missing.");
+            if (Object.FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
+                errors.Add("Main Menu EventSystem is missing.");
+
+            NetworkManager manager = Object.FindFirstObjectByType<NetworkManager>();
+            if (manager == null)
+                errors.Add("Main Menu NetworkManager is missing.");
+            else
+            {
+                if (manager.GetComponent<UnityTransport>() == null)
+                    errors.Add("Main Menu NetworkManager is missing UnityTransport.");
+                if (manager.NetworkConfig == null || manager.NetworkConfig.PlayerPrefab == null)
+                    errors.Add("Main Menu NetworkConfig.PlayerPrefab is not assigned.");
+                else if (manager.NetworkConfig.PlayerPrefab.GetComponent<NetworkObject>() == null)
+                    errors.Add("Main Menu player prefab is missing NetworkObject.");
+            }
+
+            if (Object.FindFirstObjectByType<UnityServicesBootstrap>() == null)
+                errors.Add("Main Menu UnityServicesBootstrap is missing.");
+            if (Object.FindFirstObjectByType<RoomRelayManager>() == null)
+                errors.Add("Main Menu RoomRelayManager is missing.");
+            if (Object.FindFirstObjectByType<DirectIpConnectionManager>() == null)
+                errors.Add("Main Menu DirectIpConnectionManager is missing.");
+            if (Object.FindFirstObjectByType<MatchmakerClient>() == null)
+                warnings.Add("MatchmakerClient is missing; dedicated matchmaking is unavailable.");
+
+            OnlineLobbyUI controller = Object.FindFirstObjectByType<OnlineLobbyUI>();
+            if (controller == null)
+                errors.Add("Main Menu OnlineLobbyUI is missing.");
+            else
+            {
+                foreach (string field in new[] { "displayNameInput", "lobbyCodeInput",
+                    "directIpAddressInput", "directIpPortInput", "statusLabel", "createButton",
+                    "quickJoinButton", "joinCodeButton", "leaveButton", "matchmakeButton",
+                    "cancelMatchmakingButton", "directIpHostButton", "directIpJoinButton" })
+                    ValidateSerializedReference(controller, field, errors);
+            }
+
+            if (Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).Length < 8)
+                errors.Add("Main Menu is missing one or more Relay/direct-IP buttons.");
+        }
+
+        private static void ValidateLobbyScene(List<string> errors, List<string> warnings)
+        {
+            if (Object.FindFirstObjectByType<Canvas>() == null)
+                errors.Add("Lobby Canvas is missing.");
+            if (Object.FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
+                errors.Add("Lobby EventSystem is missing.");
+
+            LobbySceneUI controller = Object.FindFirstObjectByType<LobbySceneUI>();
+            if (controller == null)
+                errors.Add("LobbySceneUI is missing.");
+            else
+            {
+                foreach (string field in new[] { "titleLabel", "statusLabel", "startBattleButton", "leaveButton" })
+                    ValidateSerializedReference(controller, field, errors);
+            }
+
+            if (Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).Length < 2)
+                errors.Add("Lobby Start Battle/Leave buttons are missing.");
+            if (Object.FindFirstObjectByType<NetworkManager>() != null)
+                warnings.Add("A NetworkManager is authored in the Lobby scene; the intended design uses the persistent Main Menu root.");
+        }
+
+        private static void ValidateSerializedReference(Object target, string field, List<string> errors)
+        {
+            SerializedProperty property = new SerializedObject(target).FindProperty(field);
+            if (property == null || property.objectReferenceValue == null)
+                errors.Add(target.GetType().Name + " has an unassigned reference: " + field);
+        }
+
+        private static void ShowValidationReport(string sceneName, List<string> errors, List<string> warnings)
+        {
             string report = $"Scene: {sceneName}\nErrors: {errors.Count}\nWarnings: {warnings.Count}";
             foreach (string error in errors) Debug.LogError("[Aaravali Validator] " + error);
             foreach (string warning in warnings) Debug.LogWarning("[Aaravali Validator] " + warning);
