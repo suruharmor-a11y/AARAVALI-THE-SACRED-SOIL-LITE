@@ -81,6 +81,15 @@ namespace Aaravali.Lite.UI
             HandleStatus("Selected " + GameModeRules.DisplayName(GameModeRules.SelectedMode) + ". Host starts when players are ready.");
         }
 
+        public void SelectArena(int value)
+        {
+            if (value < 0 || value > 3) return;
+            NetworkManager manager = NetworkManager.Singleton;
+            if (manager != null && manager.IsListening && !manager.IsHost) { HandleStatus("Only the host can choose the arena."); return; }
+            PlayerPrefs.SetInt("AARAVALI_ARENA", value); PlayerPrefs.Save();
+            HandleStatus("Arena selected: " + GameModeRules.ArenaSceneName(value));
+        }
+
         public void SelectOutfit(int value)
         {
             string outfit = value == 0 ? "MEWARI / BHIL TRADITIONAL" : "MODERN TACTICAL GEAR";
@@ -132,10 +141,10 @@ namespace Aaravali.Lite.UI
             try
             {
                 if (relay != null && relay.IsLobbyHost && relay.CurrentLobby != null)
-                    await relay.StartBattleFromLobbyAsync();
+                    await relay.StartBattleFromLobbyAsync(mode == AaravaliGameMode.TeamDeathmatch4v4 ? GameModeRules.ArenaSceneName(PlayerPrefs.GetInt("AARAVALI_ARENA", 0)) : "03_BattleRoyale_Aravalli");
                 else
                 {
-                    string target = mode == AaravaliGameMode.TeamDeathmatch4v4 ? "04_Arena_Kumbhalgarh" : "03_BattleRoyale_Aravalli";
+                    string target = mode == AaravaliGameMode.TeamDeathmatch4v4 ? GameModeRules.ArenaSceneName(PlayerPrefs.GetInt("AARAVALI_ARENA", 0)) : "03_BattleRoyale_Aravalli";
                     SceneEventProgressStatus result = manager.SceneManager.LoadScene(target, LoadSceneMode.Single);
                     if (result != SceneEventProgressStatus.Started) HandleStatus("Scene load failed: " + result);
                     else HandleStatus("Starting " + GameModeRules.DisplayName(mode) + "...");
