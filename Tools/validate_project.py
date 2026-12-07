@@ -62,6 +62,7 @@ required_scripts = [
     "Assets/Scripts/Gameplay/BattleRoyaleZoneVisual.cs",
     "Assets/Scripts/Gameplay/PlayerCombatSystem.cs",
     "Assets/Scripts/Gameplay/NetworkPlayerMovement.cs",
+    "Assets/Scripts/Gameplay/ServerAntiCheatPolicy.cs",
     "Assets/Scripts/Gameplay/ThirdPersonCameraRig.cs",
     "Assets/Scripts/Gameplay/AimSensitivitySettings.cs",
     "Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs",
