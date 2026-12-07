@@ -24,6 +24,13 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("GenerateAndSaveLiteScenesForBuild()", setup)
         self.assertIn("Assets/Generated/AaravaliPlayer.prefab", setup)
 
+    def test_battle_scene_has_dedicated_server_bootstrap_and_duplicate_guard_runs_early(self):
+        setup = (ROOT / "Assets/Editor/AaravaliOneClickSetup.cs").read_text(encoding="utf-8")
+        persistence = (ROOT / "Assets/Scripts/Network/NetworkRootPersistence.cs").read_text(encoding="utf-8")
+        self.assertIn("AaravaliWorldBuilder.EnsureNetworkingBootstrap()", setup)
+        self.assertIn("DefaultExecutionOrder(-10000)", persistence)
+        self.assertIn("Destroy(gameObject)", persistence)
+
     def test_android_build_fails_closed_without_unity_license(self):
         workflow = (ROOT / ".github/workflows/unity-android-build.yml").read_text(encoding="utf-8")
         self.assertIn("secrets.UNITY_LICENSE", workflow)
