@@ -424,6 +424,18 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("capacity - 1", code)
 
 
+    def test_mobile_performance_profile_adapts_to_device_memory(self):
+        code = source("Assets/Scripts/Gameplay/MobilePerformanceBootstrap.cs")
+        self.assertIn("SystemInfo.systemMemorySize", code)
+        self.assertIn("Application.targetFrameRate = 30", code)
+        self.assertIn("Application.targetFrameRate = 45", code)
+        self.assertIn("Application.targetFrameRate = 60", code)
+        self.assertIn("Application.lowMemory += HandleLowMemory", code)
+        self.assertIn("QualitySettings.shadowDistance", code)
+        builder = source("Assets/Editor/AaravaliWorldBuilder.cs")
+        self.assertIn("GetComponent<MobilePerformanceBootstrap>()", builder)
+        self.assertIn("AddComponent<MobilePerformanceBootstrap>", builder)
+
     def test_server_clamps_owner_peek_stance_input(self):
         code = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
         self.assertIn("peekDirection = (sbyte)Mathf.Clamp(peek, -1, 1)", code)
