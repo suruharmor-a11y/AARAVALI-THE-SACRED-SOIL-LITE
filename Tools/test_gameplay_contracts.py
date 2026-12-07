@@ -135,7 +135,7 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("rpcParams.Receive.SenderClientId", code)
         self.assertIn("Vector3.Distance", code)
         self.assertIn("playerHealth.IsEliminated.Value", code)
-        self.assertIn("Physics.Raycast", code)
+        self.assertIn("ServerLineOfSight.HasClearPath", code)
         self.assertIn("NetworkObject.Despawn(true)", code)
 
     def test_hud_reads_replicated_match_and_player_state(self):
@@ -511,7 +511,7 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("rpcParams.Receive.SenderClientId", code)
         self.assertIn("interactionRange", code)
         self.assertIn("health.IsEliminated.Value", code)
-        self.assertIn("Physics.Raycast", code)
+        self.assertIn("ServerLineOfSight.HasClearPath", code)
         self.assertIn("IsOpen.Value = !IsOpen.Value", code)
 
     def test_replicated_player_kill_placement_and_team_values_are_bounded(self):
@@ -617,11 +617,16 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("health.IsEliminated.Value", code)
         self.assertIn("PlayerHealthArmorSystem health", code)
 
+    def test_server_line_of_sight_fails_closed_when_nonalloc_buffer_is_full(self):
+        helper = source("Assets/Scripts/Gameplay/ServerLineOfSight.cs")
+        self.assertIn("RaycastHit[] Hits = new RaycastHit[64]", helper)
+        self.assertIn("if (hitCount >= Hits.Length) return false", helper)
+
     def test_vehicle_entry_is_rate_limited_and_requires_line_of_sight(self):
         code = source("Assets/Scripts/Gameplay/NetworkVehicleController.cs")
         self.assertIn("EnterRequestCooldown", code)
         self.assertIn("nextEntryRequestAt", code)
-        self.assertIn("Physics.Raycast", code)
+        self.assertIn("ServerLineOfSight.HasClearPath", code)
         self.assertIn("MatchPhase.InProgress", code)
         self.assertIn("health.IsEliminated.Value", code)
 
@@ -690,10 +695,13 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("occupantHealth.ApplyDamageServer(35)", vehicle)
         self.assertIn("vehicleTarget.ApplyDamageServer", combat)
 
-    def test_loot_line_of_sight_allows_own_pickup_collider_only(self):
-        loot = source("Assets/Scripts/Gameplay/WorldLootPickup.cs")
-        self.assertIn("obstruction.collider.GetComponentInParent<WorldLootPickup>() != this", loot)
-        self.assertIn("QueryTriggerInteraction.Ignore", loot)
+    def test_interaction_line_of_sight_ignores_observer_colliders_and_checks_nearest_hit(self):
+        helper = source("Assets/Scripts/Gameplay/ServerLineOfSight.cs")
+        for relative in ["WorldLootPickup.cs", "NetworkDoorInteractable.cs", "NetworkVehicleController.cs"]:
+            self.assertIn("ServerLineOfSight.HasClearPath", source("Assets/Scripts/Gameplay/" + relative))
+        self.assertIn("hitTransform.IsChildOf(observer)", helper)
+        self.assertIn("nearestTransform == target || nearestTransform.IsChildOf(target)", helper)
+        self.assertIn("QueryTriggerInteraction.Ignore", helper)
 
 
     def test_eliminated_players_cannot_move_or_drive_vehicles(self):
