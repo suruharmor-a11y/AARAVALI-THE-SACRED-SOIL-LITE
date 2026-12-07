@@ -32,6 +32,13 @@ namespace Aaravali.Lite.Gameplay
         {
             if (IsServer)
             {
+                initialRadius = Mathf.Clamp(initialRadius, 20f, 1000f);
+                finalRadius = Mathf.Clamp(finalRadius, 1f, initialRadius);
+                shrinkDuration = Mathf.Clamp(shrinkDuration, 30f, 3600f);
+                maximumCenterShift = Mathf.Clamp(maximumCenterShift, 0f, 250f);
+                damagePerSecond = Mathf.Clamp(damagePerSecond, 0f, 100f);
+                damageTickSeconds = Mathf.Clamp(damageTickSeconds, 0.1f, 5f);
+                radiusReplicationInterval = Mathf.Clamp(radiusReplicationInterval, 0.05f, 2f);
                 Radius.Value = initialRadius;
                 initialCenter = transform.position;
                 targetCenter = initialCenter;
