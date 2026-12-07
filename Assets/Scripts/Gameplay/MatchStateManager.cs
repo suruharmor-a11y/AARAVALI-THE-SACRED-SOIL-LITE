@@ -27,6 +27,7 @@ namespace Aaravali.Lite.Gameplay
         private readonly Dictionary<ulong, Action> eliminationHandlers = new();
         private readonly HashSet<ulong> eliminatedClients = new();
         private float nextTick;
+        private int initialAliveTeams;
 
         /// <summary>Sets the dedicated-server start threshold from the validated Matchmaker allocation roster.</summary>
         public void ConfigureMinimumPlayersForServer(int expectedPlayers)
@@ -173,6 +174,7 @@ namespace Aaravali.Lite.Gameplay
                 else
                 {
                     Phase.Value = MatchPhase.InProgress;
+                    initialAliveTeams = CountAliveTeams(manager);
                     var relayRoom = FindFirstObjectByType<RoomRelayManager>();
                     if (relayRoom != null) _ = relayRoom.SetMatchStartedAsync(true);
                 }
@@ -183,7 +185,7 @@ namespace Aaravali.Lite.Gameplay
 
             AlivePlayers.Value = CountAlivePlayers(manager);
             int aliveTeams = CountAliveTeams(manager);
-            if (AlivePlayers.Value <= 1 || aliveTeams <= 1)
+            if (AlivePlayers.Value <= 1 || (initialAliveTeams > 1 && aliveTeams <= 1))
             {
                 // A winner is the last surviving team; solo mode naturally has one player per team.
                 WinnerClientId.Value = aliveTeams == 1 ? FindLastSurvivor(manager) : ulong.MaxValue;
@@ -199,6 +201,23 @@ namespace Aaravali.Lite.Gameplay
                 var lobby = FindFirstObjectByType<RoomRelayManager>();
                 if (lobby != null) _ = lobby.SetMatchStartedAsync(false);
             }
+        }
+
+        public void RequestPostMatchScene(string sceneName)
+        {
+            if (IsSpawned) PostMatchSceneRequestRpc(sceneName);
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void PostMatchSceneRequestRpc(string sceneName)
+        {
+            if (!IsServer || Phase.Value != MatchPhase.Finished || NetworkManager.Singleton == null ||
+                NetworkManager.Singleton.SceneManager == null) return;
+            if (sceneName != "02_Lobby" && sceneName != "03_BattleRoyale_Aravalli") return;
+            if (!Application.CanStreamedLevelBeLoaded(sceneName)) return;
+            RoomRelayManager relay = FindFirstObjectByType<RoomRelayManager>();
+            if (relay != null) _ = relay.SetMatchStartedAsync(false);
+            NetworkManager.Singleton.SceneManager.LoadScene(sceneName, UnityEngine.SceneManagement.LoadSceneMode.Single);
         }
 
         private static int CountAlivePlayers(NetworkManager manager)
