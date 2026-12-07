@@ -147,6 +147,18 @@ namespace Aaravali.Lite.Network
                 manager.OnClientDisconnectCallback -= HandleClientDisconnected;
         }
 
+        public static string GetLocalIPv4Address()
+        {
+            try
+            {
+                foreach (IPAddress address in Dns.GetHostEntry(Dns.GetHostName()).AddressList)
+                    if (address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(address))
+                        return address.ToString();
+            }
+            catch (Exception exception) { Debug.LogWarning("Could not discover LAN IPv4 address: " + exception.Message); }
+            return string.Empty;
+        }
+
         private bool TryGetPort(string value, out ushort port)
         {
             int parsed = defaultPort;
