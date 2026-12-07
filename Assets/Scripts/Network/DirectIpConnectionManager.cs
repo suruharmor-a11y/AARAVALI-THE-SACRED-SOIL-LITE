@@ -32,6 +32,7 @@ namespace Aaravali.Lite.Network
 
             try
             {
+                transport.UseEncryption = false;
                 transport.SetConnectionData("0.0.0.0", port, "0.0.0.0");
                 if (!manager.StartHost())
                 {
@@ -77,6 +78,7 @@ namespace Aaravali.Lite.Network
 
             try
             {
+                transport.UseEncryption = false;
                 transport.SetConnectionData(parsed.ToString(), port);
                 if (!manager.StartClient())
                 {
