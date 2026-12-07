@@ -49,6 +49,21 @@ class PlayableLoopTests(unittest.TestCase):
             self.assertIn(s,builder)
         for s in ["StartBattleClicked","GameModeRules.MaximumPlayers","SelectArena","StartHost","StartClient"]:
             self.assertIn(s,controller)
+    def test_chittorgarh_arena_restricts_loadout_to_sniper_and_bow(self):
+        combat=read("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
+        hud=read("Assets/Scripts/UI/ArenaTdmHUD.cs")
+        self.assertIn('07_Arena_Chittorgarh', combat)
+        self.assertIn("index < 2", combat)
+        self.assertIn("sniperBowOnly", hud)
+
+    def test_post_match_scene_transition_is_server_validated(self):
+        match=read("Assets/Scripts/Gameplay/MatchStateManager.cs")
+        tdm=read("Assets/Scripts/Gameplay/ArenaTdmMatchController.cs")
+        self.assertIn("PostMatchSceneRequestRpc", match)
+        self.assertIn("RpcInvokePermission.Everyone", match)
+        self.assertIn('sceneName != "02_Lobby"', match)
+        self.assertIn("PostMatchSceneRequestRpc", tdm)
+
     def test_tdm_ui_selects_loadout_through_owner_server_rpc(self):
         ui=read("Assets/Scripts/UI/ArenaTdmHUD.cs")
         combat=read("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
