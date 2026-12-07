@@ -174,9 +174,6 @@ namespace Aaravali.Lite.Gameplay
             Vector3 beforeMove = transform.position;
             float frameDelta = Mathf.Clamp(Time.deltaTime, 0f, 0.1f);
             controller.Move((planar * stanceSpeed + Vector3.up * verticalVelocity) * frameDelta);
-            Vector3 displacement = transform.position - beforeMove;
-            Vector3 planarDisplacement = new Vector3(displacement.x, 0f, displacement.z);
-            float allowedPlanarDistance = Mathf.Min(moveSpeed * 1.5f, stanceSpeed) * frameDelta + MovementTolerance;
             if (!ServerAntiCheatPolicy.IsMovementWithinBudget(beforeMove, transform.position,
                 Mathf.Min(moveSpeed * 1.5f, stanceSpeed), MovementTolerance, frameDelta))
             {
