@@ -85,9 +85,7 @@ namespace Aaravali.Lite.Gameplay
             Vector3 eye = player.transform.position + Vector3.up * 1.35f;
             Vector3 vehicleTarget = transform.position + Vector3.up * 0.55f;
             Vector3 sight = vehicleTarget - eye;
-            if (Physics.Raycast(eye, sight.normalized, out RaycastHit obstruction,
-                    sight.magnitude, ~0, QueryTriggerInteraction.Ignore) &&
-                obstruction.collider.GetComponentInParent<NetworkVehicleController>() != this) return;
+            if (!ServerLineOfSight.HasClearPath(player.transform, eye, vehicleTarget, transform)) return;
 
             driverPlayer = player;
             DriverClientId.Value = sender;
