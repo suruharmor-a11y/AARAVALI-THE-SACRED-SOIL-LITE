@@ -500,6 +500,23 @@ class GameplayContractTests(unittest.TestCase):
         switch = code[code.index("private void SwitchWeaponRequestRpc"):code.index("public void AddReserveAmmoServer")]
         self.assertNotIn("nextAllowedShotByWeapon", switch)
 
+    def test_combat_and_door_rpc_rate_limits_run_before_expensive_validation(self):
+        combat = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
+        fire = combat[combat.index("private void FireRequestRpc"):combat.index("private void ReloadRequestRpc")]
+        reload = combat[combat.index("private void ReloadRequestRpc"):combat.index("private void SwitchWeaponRequestRpc")]
+        switch = combat[combat.index("private void SwitchWeaponRequestRpc"):combat.index("public void AddReserveAmmoServer")]
+        door = source("Assets/Scripts/Gameplay/NetworkDoorInteractable.cs")
+        toggle = door[door.index("private void ToggleRequestRpc"):door.index("private void Update")]
+        self.assertLess(fire.index("nextFireRpcAt ="), fire.index("IsReloading.Value"))
+        self.assertLess(reload.index("nextReloadRequestTime ="), reload.index("IsReloading.Value"))
+        self.assertLess(switch.index("nextWeaponSwitchTime ="), switch.index("IsReloading.Value"))
+        self.assertLess(toggle.index("nextInteractionAt[senderId] ="), toggle.index("ConnectedClients.TryGetValue"))
+
+    def test_wildlife_does_not_flee_from_eliminated_players(self):
+        code = source("Assets/Scripts/Gameplay/WildlifeHabitatAgent.cs")
+        self.assertIn("health.IsEliminated.Value", code)
+        self.assertIn("PlayerHealthArmorSystem health", code)
+
     def test_vehicle_entry_is_rate_limited_and_requires_line_of_sight(self):
         code = source("Assets/Scripts/Gameplay/NetworkVehicleController.cs")
         self.assertIn("EnterRequestCooldown", code)
