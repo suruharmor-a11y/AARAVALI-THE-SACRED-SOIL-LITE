@@ -26,7 +26,8 @@ namespace Aaravali.Lite.Gameplay
         {
             new WeaponSettings { displayName = "Assault Rifle", magazineCapacity = 30, startingReserveAmmo = 120, shotsPerSecond = 8f, maximumRange = 180f, damagePerShot = 24, reloadDuration = 2.1f },
             new WeaponSettings { displayName = "SMG", magazineCapacity = 40, startingReserveAmmo = 160, shotsPerSecond = 12f, maximumRange = 105f, damagePerShot = 17, reloadDuration = 1.8f },
-            new WeaponSettings { displayName = "Sniper Rifle", magazineCapacity = 5, startingReserveAmmo = 30, shotsPerSecond = 1.2f, maximumRange = 350f, damagePerShot = 80, reloadDuration = 2.8f }
+            new WeaponSettings { displayName = "Sniper Rifle", magazineCapacity = 5, startingReserveAmmo = 30, shotsPerSecond = 1.2f, maximumRange = 350f, damagePerShot = 80, reloadDuration = 2.8f },
+            new WeaponSettings { displayName = "Aravalli Dhanush", magazineCapacity = 1, startingReserveAmmo = 24, shotsPerSecond = 1.1f, maximumRange = 160f, damagePerShot = 55, reloadDuration = 1.2f }
         };
 
         [SerializeField] private LayerMask hitMask = ~0;
@@ -195,6 +196,9 @@ namespace Aaravali.Lite.Gameplay
             target.ApplyDamageServer(Mathf.Max(0, settings.damagePerShot), OwnerClientId);
             if (target.IsEliminated.Value)
             {
+                ArenaTdmMatchController tdm = FindFirstObjectByType<ArenaTdmMatchController>();
+                SquadAssignmentSystem scoringSquad = GetComponent<SquadAssignmentSystem>();
+                if (tdm != null && scoringSquad != null) tdm.RegisterKillServer(scoringSquad.SquadId.Value);
                 PlayerStateSync state = GetComponent<PlayerStateSync>();
                 if (state != null) state.RegisterKill();
             }
