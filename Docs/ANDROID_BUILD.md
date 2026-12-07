@@ -1,12 +1,14 @@
 # Android development APK build
 
-The repository includes a manual Unity 6 Android build workflow:
+The manual Unity 6 workflow creates a development APK from generated project scenes; it must not package the tiny placeholder scene files from a fresh checkout.
 
 - Workflow: `.github/workflows/unity-android-build.yml`
 - Unity version: `6000.0.28f1` (must match `ProjectSettings/ProjectVersion.txt`)
-- Target: Android ARM64 development build
-- Output: GitHub Actions artifact `ARAVALI-Lite-Android-Development`
-- Artifact retention: 14 days
+- Target: Android ARM64 development APK (not Play Store signed)
+- Unity Editor entry point: `Aaravali.Lite.Editor.AaravaliBuildAutomation.BuildAndroidDevelopmentApk`
+- Before building, the entry point runs the same non-interactive scene generation used by the menu setup: creates/saves the online main menu, persistent network/services root, player prefab, greybox Battle Royale world, mission sites, wildlife, loot, spawn markers and mobile HUD.
+- Output: `build/Android/ARAVALI-The-Sacred-Soil-Lite.apk`
+- GitHub Actions artifact: `ARAVALI-Lite-Android-Development` (14-day retention)
 
 ## One-time repository setup
 
@@ -16,18 +18,18 @@ The repository includes a manual Unity 6 Android build workflow:
 4. Set the secret name to `UNITY_LICENSE` and paste the complete license XML as its value. Do not commit the license file or paste it into source code.
 5. Open **Actions → Aaravali Unity 6 Android Build → Run workflow**.
 6. Select `feature/unity6-online-foundation` and start the workflow.
-7. Download the artifact only after the workflow reports success. A failed or missing artifact is not an APK.
+7. Download the APK artifact only after the workflow reports success and the exact APK existence check passes.
 
-## What this workflow does not prove
+## What a successful build does not prove
 
-A successful CI build only proves that the configured Unity runner produced an Android development build from the checked-out source. It does not prove:
+A successful CI build proves that the configured Unity runner imported/compiled the project sufficiently to produce an Android development APK from generated scenes. It does not prove:
 
-- the generated scenes and prefabs have been reviewed in the Unity Editor;
+- all generated scene objects, prefabs, colliders, cameras and serialized references work correctly in gameplay;
 - two physical Android devices can join the same online match;
-- the dedicated-server DTLS certificate, Unity services, or Multiplay fleet are configured;
+- dedicated-server DTLS certificate, Unity services, or Multiplay fleet are configured;
 - 60 concurrent players can be sustained;
 - the APK is signed for Play Store distribution or is a production release.
 
-The generated scenes/assets still need to be created and saved in Unity using **Aaravali → ONE-CLICK: Generate And Save Lite Scenes**. Then install the APK on two devices and complete the online acceptance checklist in `Docs/REMAINING_RELEASE_WORK.md`.
+After the first APK, install it on two Android devices and complete the online acceptance checklist in `Docs/REMAINING_RELEASE_WORK.md`. Replace greybox primitives with final art before release.
 
 Never add Unity license XML, signing keys, certificates, or service credentials to Git.
