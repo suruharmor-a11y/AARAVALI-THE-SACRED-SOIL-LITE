@@ -72,6 +72,7 @@ namespace Aaravali.Lite.Editor
                 new Color(0.98f, 0.78f, 0.30f), new Vector2(0f, 1f), new Vector2(0f, 1f));
 
             BattleRoyaleHUD hud = canvasObject.AddComponent<BattleRoyaleHUD>();
+            canvasObject.AddComponent<VictoryScorecardUI>();
             var hudSerialized = new SerializedObject(hud);
             hudSerialized.FindProperty("phaseLabel").objectReferenceValue = phase;
             hudSerialized.FindProperty("aliveLabel").objectReferenceValue = alive;
