@@ -31,6 +31,9 @@ namespace Aaravali.Lite.Gameplay
         public override void OnNetworkSpawn()
         {
             if (!IsServer) return;
+            captureRadius = Mathf.Clamp(captureRadius, 2f, 100f);
+            captureSeconds = Mathf.Clamp(captureSeconds, 1f, 300f);
+            scoreInterval = Mathf.Clamp(scoreInterval, 0.5f, 120f);
             ControllingSquad.Value = NeutralSquad;
             CaptureProgress.Value = 0f;
             ObjectivePoints.Value = 0;
