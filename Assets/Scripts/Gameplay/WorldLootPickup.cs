@@ -27,6 +27,18 @@ namespace Aaravali.Lite.Gameplay
 
         public bool IsCollected => collected.Value;
 
+        public override void OnNetworkSpawn()
+        {
+            if (!IsServer) return;
+            amount = Mathf.Clamp(amount, 1, 500);
+            pickupRange = Mathf.Clamp(pickupRange, 0.5f, 8f);
+            if ((byte)pickupType > (byte)LootPickupType.Health)
+            {
+                Debug.LogWarning($"[Loot] Invalid pickup type on {name}; disabling pickup.");
+                enabled = false;
+            }
+        }
+
         public override void OnNetworkDespawn() => nextRequestAt.Clear();
 
         public void RequestPickup()
