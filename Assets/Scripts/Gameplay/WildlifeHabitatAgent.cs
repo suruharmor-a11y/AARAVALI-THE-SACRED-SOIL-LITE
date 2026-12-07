@@ -16,7 +16,10 @@ namespace Aaravali.Lite.Gameplay
 
         private readonly Collider[] nearby = new Collider[MaxNearbyColliders];
         private Vector3 destination;
+        private Transform cachedNearestPlayer;
         private float nextDecisionTime;
+        private float nextPlayerScanTime;
+        private const float PlayerScanInterval = 0.25f;
 
         public override void OnNetworkSpawn()
         {
@@ -33,7 +36,15 @@ namespace Aaravali.Lite.Gameplay
         {
             if (!IsServer || !IsSpawned) return;
 
-            Transform nearestPlayer = FindNearestPlayer();
+            if (Time.time >= nextPlayerScanTime)
+            {
+                cachedNearestPlayer = FindNearestPlayer();
+                nextPlayerScanTime = Time.time + PlayerScanInterval;
+            }
+            if (cachedNearestPlayer == null || !cachedNearestPlayer.gameObject.activeInHierarchy)
+                cachedNearestPlayer = null;
+
+            Transform nearestPlayer = cachedNearestPlayer;
             bool fleeing = nearestPlayer != null;
             if (Time.time >= nextDecisionTime || Vector3.Distance(transform.position, destination) < 2f)
             {
