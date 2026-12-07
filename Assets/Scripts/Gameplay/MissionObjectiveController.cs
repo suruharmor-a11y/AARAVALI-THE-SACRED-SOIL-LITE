@@ -66,7 +66,7 @@ namespace Aaravali.Lite.Gameplay
                 PlayerHealthArmorSystem health = player.GetComponent<PlayerHealthArmorSystem>();
                 SquadAssignmentSystem squad = player.GetComponent<SquadAssignmentSystem>();
                 if (health == null || health.IsEliminated.Value || squad == null ||
-                    squad.SquadId.Value >= SquadAssignmentSystem.SquadCount) continue;
+                    squad.SquadId.Value >= GameModeRules.MaximumTeams(GameModeRules.SelectedMode)) continue;
 
                 byte squadId = squad.SquadId.Value;
                 if (presentSquad == NeutralSquad) presentSquad = squadId;
@@ -115,7 +115,7 @@ namespace Aaravali.Lite.Gameplay
 
         private void AwardSquadStewardship(byte squadId, int points)
         {
-            if (!IsServer || NetworkManager.Singleton == null || squadId >= SquadAssignmentSystem.SquadCount) return;
+            if (!IsServer || NetworkManager.Singleton == null || squadId >= GameModeRules.MaximumTeams(GameModeRules.SelectedMode)) return;
             foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClientsList)
             {
                 NetworkObject player = client.PlayerObject;
