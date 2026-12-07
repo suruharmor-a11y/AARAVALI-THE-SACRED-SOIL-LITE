@@ -59,3 +59,8 @@ Follow [Docs/DEDICATED_SERVER_DTLS_SETUP.md](DEDICATED_SERVER_DTLS_SETUP.md) to 
 5. Confirm all player gameplay NetworkObjects use server-authoritative NetworkTransform/NetworkRigidbody settings and that clients cannot spawn/own authoritative gameplay objects.
 6. Deploy Cloud Code secrets outside source control, verify provider key permissions/rotation, then test dedicated-server allocation and staged load (2, 8, 16, 32, 60).
 7. Do not enable persistent XP/rewards until server-side account identity, idempotent reward ledger, replay protection and durable storage are implemented.
+
+
+## JWT claim binding
+
+Dedicated-server admission requires a valid RS256 signature, a positive unexpired `exp`, an exact Unity Player Authentication `iss`, and an exact `sub` matching the submitted Player ID. Missing issuer or subject claims are rejected. If the token includes `project_id`, it must match the linked Unity Cloud project. The server then independently verifies the token against Unity Player Authentication and checks the Matchmaker allocation allowlist. These source checks still require live negative/positive connection tests before release.
