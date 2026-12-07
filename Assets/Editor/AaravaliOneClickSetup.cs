@@ -5,6 +5,7 @@ using Aaravali.Lite.Network;
 using Aaravali.Lite.UI;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
+using Unity.Netcode.Components;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -102,14 +103,39 @@ namespace Aaravali.Lite.Editor
             RequireSceneObject<BattleRoyaleSpawnManager>("spawn manager");
             RequireSceneObject<BattleRoyaleZoneController>("safe zone");
 
-            if (Object.FindObjectsByType<MissionObjectiveController>(FindObjectsSortMode.None).Length < 3)
+            MissionObjectiveController[] objectives = Object.FindObjectsByType<MissionObjectiveController>(FindObjectsSortMode.None);
+            if (objectives.Length < 3)
                 throw new System.InvalidOperationException("The three Jal, Zameen and Jungle mission sites were not generated.");
-            if (Object.FindObjectsByType<WildlifeHabitatAgent>(FindObjectsSortMode.None).Length < 4)
+            foreach (MissionObjectiveController objective in objectives)
+                Require<NetworkObject>(objective.gameObject, "mission objective " + objective.name);
+
+            WildlifeHabitatAgent[] wildlife = Object.FindObjectsByType<WildlifeHabitatAgent>(FindObjectsSortMode.None);
+            if (wildlife.Length < 4)
                 throw new System.InvalidOperationException("Protected wildlife habitat agents were not generated.");
-            if (Object.FindObjectsByType<NetworkVehicleController>(FindObjectsSortMode.None).Length < 1)
+            foreach (WildlifeHabitatAgent animal in wildlife)
+            {
+                Require<NetworkObject>(animal.gameObject, "wildlife agent " + animal.name);
+                Require<NetworkTransform>(animal.gameObject, "wildlife agent " + animal.name);
+            }
+
+            NetworkVehicleController[] vehicles = Object.FindObjectsByType<NetworkVehicleController>(FindObjectsSortMode.None);
+            if (vehicles.Length < 1)
                 throw new System.InvalidOperationException("No network vehicle was generated.");
-            if (Object.FindObjectsByType<NetworkDoorInteractable>(FindObjectsSortMode.None).Length < 1)
+            foreach (NetworkVehicleController vehicle in vehicles)
+            {
+                Require<NetworkObject>(vehicle.gameObject, "vehicle " + vehicle.name);
+                Require<NetworkTransform>(vehicle.gameObject, "vehicle " + vehicle.name);
+                Require<NetworkRigidbody>(vehicle.gameObject, "vehicle " + vehicle.name);
+            }
+
+            NetworkDoorInteractable[] doors = Object.FindObjectsByType<NetworkDoorInteractable>(FindObjectsSortMode.None);
+            if (doors.Length < 1)
                 throw new System.InvalidOperationException("No network door was generated.");
+            foreach (NetworkDoorInteractable door in doors)
+            {
+                Require<NetworkObject>(door.gameObject, "door " + door.name);
+                Require<NetworkTransform>(door.gameObject, "door " + door.name);
+            }
 
             RequireSceneObject<BattleRoyaleHUD>("Battle Royale HUD");
             RequireSceneObject<BattleRoyaleMinimap>("Battle Royale minimap");
