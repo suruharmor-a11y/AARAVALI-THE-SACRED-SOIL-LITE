@@ -77,6 +77,9 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("assignedClients.Add(clientId)", code)
         self.assertIn("pendingClients.Remove(clientId)", code)
         self.assertIn("player.transform.SetPositionAndRotation", code)
+        self.assertIn("spawn point {index} is unassigned", code)
+        self.assertIn("towardCenter.sqrMagnitude > 0.001f", code)
+        self.assertIn("Mathf.Clamp(fallbackRadius, 0f, 500f)", code)
 
     def test_match_starts_only_with_spawned_alive_players_and_handles_empty_finish(self):
         code = source("Assets/Scripts/Gameplay/MatchStateManager.cs")
