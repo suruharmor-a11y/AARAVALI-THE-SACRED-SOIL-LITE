@@ -49,7 +49,6 @@ namespace Aaravali.Lite.Gameplay
             CharacterController playerController = player.GetComponent<CharacterController>();
             if (health == null || health.IsEliminated.Value || playerController == null || !playerController.enabled) return;
             Vector3 eye = player.transform.position + Vector3.up * 1.35f;
-            Vector3 delta = transform.position - eye;
             if (!ServerLineOfSight.HasClearPath(player.transform, eye, transform.position, transform)) return;
             IsOpen.Value = !IsOpen.Value;
         }
