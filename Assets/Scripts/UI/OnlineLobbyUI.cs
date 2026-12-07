@@ -156,6 +156,7 @@ namespace Aaravali.Lite.UI
 
         private void HandleStatusChanged(string message)
         {
+            UpdateButtons();
             if (relay != null && !string.IsNullOrWhiteSpace(relay.CurrentLobbyCode) &&
                 message.StartsWith("Room created"))
                 SetStatus($"ROOM CREATED. INVITE CODE: {relay.CurrentLobbyCode}");
