@@ -53,3 +53,11 @@ Never report any of these gates as complete without the corresponding artifact o
 - Generated Battle Royale scene preflight checks NetworkManager/UnityTransport, player prefab components, match/spawn/zone objects, three mission objectives, four wildlife agents, network vehicles/doors and HUD/minimap/mobile performance components. Replicated props are checked for NetworkObject/NetworkTransform (and NetworkRigidbody on vehicles).
 - The Battle Royale scene receives its own bootstrap for dedicated-server direct startup; duplicate roots disable sibling behaviours before destruction and use early execution order.
 - These are source and automation changes. They have not yet been validated by a Unity Editor compile, APK run, dedicated server deployment or physical-device test.
+
+
+## Additional source hardening (2026-12-07)
+
+- Linux Dedicated Server build automation now invokes the same non-interactive scene/prefab generator as the Android build before validating and packaging. This prevents a clean checkout from silently producing a server build with placeholder scene files.
+- Spawn placement now reserves each client while waiting for its NGO PlayerObject, preventing the initial connected-client scan and connection callback from scheduling duplicate placement coroutines.
+- Missing entries in the generated spawn transform array now fall back to a bounded safe spawn position; zero-length look directions are guarded.
+- Static contract tests cover the server-build generation path, spawn de-duplication and safe fallback. GitHub source validation is not a substitute for Unity Editor compilation or live multiplayer tests.
