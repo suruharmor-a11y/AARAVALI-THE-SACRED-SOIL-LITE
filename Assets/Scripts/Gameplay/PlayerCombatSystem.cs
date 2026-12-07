@@ -83,7 +83,6 @@ namespace Aaravali.Lite.Gameplay
             EquippedWeaponIndex.Value = 0;
             LoadSelectedWeaponAmmo();
             IsReloading.Value = false;
-            nextAllowedShot = 0f;
         }
 
         private void Update()
