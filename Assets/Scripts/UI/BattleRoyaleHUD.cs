@@ -77,7 +77,8 @@ namespace Aaravali.Lite.UI
                     $" | SITES: {securedSites}/3 | MISSION PTS: {missionPoints}" + captureStatus + zoneStatus);
                 Set(aliveLabel, $"ALIVE: {match.AlivePlayers.Value}");
                 Set(countdownLabel, match.Phase.Value == MatchPhase.Starting
-                    ? match.Countdown.Value.ToString() : string.Empty);
+                    ? match.Countdown.Value.ToString() : match.Phase.Value == MatchPhase.Warmup
+                        ? "WARMUP " + match.WarmupCountdown.Value + "s" : string.Empty);
                 Set(winnerLabel, match.Phase.Value == MatchPhase.Finished
                     ? (match.WinnerClientId.Value == ulong.MaxValue ? "MATCH FINISHED" :
                         $"WINNER: PLAYER {match.WinnerClientId.Value + 1}") : string.Empty);
@@ -124,6 +125,7 @@ namespace Aaravali.Lite.UI
             {
                 case MatchPhase.Waiting: return "WAITING FOR PLAYERS";
                 case MatchPhase.Starting: return "MATCH STARTING";
+                case MatchPhase.Warmup: return "PRE-MATCH WARMUP";
                 case MatchPhase.InProgress: return "IN BATTLE";
                 case MatchPhase.Finished: return "MATCH FINISHED";
                 default: return phase.ToString().ToUpperInvariant();
