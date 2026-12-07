@@ -254,7 +254,7 @@ namespace Aaravali.Lite.Network
         }
 
 
-        public async Task<bool> StartBattleFromLobbyAsync()
+        public async Task<bool> StartBattleFromLobbyAsync(string targetScene = "03_BattleRoyale_Aravalli")
         {
             if (!isLobbyHost || currentLobby == null)
             {
@@ -270,8 +270,9 @@ namespace Aaravali.Lite.Network
             }
 
             await SetMatchStartedAsync(true);
-            SceneEventProgressStatus status = manager.SceneManager.LoadScene(
-                "03_BattleRoyale_Aravalli", LoadSceneMode.Single);
+            if (string.IsNullOrWhiteSpace(targetScene) || !Application.CanStreamedLevelBeLoaded(targetScene))
+            { StatusChanged?.Invoke("Requested match scene is not in Build Settings: " + targetScene); return false; }
+            SceneEventProgressStatus status = manager.SceneManager.LoadScene(targetScene, LoadSceneMode.Single);
             if (status != SceneEventProgressStatus.Started)
             {
                 await SetMatchStartedAsync(false);
