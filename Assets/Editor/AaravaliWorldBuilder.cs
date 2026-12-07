@@ -674,6 +674,7 @@ namespace Aaravali.Lite.Editor
             UnityTransport transport = networkRoot.GetComponent<UnityTransport>();
             if (transport == null) transport = Undo.AddComponent<UnityTransport>(networkRoot);
             manager.NetworkConfig.NetworkTransport = transport;
+            manager.NetworkConfig.EnableSceneManagement = true;
 
             string prefabPath = "Assets/Generated/AaravaliPlayer.prefab";
             GameObject playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
@@ -742,6 +743,8 @@ namespace Aaravali.Lite.Editor
                 Undo.AddComponent<UnityServicesBootstrap>(networkRoot);
             if (Object.FindFirstObjectByType<RoomRelayManager>() == null)
                 Undo.AddComponent<RoomRelayManager>(networkRoot);
+            if (Object.FindFirstObjectByType<DirectIpConnectionManager>() == null)
+                Undo.AddComponent<DirectIpConnectionManager>(networkRoot);
             if (Object.FindFirstObjectByType<MatchmakerClient>() == null)
                 Undo.AddComponent<MatchmakerClient>(networkRoot);
             if (Object.FindFirstObjectByType<DedicatedServerBootstrap>() == null)
