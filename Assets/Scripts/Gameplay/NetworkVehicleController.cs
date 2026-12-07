@@ -153,6 +153,19 @@ namespace Aaravali.Lite.Gameplay
             Debug.LogWarning($"[Vehicle] Vehicle {NetworkObjectId} destroyed by server-authoritative damage.");
         }
 
+        public override void OnNetworkSpawn()
+        {
+            if (IsServer && NetworkManager != null)
+                NetworkManager.OnClientDisconnectCallback += HandleClientDisconnected;
+        }
+
+        private void HandleClientDisconnected(ulong clientId)
+        {
+            nextEntryRequestAt.Remove(clientId);
+            if (IsServer && DriverClientId.Value == clientId)
+                ReleaseDriver();
+        }
+
         private void FixedUpdate()
         {
             if (!IsServer) return;
@@ -229,6 +242,8 @@ namespace Aaravali.Lite.Gameplay
 
         public override void OnNetworkDespawn()
         {
+            if (IsServer && NetworkManager != null)
+                NetworkManager.OnClientDisconnectCallback -= HandleClientDisconnected;
             if (IsServer && driverPlayer != null) ReleaseDriver();
             nextEntryRequestAt.Clear();
         }
