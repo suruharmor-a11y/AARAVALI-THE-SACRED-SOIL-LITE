@@ -21,6 +21,10 @@ namespace Aaravali.Lite.Gameplay
         public override void OnNetworkSpawn()
         {
             if (!IsServer) return;
+            habitatRadius = Mathf.Clamp(habitatRadius, 10f, 250f);
+            wanderSpeed = Mathf.Clamp(wanderSpeed, 0.1f, 12f);
+            fleeSpeed = Mathf.Clamp(fleeSpeed, 0.1f, 20f);
+            fleeRadius = Mathf.Clamp(fleeRadius, 2f, 50f);
             destination = PickWanderPoint();
             nextDecisionTime = Time.time + 1f;
         }
