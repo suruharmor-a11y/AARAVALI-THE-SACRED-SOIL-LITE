@@ -162,6 +162,7 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("vehicles.Length < 3", setup)
         self.assertIn("doors.Length < 3", setup)
         for marker in ["Jaisamand_Lake", "Pichola_Lake", "Fatehsagar_Lake", "Udaisagar_Lake",
+                       "Rajsamand_Lake", "Jaisamand_Sanctuary", "Nauchowki_Pal", "Udaipur_City",
                        "Kumbhalgarh_Fort", "Chittorgarh_Fort", "City_Palace", "Sajjangarh_Monsoon_Palace"]:
             self.assertIn(marker, setup)
 
