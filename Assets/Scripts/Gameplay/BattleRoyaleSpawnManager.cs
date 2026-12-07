@@ -99,9 +99,11 @@ namespace Aaravali.Lite.Gameplay
             {
                 // Keep the four members of each assigned squad together at one of 15 fair spawn clusters.
                 int index = -1;
-                int teamSize = GameModeRules.TeamSize(GameModeRules.SelectedMode);
+                bool isTdmArena = FindFirstObjectByType<ArenaTdmMatchController>() != null;
+                int teamSize = isTdmArena ? 4 : GameModeRules.TeamSize(GameModeRules.SelectedMode);
+                int teamCount = isTdmArena ? 2 : GameModeRules.MaximumTeams(GameModeRules.SelectedMode);
                 SquadAssignmentSystem squad = player.GetComponent<SquadAssignmentSystem>();
-                if (squad != null && squad.SquadId.Value < GameModeRules.MaximumTeams(GameModeRules.SelectedMode) &&
+                if (squad != null && squad.SquadId.Value < teamCount &&
                     squad.SquadMemberIndex.Value < teamSize)
                     index = squad.SquadId.Value * teamSize + squad.SquadMemberIndex.Value;
                 if (index < 0 || index >= spawnPoints.Length)
