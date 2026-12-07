@@ -139,6 +139,16 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("RequireSerializedReference(controller, \"startBattleButton\")", setup)
         self.assertIn("ValidateGeneratedBattleSceneContents()", setup)
 
+    def test_local_unity_cli_scripts_call_editor_build_methods_and_check_outputs(self):
+        android = (ROOT / "Tools/build_unity_android.sh").read_text(encoding="utf-8")
+        linux = (ROOT / "Tools/build_unity_linux_server.sh").read_text(encoding="utf-8")
+        self.assertIn("UNITY_EDITOR", android)
+        self.assertIn("BuildAndroidDevelopmentApk", android)
+        self.assertIn("ARAVALI-The-Sacred-Soil-Lite.apk", android)
+        self.assertIn("UNITY_EDITOR", linux)
+        self.assertIn("BuildLinuxDedicatedServer", linux)
+        self.assertIn("AaravaliServer.x86_64", linux)
+
     def test_server_interaction_line_of_sight_ignores_player_self_colliders(self):
         helper = (ROOT / "Assets/Scripts/Gameplay/ServerLineOfSight.cs").read_text(encoding="utf-8")
         for gameplay_file in ["WorldLootPickup.cs", "NetworkDoorInteractable.cs", "NetworkVehicleController.cs"]:
