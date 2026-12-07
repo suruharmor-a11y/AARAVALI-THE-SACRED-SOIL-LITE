@@ -33,7 +33,7 @@ namespace Aaravali.Lite.Editor
             {
                 GenerateAndSaveLiteScenesForBuild();
                 EditorUtility.DisplayDialog("ARAVALI Lite Setup",
-                    "Generated and saved Main Menu and Battle Royale scenes. Check the Unity Console, run Aaravali > Validate Active Scene Setup, then test an Android Development APK.",
+                    "Generated and saved Main Menu, Lobby and Battle Royale scenes. Check the Unity Console and validate each scene before building.",
                     "OK");
             }
             catch (System.Exception exception)
@@ -62,6 +62,13 @@ namespace Aaravali.Lite.Editor
             AaravaliMenuBuilder.BuildOnlineMainMenu();
             if (!EditorSceneManager.SaveScene(menuScene))
                 throw new IOException("Could not save the generated Main Menu scene.");
+            ValidateGeneratedMainMenuContents();
+
+            Scene lobbyScene = EditorSceneManager.OpenScene(LobbyPath, OpenSceneMode.Single);
+            AaravaliLobbySceneBuilder.BuildLobbyScene();
+            ValidateGeneratedLobbySceneContents();
+            if (!EditorSceneManager.SaveScene(lobbyScene))
+                throw new IOException("Could not save the generated Lobby scene.");
 
             Scene battleScene = EditorSceneManager.OpenScene(BattleRoyalePath, OpenSceneMode.Single);
             AaravaliWorldBuilder.GenerateWorldForAutomation();
@@ -77,7 +84,59 @@ namespace Aaravali.Lite.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             ValidateGeneratedSceneFiles();
-            Debug.Log("ARAVALI Lite scenes generated and saved for build: online menu, persistent services/player prefab, greybox world, mission sites, wildlife, loot, spawn zones and mobile HUD.");
+            Debug.Log("ARAVALI Lite scenes generated and saved: wired Relay/direct-IP Main Menu, shared Lobby, Battle Royale greybox, persistent player prefab, objectives, wildlife, loot, vehicles, doors, spawn points, safe zone and mobile HUD.");
+        }
+
+        private static void ValidateGeneratedMainMenuContents()
+        {
+            if (Object.FindFirstObjectByType<Canvas>() == null ||
+                Object.FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
+                throw new System.InvalidOperationException("Generated Main Menu is missing its Canvas or EventSystem.");
+
+            OnlineLobbyUI controller = Object.FindFirstObjectByType<OnlineLobbyUI>();
+            if (controller == null)
+                throw new System.InvalidOperationException("Generated Main Menu is missing OnlineLobbyUI.");
+            RequireSerializedReference(controller, "displayNameInput");
+            RequireSerializedReference(controller, "lobbyCodeInput");
+            RequireSerializedReference(controller, "directIpAddressInput");
+            RequireSerializedReference(controller, "directIpPortInput");
+            RequireSerializedReference(controller, "createButton");
+            RequireSerializedReference(controller, "quickJoinButton");
+            RequireSerializedReference(controller, "joinCodeButton");
+            RequireSerializedReference(controller, "matchmakeButton");
+            RequireSerializedReference(controller, "directIpHostButton");
+            RequireSerializedReference(controller, "directIpJoinButton");
+            RequireSerializedReference(controller, "statusLabel");
+            RequireSceneObject<NetworkManager>("Main Menu NetworkManager");
+            RequireSceneObject<DirectIpConnectionManager>("Direct-IP connection service");
+            RequireSceneObject<RoomRelayManager>("Relay connection service");
+            if (Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).Length < 9)
+                throw new System.InvalidOperationException("Generated Main Menu is missing one or more Relay/direct-IP buttons.");
+        }
+
+        private static void ValidateGeneratedLobbySceneContents()
+        {
+            if (Object.FindFirstObjectByType<Canvas>() == null ||
+                Object.FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
+                throw new System.InvalidOperationException("Generated Lobby is missing its Canvas or EventSystem.");
+
+            LobbySceneUI controller = Object.FindFirstObjectByType<LobbySceneUI>();
+            if (controller == null)
+                throw new System.InvalidOperationException("Generated LobbySceneUI is missing.");
+            RequireSerializedReference(controller, "titleLabel");
+            RequireSerializedReference(controller, "statusLabel");
+            RequireSerializedReference(controller, "startBattleButton");
+            RequireSerializedReference(controller, "leaveButton");
+            if (Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).Length < 2)
+                throw new System.InvalidOperationException("Generated Lobby is missing Start Battle or Leave buttons.");
+        }
+
+        private static void RequireSerializedReference(Object target, string propertyName)
+        {
+            SerializedProperty property = new SerializedObject(target).FindProperty(propertyName);
+            if (property == null || property.objectReferenceValue == null)
+                throw new System.InvalidOperationException(target.GetType().Name +
+                    " has an unassigned required reference: " + propertyName);
         }
 
         private static void ValidateGeneratedBattleSceneContents()
