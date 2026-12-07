@@ -64,6 +64,12 @@ namespace Aaravali.Lite.Editor
             TMP_Text weapon = CreateText(canvasObject.transform, "Weapon_Value",
                 "WEAPON: --", new Vector2(-40f, 210f), new Vector2(300f, 60f), 24f,
                 new Color(0.98f, 0.78f, 0.30f), new Vector2(1f, 0f), new Vector2(1f, 0f));
+            TMP_Text squad = CreateText(canvasObject.transform, "Squad_Value",
+                "SQUAD: --", new Vector2(40f, -145f), new Vector2(250f, 55f), 23f, Color.white,
+                new Vector2(0f, 1f), new Vector2(0f, 1f));
+            TMP_Text placement = CreateText(canvasObject.transform, "Placement_Value",
+                "PLACE: --", new Vector2(40f, -200f), new Vector2(250f, 55f), 23f,
+                new Color(0.98f, 0.78f, 0.30f), new Vector2(0f, 1f), new Vector2(0f, 1f));
 
             BattleRoyaleHUD hud = canvasObject.AddComponent<BattleRoyaleHUD>();
             var hudSerialized = new SerializedObject(hud);
@@ -76,6 +82,8 @@ namespace Aaravali.Lite.Editor
             hudSerialized.FindProperty("ammoLabel").objectReferenceValue = ammo;
             hudSerialized.FindProperty("weaponLabel").objectReferenceValue = weapon;
             hudSerialized.FindProperty("killsLabel").objectReferenceValue = kills;
+            hudSerialized.FindProperty("squadLabel").objectReferenceValue = squad;
+            hudSerialized.FindProperty("placementLabel").objectReferenceValue = placement;
             hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject minimapFrame = CreateImage(canvasObject.transform, "BattleRoyale_Minimap_Frame",
