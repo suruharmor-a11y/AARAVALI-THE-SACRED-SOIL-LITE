@@ -38,7 +38,26 @@ This runbook covers the first verifiable AARAVALI: THE SACRED SOIL LITE build. I
 5. Select `feature/unity6-online-foundation` and run it.
 6. A successful workflow uploads the artifact `ARAVALI-Lite-Android-Development` for 14 days.
 
-## 5. Build the Linux dedicated server
+## 5. Direct-IP two-phone test (same Wi-Fi/LAN only)
+
+1. On phone A, open the Main Menu and leave the direct-IP address field blank; enter UDP port `7777` (or the same custom port on both phones).
+2. Tap **HOST DIRECT-IP GAME**. The host opens the shared Lobby and listens on UDP port 7777.
+3. Find phone A's private IPv4 address in Android Wi-Fi network details (for example, `192.168.1.20`).
+4. On phone B, enter that address and the same UDP port, then tap **JOIN DIRECT-IP GAME**.
+5. Confirm phone B reaches the shared Lobby; the host alone should see an enabled **START BATTLE** button.
+6. Start the battle on phone A and verify both phones enter the same gameplay scene.
+7. Direct IP is an unencrypted UDP development path. Use it only on a trusted LAN for smoke testing. Across the public internet it requires router UDP port forwarding and firewall configuration; prefer Relay for normal internet play. Do not expose direct-IP sessions as a production service without a separate authenticated, encrypted transport/security design.
+
+## 6. Local Unity batchmode commands
+
+Set `UNITY_EDITOR` to the Unity 6000.0.28f1 Editor executable, then run from the repository root:
+
+- Android ARM64 IL2CPP development APK: `bash Tools/build_unity_android.sh`
+- Linux IL2CPP headless dedicated server: `bash Tools/build_unity_linux_server.sh`
+
+Both commands write a Unity log beside their output and fail if the expected output is absent. Install the matching Unity Hub build modules first. These scripts do not bypass Unity licensing or Dashboard configuration.
+
+## 7. Build the Linux dedicated server
 
 1. Install Linux Dedicated Server Build Support for the same Unity Editor version.
 2. Run **Aaravali > Build Linux Dedicated Server**, or trigger **Actions > Aaravali Unity 6 Linux Dedicated Server Build** after adding `UNITY_LICENSE`.
@@ -47,7 +66,7 @@ This runbook covers the first verifiable AARAVALI: THE SACRED SOIL LITE build. I
 5. Generate deployment certificates using `Tools/generate_dedicated_server_cert.sh` and follow `Docs/DEDICATED_SERVER_DTLS_SETUP.md`. Keep the private key out of Git and client builds.
 6. The server deliberately refuses to start if its DTLS certificate/private key are missing; do not weaken this security check to make a local test appear successful.
 
-## 6. Two-phone smoke test (user + brother)
+## 8. Two-phone Relay smoke test (user + brother)
 
 Run only after a valid APK exists and the Unity Services project is configured.
 
@@ -61,7 +80,7 @@ Run only after a valid APK exists and the Unity Services project is configured.
 8. Confirm both clients see health, ammo, alive count, safe-zone state, and match phase consistently.
 9. Capture logs from both devices and record phone model, Android version, RAM, network type, FPS, crashes, and observed defects.
 
-## 7. Dedicated-server acceptance (not covered by the two-phone Relay test)
+## 9. Dedicated-server acceptance (not covered by the two-phone Relay test)
 
 - Deploy the Linux server build to the configured hosting provider.
 - Configure the allocation roster and Matchmaker ticket path.
