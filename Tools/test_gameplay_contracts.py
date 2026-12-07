@@ -265,6 +265,14 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("member < 4", code)
         self.assertIn("Generate Aravalli Greybox World", code)
 
+    def test_generated_player_prefab_is_repaired_when_existing_asset_is_stale(self):
+        builder = source("Assets/Editor/AaravaliWorldBuilder.cs")
+        self.assertIn("PrefabUtility.LoadPrefabContents(prefabPath)", builder)
+        self.assertIn("EnsurePrefabComponent<MobileCombatInput>(prefabContents)", builder)
+        self.assertIn("EnsurePrefabComponent<NetworkTransform>(prefabContents)", builder)
+        self.assertIn("PrefabUtility.UnloadPrefabContents(prefabContents)", builder)
+        self.assertIn("Unity could not save the repaired Aaravali player prefab", builder)
+
     def test_four_squad_members_share_one_spawn_cluster(self):
         builder = source("Assets/Editor/AaravaliWorldBuilder.cs")
         self.assertIn("for (int squad = 0; squad < 15; squad++)", builder)

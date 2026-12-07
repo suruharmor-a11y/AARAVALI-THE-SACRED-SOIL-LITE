@@ -703,6 +703,39 @@ namespace Aaravali.Lite.Editor
                 playerPrefab = PrefabUtility.SaveAsPrefabAsset(player, prefabPath);
                 Object.DestroyImmediate(player);
             }
+            // Repair an existing generated prefab as gameplay components evolve.
+            // A stale prefab must not silently omit newly-required network/player scripts.
+            GameObject prefabContents = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                EnsurePrefabComponent<NetworkObject>(prefabContents);
+                EnsurePrefabComponent<NetworkTransform>(prefabContents);
+                EnsurePrefabComponent<CharacterController>(prefabContents);
+                EnsurePrefabComponent<PlayerStateSync>(prefabContents);
+                EnsurePrefabComponent<SquadAssignmentSystem>(prefabContents);
+                EnsurePrefabComponent<PlayerHealthArmorSystem>(prefabContents);
+                EnsurePrefabComponent<PlayerCombatSystem>(prefabContents);
+                EnsurePrefabComponent<NetworkPlayerMovement>(prefabContents);
+                EnsurePrefabComponent<ThirdPersonCameraRig>(prefabContents);
+                EnsurePrefabComponent<MobilePlayerMovementInput>(prefabContents);
+                EnsurePrefabComponent<MobileCombatInput>(prefabContents);
+
+                CharacterController repairedController = prefabContents.GetComponent<CharacterController>();
+                repairedController.height = 2f;
+                repairedController.radius = 0.45f;
+                repairedController.center = new Vector3(0f, 1f, 0f);
+                repairedController.stepOffset = 0.3f;
+                repairedController.slopeLimit = 45f;
+
+                playerPrefab = PrefabUtility.SaveAsPrefabAsset(prefabContents, prefabPath);
+                if (playerPrefab == null)
+                    throw new System.InvalidOperationException("Unity could not save the repaired Aaravali player prefab.");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(prefabContents);
+            }
+
             manager.NetworkConfig.PlayerPrefab = playerPrefab;
 
             if (Object.FindFirstObjectByType<UnityServicesBootstrap>() == null)
@@ -720,6 +753,12 @@ namespace Aaravali.Lite.Editor
 
             EditorUtility.SetDirty(manager);
             EditorUtility.SetDirty(networkRoot);
+        }
+
+        private static T EnsurePrefabComponent<T>(GameObject prefabRoot) where T : Component
+        {
+            T component = prefabRoot.GetComponent<T>();
+            return component != null ? component : prefabRoot.AddComponent<T>();
         }
 
         private static float SampleApproxHeight(float x, float z)
