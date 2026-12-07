@@ -460,6 +460,14 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("transport.UseEncryption = true", client)
         self.assertIn("refusing plaintext UDP", client)
 
+    def test_weapon_loadout_sanitizes_null_entries_and_server_limits(self):
+        code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
+        self.assertIn("if (weaponLoadout[i] == null)", code)
+        self.assertIn("Mathf.Clamp(settings.magazineCapacity, 1, 250)", code)
+        self.assertIn("Mathf.Clamp(settings.shotsPerSecond, 0.1f, 30f)", code)
+        self.assertIn("Mathf.Clamp(settings.maximumRange, 1f, 1000f)", code)
+        self.assertIn("Mathf.Clamp(settings.damagePerShot, 0, 250)", code)
+
     def test_weapon_cooldown_array_is_initialized_without_undefined_reset(self):
         code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
         self.assertIn("nextAllowedShotByWeapon = new float[weaponLoadout.Length]", code)
