@@ -11,7 +11,7 @@ namespace Aaravali.Lite.Editor
     /// <summary>Repeatable Unity Editor build entry points. Android output is a development APK, not a signed store release.</summary>
     public static class AaravaliBuildAutomation
     {
-        private const string AndroidOutput = "Builds/Android/Aravali-The-Sacred-Soil-Lite-Dev.apk";
+        private const string AndroidOutput = "build/Android/ARAVALI-The-Sacred-Soil-Lite.apk";
         private const string ServerOutput = "Builds/LinuxServer/AaravaliServer.x86_64";
         private static readonly string[] RequiredScenes =
         {
@@ -21,12 +21,14 @@ namespace Aaravali.Lite.Editor
         [MenuItem("Aaravali/Build Android Development APK")]
         public static void BuildAndroidDevelopmentApk()
         {
-            if (!ValidateBuildScenes()) return;
+            // Always regenerate from source before building. This prevents CI from
+            // silently packaging the tiny placeholder .unity files in a fresh checkout.
+            AaravaliOneClickSetup.GenerateAndSaveLiteScenesForBuild();
+
+            if (!ValidateBuildScenes())
+                throw new BuildFailedException("Aaravali required scenes or generated player prefab failed validation.");
             if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
-            {
-                Debug.LogError("Aaravali Android build target could not be activated. Install Android Build Support in Unity Hub.");
-                return;
-            }
+                throw new BuildFailedException("Aaravali Android build target could not be activated. Install Android Build Support in Unity Hub.");
 
             Directory.CreateDirectory(Path.GetDirectoryName(AndroidOutput));
             PlayerSettings.productName = "ARAVALI: THE SACRED SOIL - Lite";
@@ -47,17 +49,17 @@ namespace Aaravali.Lite.Editor
 
             BuildReport report = BuildPipeline.BuildPlayer(options);
             LogBuildResult(report, AndroidOutput);
+            if (report == null || report.summary.result != BuildResult.Succeeded)
+                throw new BuildFailedException("Aaravali Android development APK build failed.");
         }
 
         [MenuItem("Aaravali/Build Linux Dedicated Server")]
         public static void BuildLinuxDedicatedServer()
         {
-            if (!ValidateBuildScenes()) return;
+            if (!ValidateBuildScenes())
+                throw new BuildFailedException("Aaravali required scenes or generated player prefab failed validation.");
             if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneLinux64))
-            {
-                Debug.LogError("Aaravali Linux build target could not be activated. Install Linux Dedicated Server Build Support in Unity Hub.");
-                return;
-            }
+                throw new BuildFailedException("Aaravali Linux build target could not be activated. Install Linux Dedicated Server Build Support in Unity Hub.");
 
             Directory.CreateDirectory(Path.GetDirectoryName(ServerOutput));
             PlayerSettings.productName = "ARAVALI: THE SACRED SOIL - Lite Server";
@@ -75,6 +77,8 @@ namespace Aaravali.Lite.Editor
 
             BuildReport report = BuildPipeline.BuildPlayer(options);
             LogBuildResult(report, ServerOutput);
+            if (report == null || report.summary.result != BuildResult.Succeeded)
+                throw new BuildFailedException("Aaravali Linux dedicated-server build failed.");
         }
 
         private static bool ValidateBuildScenes()
@@ -90,7 +94,10 @@ namespace Aaravali.Lite.Editor
             }
 
             if (!File.Exists("Assets/Generated/AaravaliPlayer.prefab"))
-                Debug.LogWarning("Aaravali player prefab asset is not present yet. Run Build Online Main Menu before building.");
+            {
+                Debug.LogError("Aaravali build blocked: generated player prefab is missing. Run the One-Click scene setup first.");
+                return false;
+            }
 
             return true;
         }
@@ -101,16 +108,10 @@ namespace Aaravali.Lite.Editor
         private static void LogBuildResult(BuildReport report, string outputPath)
         {
             if (report == null)
-            {
-                Debug.LogError("Aaravali build did not return a BuildReport.");
-                return;
-            }
+                throw new BuildFailedException("Aaravali build did not return a BuildReport.");
 
             if (report.summary.result != BuildResult.Succeeded)
-            {
-                Debug.LogError($"Aaravali build failed: {report.summary.result}; errors={report.summary.totalErrors}; warnings={report.summary.totalWarnings}");
-                return;
-            }
+                throw new BuildFailedException($"Aaravali build failed: {report.summary.result}; errors={report.summary.totalErrors}; warnings={report.summary.totalWarnings}");
 
             Debug.Log($"Aaravali build succeeded: {outputPath}; size={report.summary.totalSize} bytes; duration={report.summary.totalTime}.");
             if (outputPath.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
