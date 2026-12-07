@@ -148,6 +148,11 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("BuildPipeline.BuildPlayer", code)
         self.assertIn("DEVELOPMENT APK", code)
 
+    def test_hud_rebinds_components_when_network_player_respawns(self):
+        code = source("Assets/Scripts/UI/BattleRoyaleHUD.cs")
+        self.assertIn("boundPlayerNetworkObjectId != local.NetworkObjectId", code)
+        self.assertIn("boundPlayerNetworkObjectId = local.NetworkObjectId", code)
+
     def test_hud_shows_local_squad_and_elimination_placement(self):
         hud = source("Assets/Scripts/UI/BattleRoyaleHUD.cs")
         builder = source("Assets/Editor/AaravaliGameplayUIBuilder.cs")
