@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.IO;
+using System.Linq;
 using Aaravali.Lite.Gameplay;
 using Aaravali.Lite.Network;
 using Aaravali.Lite.UI;
@@ -81,6 +82,8 @@ namespace Aaravali.Lite.Editor
             if (!EditorSceneManager.SaveScene(battleScene))
                 throw new IOException("Could not save the generated Battle Royale scene.");
 
+            AaravaliArenaSceneBuilder.BuildArenaScenesForAutomation();
+
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             ValidateGeneratedSceneFiles();
@@ -129,8 +132,13 @@ namespace Aaravali.Lite.Editor
             RequireSerializedReference(controller, "statusLabel");
             RequireSerializedReference(controller, "startBattleButton");
             RequireSerializedReference(controller, "leaveButton");
-            if (Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).Length < 2)
-                throw new System.InvalidOperationException("Generated Lobby is missing Start Battle or Leave buttons.");
+            RequireSerializedReference(controller, "modeLabel");
+            RequireSerializedReference(controller, "outfitLabel");
+            RequireSerializedReference(controller, "languageLabel");
+            RequireSerializedReference(controller, "directIpAddressInput");
+            RequireSerializedReference(controller, "directIpPortInput");
+            if (Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).Length < 18)
+                throw new System.InvalidOperationException("Generated Lobby is missing mode, outfit, language, arena or invite buttons.");
         }
 
         private static void RequireSerializedReference(Object target, string propertyName)
@@ -290,7 +298,7 @@ namespace Aaravali.Lite.Editor
 
         private static void ValidateGeneratedSceneFiles()
         {
-            foreach (string path in new[] { MainMenuPath, LobbyPath, BattleRoyalePath })
+            foreach (string path in new[] { MainMenuPath, LobbyPath, BattleRoyalePath }.Concat(AaravaliArenaSceneBuilder.ScenePaths))
             {
                 if (!File.Exists(path))
                     throw new FileNotFoundException("A required scene disappeared during setup.", path);
