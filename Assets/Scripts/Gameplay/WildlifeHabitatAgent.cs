@@ -19,6 +19,7 @@ namespace Aaravali.Lite.Gameplay
         private Transform cachedNearestPlayer;
         private float nextDecisionTime;
         private float nextPlayerScanTime;
+        private bool playerScanSaturated;
         private const float PlayerScanInterval = 0.25f;
 
         public override void OnNetworkSpawn()
@@ -38,11 +39,16 @@ namespace Aaravali.Lite.Gameplay
 
             if (Time.time >= nextPlayerScanTime)
             {
-                cachedNearestPlayer = FindNearestPlayer();
+                cachedNearestPlayer = FindNearestPlayer(out playerScanSaturated);
                 nextPlayerScanTime = Time.time + PlayerScanInterval;
             }
             if (cachedNearestPlayer == null || !cachedNearestPlayer.gameObject.activeInHierarchy)
                 cachedNearestPlayer = null;
+
+            // If the non-alloc query is full and found no player, its result is
+            // incomplete. Pause wandering until a complete scan avoids moving
+            // wildlife toward a player hidden beyond the truncated collider list.
+            if (playerScanSaturated && cachedNearestPlayer == null) return;
 
             Transform nearestPlayer = cachedNearestPlayer;
             bool fleeing = nearestPlayer != null;
@@ -73,10 +79,11 @@ namespace Aaravali.Lite.Gameplay
             transform.position = next;
         }
 
-        private Transform FindNearestPlayer()
+        private Transform FindNearestPlayer(out bool saturated)
         {
             int count = Physics.OverlapSphereNonAlloc(transform.position, fleeRadius, nearby,
                 ~0, QueryTriggerInteraction.Ignore);
+            saturated = count >= nearby.Length;
             Transform nearest = null;
             float nearestDistance = fleeRadius * fleeRadius;
             for (int i = 0; i < count; i++)

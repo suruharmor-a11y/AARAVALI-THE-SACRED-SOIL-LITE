@@ -360,6 +360,12 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("cachedNearestPlayer = FindNearestPlayer()", code)
         self.assertIn("Transform nearestPlayer = cachedNearestPlayer", code)
 
+    def test_wildlife_does_not_wander_on_incomplete_player_scan(self):
+        code = source("Assets/Scripts/Gameplay/WildlifeHabitatAgent.cs")
+        self.assertIn("FindNearestPlayer(out playerScanSaturated)", code)
+        self.assertIn("saturated = count >= nearby.Length", code)
+        self.assertIn("if (playerScanSaturated && cachedNearestPlayer == null) return", code)
+
     def test_protected_wildlife_wanders_and_flees_nearby_players(self):
         code = source("Assets/Scripts/Gameplay/WildlifeHabitatAgent.cs")
         self.assertIn("if (!IsServer || !IsSpawned) return", code)
