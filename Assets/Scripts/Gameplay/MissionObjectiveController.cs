@@ -89,7 +89,7 @@ namespace Aaravali.Lite.Gameplay
                 CaptureProgress.Value = 1f;
                 if (Time.time >= nextScoreTime)
                 {
-                    ObjectivePoints.Value += 1;
+                    ObjectivePoints.Value = Mathf.Clamp(ObjectivePoints.Value + 1, 0, 1000000);
                     nextScoreTime = Time.time + scoreInterval;
                 }
                 return;
