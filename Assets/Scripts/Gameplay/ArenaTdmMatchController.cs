@@ -1,0 +1,62 @@
+using System.Collections.Generic;
+using Aaravali.Lite.Network;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Aaravali.Lite.Gameplay
+{
+    /// <summary>Server-authoritative 4v4 arena score limit and timed three-second respawns.</summary>
+    public sealed class ArenaTdmMatchController : NetworkBehaviour
+    {
+        public readonly NetworkVariable<int> TeamOneKills = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<int> TeamTwoKills = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<int> WarmupSeconds = new(3, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<byte> WinningTeam = new(byte.MaxValue, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private readonly Dictionary<ulong,float> respawnAt = new Dictionary<ulong,float>();
+        private readonly HashSet<ulong> observedEliminations = new HashSet<ulong>();
+        private float nextTick;
+
+        public override void OnNetworkSpawn()
+        {
+            if (!IsServer) return;
+            TeamOneKills.Value=0;TeamTwoKills.Value=0;WarmupSeconds.Value=3;WinningTeam.Value=byte.MaxValue;
+        }
+
+        public void RegisterKillServer(byte squadId)
+        {
+            if(!IsServer||WinningTeam.Value!=byte.MaxValue||squadId>1)return;
+            if(squadId==0)TeamOneKills.Value=Mathf.Clamp(TeamOneKills.Value+1,0,40);
+            else TeamTwoKills.Value=Mathf.Clamp(TeamTwoKills.Value+1,0,40);
+            if(TeamOneKills.Value>=40)WinningTeam.Value=0;
+            else if(TeamTwoKills.Value>=40)WinningTeam.Value=1;
+        }
+
+        private void Update()
+        {
+            if(!IsServer||!IsSpawned||NetworkManager.Singleton==null||Time.time<nextTick)return;
+            nextTick=Time.time+.25f;
+            if(WarmupSeconds.Value>0){if(Time.frameCount%4==0)WarmupSeconds.Value--;return;}
+            if(WinningTeam.Value!=byte.MaxValue)return;
+            foreach(NetworkClient client in NetworkManager.Singleton.ConnectedClientsList)
+            {
+                NetworkObject player=client.PlayerObject;if(player==null||!player.IsSpawned)continue;
+                PlayerHealthArmorSystem health=player.GetComponent<PlayerHealthArmorSystem>();
+                if(health==null)continue;
+                if(health.IsEliminated.Value)
+                {
+                    if(!respawnAt.ContainsKey(client.ClientId))respawnAt[client.ClientId]=Time.time+3f;
+                    else if(Time.time>=respawnAt[client.ClientId])
+                    {
+                        byte team=player.GetComponent<SquadAssignmentSystem>()!=null?player.GetComponent<SquadAssignmentSystem>().SquadId.Value:(byte)0;
+                        int index=player.GetComponent<SquadAssignmentSystem>()!=null?player.GetComponent<SquadAssignmentSystem>().SquadMemberIndex.Value:0;
+                        Transform spawn=GameObject.Find("TDM_Team"+(team+1)+"_Spawn_"+(index+1))?.transform;
+                        if(spawn!=null)player.transform.SetPositionAndRotation(spawn.position,spawn.rotation);
+                        health.RespawnServer();
+                        respawnAt.Remove(client.ClientId);
+                    }
+                }
+                else respawnAt.Remove(client.ClientId);
+            }
+        }
+    }
+}
