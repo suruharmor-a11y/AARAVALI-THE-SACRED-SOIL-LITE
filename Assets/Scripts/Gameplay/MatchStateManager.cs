@@ -27,8 +27,17 @@ namespace Aaravali.Lite.Gameplay
         public override void OnNetworkSpawn()
         {
             if (!IsServer) return;
+#if UNITY_SERVER
+            // Keep two-client smoke tests easy to run, but let the deployed fleet wait
+            // for the configured Battle Royale population before starting the countdown.
+            string configuredMinimumPlayers = Environment.GetEnvironmentVariable("ARAVALI_MINIMUM_PLAYERS");
+            if (!string.IsNullOrWhiteSpace(configuredMinimumPlayers) &&
+                int.TryParse(configuredMinimumPlayers, out int serverMinimumPlayers))
+                minimumPlayers = serverMinimumPlayers;
+#endif
             minimumPlayers = Mathf.Clamp(minimumPlayers, 2, SquadAssignmentSystem.MaximumPlayers);
             countdownSeconds = Mathf.Clamp(countdownSeconds, 3, 120);
+            Debug.Log($"[ARAVALI Match] Minimum players before start: {minimumPlayers}/{SquadAssignmentSystem.MaximumPlayers}.");
             Phase.Value = MatchPhase.Waiting;
             AlivePlayers.Value = 0;
             Countdown.Value = 0;
