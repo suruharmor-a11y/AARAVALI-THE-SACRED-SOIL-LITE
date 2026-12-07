@@ -42,7 +42,8 @@ namespace Aaravali.Lite.UI
             if(lobbyButton!=null)lobbyButton.gameObject.SetActive(match.WinningTeam.Value!=byte.MaxValue);
             if(replayButton!=null)replayButton.gameObject.SetActive(match.WinningTeam.Value!=byte.MaxValue);
             bool selecting=match.WarmupSeconds.Value>0;
-            if(loadoutButtons!=null)foreach(Button b in loadoutButtons)if(b!=null)b.gameObject.SetActive(selecting);
+            bool sniperBowOnly=UnityEngine.SceneManagement.SceneManager.GetActiveScene().name=="07_Arena_Chittorgarh";
+            if(loadoutButtons!=null)for(int i=0;i<loadoutButtons.Length;i++)if(loadoutButtons[i]!=null)loadoutButtons[i].gameObject.SetActive(selecting&&(!sniperBowOnly||i>=2));
         }
         private System.Collections.IEnumerator VictorySlowMotion()\n        {\n            float previous=Time.timeScale;Time.timeScale=.45f;float elapsed=0f;while(elapsed<2f){elapsed+=Time.unscaledDeltaTime;yield return null;}Time.timeScale=previous;\n        }\n        private void RequestScene(string scene)\n        {\n            ArenaTdmMatchController match=FindFirstObjectByType<ArenaTdmMatchController>();if(match!=null)match.RequestPostMatchScene(scene);\n        }\n        private void SelectLoadout(int index)
         {
