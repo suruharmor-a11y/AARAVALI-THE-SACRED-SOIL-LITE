@@ -50,9 +50,7 @@ namespace Aaravali.Lite.Gameplay
             if (health == null || health.IsEliminated.Value || playerController == null || !playerController.enabled) return;
             Vector3 eye = player.transform.position + Vector3.up * 1.35f;
             Vector3 delta = transform.position - eye;
-            if (Physics.Raycast(eye, delta.normalized, out RaycastHit obstruction,
-                    delta.magnitude, ~0, QueryTriggerInteraction.Ignore) &&
-                obstruction.collider.GetComponentInParent<NetworkDoorInteractable>() != this) return;
+            if (!ServerLineOfSight.HasClearPath(player.transform, eye, transform.position, transform)) return;
             IsOpen.Value = !IsOpen.Value;
         }
 
