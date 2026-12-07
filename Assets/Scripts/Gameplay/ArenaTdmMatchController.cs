@@ -32,6 +32,23 @@ namespace Aaravali.Lite.Gameplay
             else if(TeamTwoKills.Value>=40)WinningTeam.Value=1;
         }
 
+        public void RequestPostMatchScene(string sceneName)
+        {
+            if (IsSpawned) PostMatchSceneRequestRpc(sceneName);
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void PostMatchSceneRequestRpc(string sceneName)
+        {
+            if (!IsServer || WinningTeam.Value == byte.MaxValue || NetworkManager.Singleton == null ||
+                NetworkManager.Singleton.SceneManager == null) return;
+            bool allowed = sceneName == "02_Lobby" || sceneName == "04_Arena_Kumbhalgarh" ||
+                sceneName == "05_Arena_Jaisamand" || sceneName == "06_Arena_Forest" ||
+                sceneName == "07_Arena_Chittorgarh";
+            if (!allowed || !Application.CanStreamedLevelBeLoaded(sceneName)) return;
+            NetworkManager.Singleton.SceneManager.LoadScene(sceneName, UnityEngine.SceneManagement.LoadSceneMode.Single);
+        }
+
         private void Update()
         {
             if(!IsServer||!IsSpawned||NetworkManager.Singleton==null||Time.time<nextTick)return;
