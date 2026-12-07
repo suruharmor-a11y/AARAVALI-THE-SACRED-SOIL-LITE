@@ -22,8 +22,8 @@ namespace Aaravali.Lite.Gameplay
         {
             if (IsServer)
             {
-                maximumHealth=Mathf.Clamp(maximumHealth,1,5000);
-                maximumArmor=Mathf.Clamp(maximumArmor,0,5000);
+                maximumHealth = Mathf.Clamp(maximumHealth, 1, 5000);
+                maximumArmor = Mathf.Clamp(maximumArmor, 0, 5000);
                 Health.Value=maximumHealth;Armor.Value=0;IsEliminated.Value=false;damageContributors.Clear();
                 PlayerStateSync state=GetComponent<PlayerStateSync>();if(state!=null)state.SetAlive(true);
             }
@@ -50,7 +50,7 @@ namespace Aaravali.Lite.Gameplay
             }
             if(Health.Value==0)
             {
-                IsEliminated.Value=true;
+                IsEliminated.Value = true;
                 PlayerStateSync state=GetComponent<PlayerStateSync>();if(state!=null)state.SetAlive(false);
                 AwardAssistContributors(attackerClientId);
             }
