@@ -60,6 +60,10 @@ namespace Aaravali.Lite.Editor
             Scene battleScene = EditorSceneManager.OpenScene(BattleRoyalePath, OpenSceneMode.Single);
             AaravaliWorldBuilder.GenerateWorldForAutomation();
             AaravaliGameplayUIBuilder.BuildGameplayHud();
+            // The dedicated server starts directly in this scene, without visiting the
+            // Main Menu. Give it its own bootstrap root; clients/hosts retain the menu
+            // root and discard this duplicate before its NetworkManager initializes.
+            AaravaliWorldBuilder.EnsureNetworkingBootstrap();
             if (!EditorSceneManager.SaveScene(battleScene))
                 throw new IOException("Could not save the generated Battle Royale scene.");
 
