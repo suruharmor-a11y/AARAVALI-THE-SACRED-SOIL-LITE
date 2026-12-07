@@ -39,6 +39,11 @@ namespace Aaravali.Lite.Gameplay
 
         private void Awake()
         {
+            driveSpeed = Mathf.Clamp(driveSpeed, 1f, 40f);
+            reverseSpeed = Mathf.Clamp(reverseSpeed, 1f, 20f);
+            turnSpeed = Mathf.Clamp(turnSpeed, 1f, 180f);
+            enterDistance = Mathf.Clamp(enterDistance, 1f, 8f);
+            acceleration = Mathf.Clamp(acceleration, 0.1f, 60f);
             body = GetComponent<Rigidbody>();
             matchState = FindFirstObjectByType<MatchStateManager>();
             body.interpolation = RigidbodyInterpolation.Interpolate;
