@@ -229,13 +229,14 @@ namespace Aaravali.Lite.Editor
             RequireSceneObject<MobilePerformanceBootstrap>("mobile performance bootstrap");
         }
 
-        private static void RequireSceneObject<T>(string description) where T : Component
+        private static T RequireSceneObject<T>(string description) where T : Component
         {
             T component = Object.FindFirstObjectByType<T>();
             if (component == null)
                 throw new System.InvalidOperationException("Generated Battle Royale scene is missing " + description + ".");
             if (component is NetworkBehaviour && component.GetComponent<NetworkObject>() == null)
                 throw new System.InvalidOperationException(description + " requires a NetworkObject on the same GameObject.");
+            return component;
         }
 
         private static void Require<T>(GameObject target, string description) where T : Component
