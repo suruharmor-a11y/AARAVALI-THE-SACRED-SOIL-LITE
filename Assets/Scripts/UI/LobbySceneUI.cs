@@ -67,7 +67,7 @@ namespace Aaravali.Lite.UI
             if (leaveButton != null) leaveButton.interactable = connected && !busy;
             if (statusLabel != null && !connected && !busy) statusLabel.text = "Not connected. Join with room code from Main Menu or Direct IP below.";
             else if (statusLabel != null && connected && !busy)
-                int capacity = relay != null && relay.CurrentLobby != null ? 16 : GameModeRules.MaximumPlayers(GameModeRules.SelectedMode);
+                int capacity = relay != null && relay.CurrentLobby != null ? Mathf.Min(16, GameModeRules.MaximumPlayers(GameModeRules.SelectedMode)) : GameModeRules.MaximumPlayers(GameModeRules.SelectedMode);
                 statusLabel.text = (host ? "HOST READY" : "CONNECTED") + " • PLAYERS " + manager.ConnectedClientsIds.Count +
                     "/" + capacity + (host ? " • You can start the match." : " • Waiting for host.");
         }
@@ -139,7 +139,7 @@ namespace Aaravali.Lite.UI
             if (manager == null || !manager.IsListening || !manager.IsHost || manager.SceneManager == null)
             { HandleStatus("Only the active host can start this match."); return; }
             AaravaliGameMode mode = GameModeRules.SelectedMode;
-            int maxPlayers = relay != null && relay.CurrentLobby != null ? 16 : GameModeRules.MaximumPlayers(mode);
+            int maxPlayers = relay != null && relay.CurrentLobby != null ? Mathf.Min(16, GameModeRules.MaximumPlayers(mode)) : GameModeRules.MaximumPlayers(mode);
             if (manager.ConnectedClientsIds.Count > maxPlayers)
             { HandleStatus("This connection supports at most " + maxPlayers + " players for the selected mode."); return; }
             busy = true; Refresh();
