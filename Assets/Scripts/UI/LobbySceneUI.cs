@@ -1,3 +1,4 @@
+using Aaravali.Lite.Gameplay;
 using Aaravali.Lite.Network;
 using TMPro;
 using Unity.Netcode;
@@ -7,15 +8,19 @@ using UnityEngine.UI;
 
 namespace Aaravali.Lite.UI
 {
-    /// <summary>Shared pre-match lobby. The host alone can start the Battle Royale scene.</summary>
+    /// <summary>Lobby controls for room invitation, team mode, outfit preview and language preference.</summary>
     [DisallowMultipleComponent]
     public sealed class LobbySceneUI : MonoBehaviour
     {
         [SerializeField] private TMP_Text titleLabel;
         [SerializeField] private TMP_Text statusLabel;
+        [SerializeField] private TMP_Text modeLabel;
+        [SerializeField] private TMP_Text outfitLabel;
+        [SerializeField] private TMP_Text languageLabel;
+        [SerializeField] private TMP_InputField directIpAddressInput;
+        [SerializeField] private TMP_InputField directIpPortInput;
         [SerializeField] private Button startBattleButton;
         [SerializeField] private Button leaveButton;
-
         private RoomRelayManager relay;
         private DirectIpConnectionManager directIp;
         private NetworkManager subscribedManager;
@@ -26,8 +31,7 @@ namespace Aaravali.Lite.UI
             relay = FindFirstObjectByType<RoomRelayManager>();
             directIp = FindFirstObjectByType<DirectIpConnectionManager>();
             subscribedManager = NetworkManager.Singleton;
-            if (subscribedManager != null)
-                subscribedManager.OnClientDisconnectCallback += HandleClientDisconnected;
+            if (subscribedManager != null) subscribedManager.OnClientDisconnectCallback += HandleClientDisconnected;
             if (relay != null) relay.StatusChanged += HandleStatus;
             if (directIp != null) directIp.StatusChanged += HandleStatus;
             if (startBattleButton != null) startBattleButton.onClick.AddListener(StartBattleClicked);
@@ -39,16 +43,12 @@ namespace Aaravali.Lite.UI
         {
             if (relay != null) relay.StatusChanged -= HandleStatus;
             if (directIp != null) directIp.StatusChanged -= HandleStatus;
-            if (subscribedManager != null)
-                subscribedManager.OnClientDisconnectCallback -= HandleClientDisconnected;
+            if (subscribedManager != null) subscribedManager.OnClientDisconnectCallback -= HandleClientDisconnected;
             if (startBattleButton != null) startBattleButton.onClick.RemoveListener(StartBattleClicked);
             if (leaveButton != null) leaveButton.onClick.RemoveListener(LeaveClicked);
         }
 
-        private void Update()
-        {
-            Refresh();
-        }
+        private void Update() { Refresh(); }
 
         private void Refresh()
         {
@@ -58,19 +58,65 @@ namespace Aaravali.Lite.UI
             if (titleLabel != null)
             {
                 string code = relay != null ? relay.CurrentLobbyCode : string.Empty;
-                titleLabel.text = string.IsNullOrWhiteSpace(code)
-                    ? "AARAVALI LOBBY" : $"AARAVALI LOBBY  |  ROOM CODE: {code}";
+                titleLabel.text = string.IsNullOrWhiteSpace(code) ? "AARAVALI • MEWAR LOBBY" : "ROOM CODE: " + code;
             }
-            if (startBattleButton != null)
-                startBattleButton.interactable = host && !busy;
-            if (leaveButton != null)
-                leaveButton.interactable = connected && !busy;
-            if (statusLabel != null && !connected && !busy)
-                statusLabel.text = "Waiting for host connection...";
+            if (modeLabel != null) modeLabel.text = "MODE: " + GameModeRules.DisplayName(GameModeRules.SelectedMode);
+            if (outfitLabel != null) outfitLabel.text = "OUTFIT: " + PlayerPrefs.GetString("AARAVALI_OUTFIT", "MEWARI / BHIL TRADITIONAL");
+            if (languageLabel != null) languageLabel.text = "LANGUAGE: " + PlayerPrefs.GetString("AARAVALI_LANGUAGE", "हिंदी");
+            if (startBattleButton != null) startBattleButton.interactable = host && !busy;
+            if (leaveButton != null) leaveButton.interactable = connected && !busy;
+            if (statusLabel != null && !connected && !busy) statusLabel.text = "Not connected. Join with room code from Main Menu or Direct IP below.";
             else if (statusLabel != null && connected && !busy)
-                statusLabel.text = host
-                    ? $"HOST READY  |  PLAYERS: {manager.ConnectedClientsIds.Count}/16  |  Start when your squad is ready."
-                    : $"CONNECTED  |  PLAYERS: {manager.ConnectedClientsIds.Count}/16  |  Waiting for the host to start.";
+                statusLabel.text = (host ? "HOST READY" : "CONNECTED") + " • PLAYERS " + manager.ConnectedClientsIds.Count +
+                    "/" + GameModeRules.MaximumPlayers(GameModeRules.SelectedMode) + (host ? " • You can start the match." : " • Waiting for host.");
+        }
+
+        public void SelectMode(int value)
+        {
+            if (!GameModeRules.IsValid(value)) { HandleStatus("Invalid game mode selection."); return; }
+            NetworkManager manager = NetworkManager.Singleton;
+            if (manager != null && manager.IsListening && !manager.IsHost) { HandleStatus("Only the room host can select the game mode."); return; }
+            GameModeRules.SelectedMode = (AaravaliGameMode)value;
+            Refresh();
+            HandleStatus("Selected " + GameModeRules.DisplayName(GameModeRules.SelectedMode) + ". Host starts when players are ready.");
+        }
+
+        public void SelectOutfit(int value)
+        {
+            string outfit = value == 0 ? "MEWARI / BHIL TRADITIONAL" : "MODERN TACTICAL GEAR";
+            PlayerPrefs.SetString("AARAVALI_OUTFIT", outfit); PlayerPrefs.Save(); Refresh();
+            HandleStatus("Character preview preference: " + outfit + ".");
+        }
+
+        public void SelectLanguage(int value)
+        {
+            string[] languages = { "मेवाड़ी", "भीली", "हिंदी", "English", "ગુજરાતી", "मराठी" };
+            if (value < 0 || value >= languages.Length) return;
+            PlayerPrefs.SetString("AARAVALI_LANGUAGE", languages[value]); PlayerPrefs.Save(); Refresh();
+            HandleStatus("Language preference saved: " + languages[value] + ". Localization tables can be expanded without changing match data.");
+        }
+
+        public void HostDirectIp()
+        {
+            if (directIp == null) { HandleStatus("Direct-IP service is missing."); return; }
+            if (!directIp.StartHost(directIpPortInput != null ? directIpPortInput.text : "7777"))
+                HandleStatus("Direct-IP host could not start. Use Main Menu or check UDP port.");
+        }
+
+        public void JoinDirectIp()
+        {
+            if (directIp == null) { HandleStatus("Direct-IP service is missing."); return; }
+            if (!directIp.StartClient(directIpAddressInput != null ? directIpAddressInput.text : string.Empty,
+                directIpPortInput != null ? directIpPortInput.text : "7777"))
+                HandleStatus("Direct-IP join failed. Verify the host IPv4 address and UDP port.");
+        }
+
+        public void CopyInviteCode()
+        {
+            string code = relay != null ? relay.CurrentLobbyCode : string.Empty;
+            if (string.IsNullOrWhiteSpace(code)) { HandleStatus("No Relay room code is available. Copy the host's LAN IPv4 for Direct IP."); return; }
+            GUIUtility.systemCopyBuffer = code;
+            HandleStatus("Room code copied: " + code);
         }
 
         private async void StartBattleClicked()
@@ -78,71 +124,47 @@ namespace Aaravali.Lite.UI
             if (busy) return;
             NetworkManager manager = NetworkManager.Singleton;
             if (manager == null || !manager.IsListening || !manager.IsHost || manager.SceneManager == null)
-            {
-                HandleStatus("Only the active host can start the battle.");
-                return;
-            }
-
-            busy = true;
-            Refresh();
+            { HandleStatus("Only the active host can start this match."); return; }
+            AaravaliGameMode mode = GameModeRules.SelectedMode;
+            if (manager.ConnectedClientsIds.Count > GameModeRules.MaximumPlayers(mode))
+            { HandleStatus("Too many players for " + GameModeRules.DisplayName(mode)); return; }
+            busy = true; Refresh();
             try
             {
                 if (relay != null && relay.IsLobbyHost && relay.CurrentLobby != null)
                     await relay.StartBattleFromLobbyAsync();
                 else
                 {
-                    SceneEventProgressStatus result = manager.SceneManager.LoadScene(
-                        "03_BattleRoyale_Aravalli", LoadSceneMode.Single);
-                    if (result != SceneEventProgressStatus.Started)
-                        HandleStatus($"Battle scene load did not start: {result}");
-                    else HandleStatus("Starting the Aravalli battle...");
+                    string target = mode == AaravaliGameMode.TeamDeathmatch4v4 ? "04_Arena_Kumbhalgarh" : "03_BattleRoyale_Aravalli";
+                    SceneEventProgressStatus result = manager.SceneManager.LoadScene(target, LoadSceneMode.Single);
+                    if (result != SceneEventProgressStatus.Started) HandleStatus("Scene load failed: " + result);
+                    else HandleStatus("Starting " + GameModeRules.DisplayName(mode) + "...");
                 }
             }
-            finally
-            {
-                busy = false;
-                Refresh();
-            }
+            finally { busy = false; Refresh(); }
         }
 
         private async void LeaveClicked()
         {
             if (busy) return;
-            busy = true;
-            Refresh();
+            busy = true; Refresh();
             try
             {
-                if (relay != null && relay.CurrentLobby != null)
-                    await relay.LeaveRoomAsync();
-                else if (directIp != null)
-                    directIp.StopConnection();
-                else if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
-                    NetworkManager.Singleton.Shutdown();
-
+                if (relay != null && relay.CurrentLobby != null) await relay.LeaveRoomAsync();
+                else if (directIp != null) directIp.StopConnection();
+                else if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening) NetworkManager.Singleton.Shutdown();
                 SceneManager.LoadScene("01_MainMenu", LoadSceneMode.Single);
             }
-            finally
-            {
-                busy = false;
-            }
+            finally { busy = false; }
         }
 
         private void HandleClientDisconnected(ulong clientId)
         {
-            if (subscribedManager == null || subscribedManager.IsServer ||
-                clientId != subscribedManager.LocalClientId)
-                return;
-
-            if (statusLabel != null)
-                statusLabel.text = "HOST DISCONNECTED. RETURNING TO MAIN MENU...";
-            if (subscribedManager.IsListening)
-                subscribedManager.Shutdown();
+            if (subscribedManager == null || subscribedManager.IsServer || clientId != subscribedManager.LocalClientId) return;
+            if (statusLabel != null) statusLabel.text = "HOST DISCONNECTED. RETURNING TO MAIN MENU...";
+            if (subscribedManager.IsListening) subscribedManager.Shutdown();
             SceneManager.LoadScene("01_MainMenu", LoadSceneMode.Single);
         }
-
-        private void HandleStatus(string message)
-        {
-            if (statusLabel != null) statusLabel.text = message;
-        }
+        private void HandleStatus(string message) { if (statusLabel != null) statusLabel.text = message; }
     }
 }
