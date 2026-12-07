@@ -177,6 +177,15 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
             self.assertIn(required, setup)
         self.assertIn("Length < 15", setup)
 
+    def test_editor_validator_handles_menu_lobby_and_gameplay_scene_roles(self):
+        validator = (ROOT / "Assets/Editor/AaravaliProjectValidator.cs").read_text(encoding="utf-8")
+        self.assertIn('sceneName == "01_MainMenu"', validator)
+        self.assertIn('sceneName == "02_Lobby"', validator)
+        self.assertIn("ValidateMainMenuScene(errors, warnings)", validator)
+        self.assertIn("ValidateLobbyScene(errors, warnings)", validator)
+        self.assertIn("ValidateSerializedReference", validator)
+        self.assertIn("persistent Main Menu root", validator)
+
     def test_server_interaction_line_of_sight_ignores_player_self_colliders(self):
         helper = (ROOT / "Assets/Scripts/Gameplay/ServerLineOfSight.cs").read_text(encoding="utf-8")
         for gameplay_file in ["WorldLootPickup.cs", "NetworkDoorInteractable.cs", "NetworkVehicleController.cs"]:
