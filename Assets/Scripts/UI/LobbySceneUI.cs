@@ -112,6 +112,8 @@ namespace Aaravali.Lite.UI
         public void HostDirectIp()
         {
             if (directIp == null) { HandleStatus("Direct-IP service is missing."); return; }
+            NetworkManager manager = NetworkManager.Singleton;
+            if (manager != null && manager.IsListening && manager.IsHost) { CopyInviteCode(); return; }
             if (!directIp.StartHost(directIpPortInput != null ? directIpPortInput.text : "7777"))
                 HandleStatus("Direct-IP host could not start. Use Main Menu or check UDP port.");
         }
@@ -127,9 +129,14 @@ namespace Aaravali.Lite.UI
         public void CopyInviteCode()
         {
             string code = relay != null ? relay.CurrentLobbyCode : string.Empty;
-            if (string.IsNullOrWhiteSpace(code)) { HandleStatus("No Relay room code is available. Copy the host's LAN IPv4 for Direct IP."); return; }
-            GUIUtility.systemCopyBuffer = code;
-            HandleStatus("Room code copied: " + code);
+            if (!string.IsNullOrWhiteSpace(code)) { GUIUtility.systemCopyBuffer = code; HandleStatus("Relay room code copied: " + code); return; }
+            NetworkManager manager = NetworkManager.Singleton;
+            if (manager != null && manager.IsHost && directIp != null && directIp.IsConnected)
+            {
+                string ip = DirectIpConnectionManager.GetLocalIPv4Address();
+                if (!string.IsNullOrWhiteSpace(ip)) { string port = directIpPortInput != null && !string.IsNullOrWhiteSpace(directIpPortInput.text) ? directIpPortInput.text : "7777"; GUIUtility.systemCopyBuffer = ip + ":" + port; HandleStatus("LAN invite copied: " + ip + ":" + port); return; }
+            }
+            HandleStatus("No Relay code or active LAN host address is available.");
         }
 
         private async void StartBattleClicked()
