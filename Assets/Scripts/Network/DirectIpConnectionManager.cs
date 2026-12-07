@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Aaravali.Lite.Network
 {
@@ -39,6 +40,14 @@ namespace Aaravali.Lite.Network
                 }
 
                 StatusChanged?.Invoke($"Direct-IP host started on UDP port {port}. Share your LAN IPv4 address; internet players need router port forwarding.");
+                if (manager.SceneManager != null &&
+                    SceneManager.GetActiveScene().name != "02_Lobby")
+                {
+                    SceneEventProgressStatus sceneStatus = manager.SceneManager.LoadScene(
+                        "02_Lobby", LoadSceneMode.Single);
+                    if (sceneStatus != SceneEventProgressStatus.Started)
+                        StatusChanged?.Invoke($"Host started, but lobby scene load did not start: {sceneStatus}");
+                }
                 return true;
             }
             catch (Exception exception)
