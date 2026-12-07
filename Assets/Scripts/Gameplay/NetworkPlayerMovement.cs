@@ -26,6 +26,7 @@ namespace Aaravali.Lite.Gameplay
         private float standingHeight;
         private Vector3 standingCenter;
         private float lastInputReceivedAt = -100f;
+        private float lastInputRpcAt = -100f;
         private float lastStanceReceivedAt = -100f;
         private const float InputRpcInterval = 1f / 30f;
         private const float StanceRpcInterval = 1f / 20f;
@@ -63,6 +64,7 @@ namespace Aaravali.Lite.Gameplay
                 prone = false;
                 peekDirection = 0;
                 lastInputReceivedAt = Time.time;
+                lastInputRpcAt = Time.time;
                 lastStanceReceivedAt = Time.time;
             }
         }
@@ -76,11 +78,10 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SubmitStanceRpc(bool run, bool isCrouched, bool isProne, sbyte peek)
         {
-            PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
-            if (!IsServer || !IsSpawned || controller == null || !controller.enabled ||
-                health == null || health.IsEliminated.Value ||
-                Time.time - lastStanceReceivedAt < StanceRpcInterval) return;
+            if (!IsServer || !IsSpawned || Time.time - lastStanceReceivedAt < StanceRpcInterval) return;
             lastStanceReceivedAt = Time.time;
+            PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
+            if (controller == null || !controller.enabled || health == null || health.IsEliminated.Value) return;
             prone = isProne;
             crouched = !prone && isCrouched;
             sprinting = run && !crouched && !prone;
@@ -120,13 +121,14 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SubmitInputRpc(Vector2 move, float yaw, bool jump)
         {
+            if (!IsServer || !IsSpawned || Time.time - lastInputRpcAt < InputRpcInterval) return;
+            lastInputRpcAt = Time.time;
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
-            if (!IsServer || !IsSpawned || controller == null || !controller.enabled ||
-                health == null || health.IsEliminated.Value || float.IsNaN(move.x) || float.IsNaN(move.y) ||
+            if (controller == null || !controller.enabled || health == null || health.IsEliminated.Value ||
+                float.IsNaN(move.x) || float.IsNaN(move.y) ||
                 float.IsInfinity(move.x) || float.IsInfinity(move.y) ||
                 float.IsNaN(yaw) || float.IsInfinity(yaw) || move.sqrMagnitude > 1.10f)
                 return;
-            if (Time.time - lastInputReceivedAt < InputRpcInterval) return;
             lastInputReceivedAt = Time.time;
             serverMoveInput = Vector2.ClampMagnitude(move, 1f);
             serverYaw = Mathf.Repeat(yaw, 360f);
