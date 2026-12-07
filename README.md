@@ -19,6 +19,14 @@ Server-authoritative combat, movement, vehicles, loot, doors, match state and Cl
 
 See [Docs/MASTER_SCOPE_GAP_AUDIT.md](Docs/MASTER_SCOPE_GAP_AUDIT.md) for the feature-by-feature status against the FINAL MASTER GAME DESIGN, the Lite playable acceptance gates, Full Version expansion scope, and honest progress-reporting rules.
 
+## Unity build and device test runbook
+
+See [Docs/UNITY6_BUILD_AND_TWO_DEVICE_TEST_RUNBOOK.md](Docs/UNITY6_BUILD_AND_TWO_DEVICE_TEST_RUNBOOK.md) for local Unity setup, Android APK build, Linux dedicated-server build, GitHub Actions steps, two-phone smoke testing, and staged 60-client acceptance gates.
+
+Manual build workflows (both require the repository Actions secret `UNITY_LICENSE`):
+- Android development APK: [Aaravali Unity 6 Android Build](.github/workflows/unity-android-build.yml)
+- Linux dedicated server: [Aaravali Unity 6 Linux Dedicated Server Build](.github/workflows/unity-linux-server-build.yml)
+
 ## Editor scene builders
 
 **One-click setup:** after Unity has imported packages, open any scene and run `Aaravali > ONE-CLICK: Generate And Save Lite Scenes`. This ensures all three required scenes (Main Menu, Lobby, Battle Royale) are enabled in Build Settings, creates the online menu and persistent NetworkManager/player prefab in `01_MainMenu`, then generates and saves the 1.2 km Aravalli greybox, mission sites, wildlife, loot, spawn zones, NetworkObjects and mobile HUD in `03_BattleRoyale_Aravalli`. It imports and checks the required scene assets before reporting setup success. The Lobby scene is registered for builds but is not yet a separate authored lobby flow.
