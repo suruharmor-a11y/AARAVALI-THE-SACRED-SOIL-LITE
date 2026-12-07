@@ -57,6 +57,11 @@ namespace Aaravali.Lite.Editor
         [MenuItem("Aaravali/Build Linux Dedicated Server")]
         public static void BuildLinuxDedicatedServer()
         {
+            // Generate the real gameplay scene and network player prefab from source before
+            // building a dedicated server. A clean checkout contains lightweight scene
+            // placeholders, so building without this step would package an empty battlefield.
+            AaravaliOneClickSetup.GenerateAndSaveLiteScenesForBuild();
+
             if (!ValidateBuildScenes())
                 throw new BuildFailedException("Aaravali required scenes or generated player prefab failed validation.");
             if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneLinux64))
