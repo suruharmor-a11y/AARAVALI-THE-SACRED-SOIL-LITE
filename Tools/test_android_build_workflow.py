@@ -89,6 +89,56 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
                          "not a deployed server", "not a Unity compile"]:
             self.assertIn(required, guide)
 
+    def test_one_click_generates_and_saves_all_three_scenes(self):
+        setup = (ROOT / "Assets/Editor/AaravaliOneClickSetup.cs").read_text(encoding="utf-8")
+        lobby_builder = (ROOT / "Assets/Editor/AaravaliLobbySceneBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn("OpenScene(LobbyPath, OpenSceneMode.Single)", setup)
+        self.assertIn("AaravaliLobbySceneBuilder.BuildLobbyScene()", setup)
+        self.assertIn("ValidateGeneratedMainMenuContents()", setup)
+        self.assertIn("ValidateGeneratedLobbySceneContents()", setup)
+        self.assertIn("ValidateGeneratedBattleSceneContents()", setup)
+        self.assertIn("LobbySceneUI", lobby_builder)
+        self.assertIn("Start_Battle_Button", lobby_builder)
+        self.assertIn("Leave_Lobby_Button", lobby_builder)
+
+    def test_main_menu_serializes_relay_and_direct_ip_controls(self):
+        builder = (ROOT / "Assets/Editor/AaravaliMenuBuilder.cs").read_text(encoding="utf-8")
+        controller = (ROOT / "Assets/Scripts/UI/OnlineLobbyUI.cs").read_text(encoding="utf-8")
+        for field in ["directIpAddressInput", "directIpPortInput", "directIpHostButton", "directIpJoinButton"]:
+            self.assertIn(field, builder)
+            self.assertIn(field, controller)
+        self.assertIn("DirectIpHostClicked", controller)
+        self.assertIn("DirectIpJoinClicked", controller)
+
+    def test_direct_ip_path_validates_ipv4_port_and_does_not_claim_relay_encryption(self):
+        direct = (ROOT / "Assets/Scripts/Network/DirectIpConnectionManager.cs").read_text(encoding="utf-8")
+        self.assertIn("AddressFamily.InterNetwork", direct)
+        self.assertIn("parsed < 1 || parsed > 65535", direct)
+        self.assertIn('transport.UseEncryption = false', direct)
+        self.assertIn("router port forwarding", direct)
+        self.assertIn("transport.SetConnectionData", direct)
+
+    def test_relay_and_direct_ip_hosts_enter_shared_lobby_before_battle(self):
+        relay = (ROOT / "Assets/Scripts/Network/RoomRelayManager.cs").read_text(encoding="utf-8")
+        direct = (ROOT / "Assets/Scripts/Network/DirectIpConnectionManager.cs").read_text(encoding="utf-8")
+        lobby = (ROOT / "Assets/Scripts/UI/LobbySceneUI.cs").read_text(encoding="utf-8")
+        self.assertIn('const string lobbyScene = "02_Lobby"', relay)
+        self.assertIn("TryLoadLobbyScene(manager)", relay)
+        self.assertIn('"02_Lobby"', direct)
+        self.assertIn("StartBattleFromLobbyAsync", relay)
+        self.assertIn('"03_BattleRoyale_Aravalli"', lobby)
+
+    def test_generated_network_root_enables_scene_sync_and_direct_ip_service(self):
+        world = (ROOT / "Assets/Editor/AaravaliWorldBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn("manager.NetworkConfig.EnableSceneManagement = true", world)
+        self.assertIn("Undo.AddComponent<DirectIpConnectionManager>(networkRoot)", world)
+
+    def test_generated_scene_wiring_validates_required_serialized_references(self):
+        setup = (ROOT / "Assets/Editor/AaravaliOneClickSetup.cs").read_text(encoding="utf-8")
+        self.assertIn("RequireSerializedReference(controller, \"directIpAddressInput\")", setup)
+        self.assertIn("RequireSerializedReference(controller, \"startBattleButton\")", setup)
+        self.assertIn("ValidateGeneratedBattleSceneContents()", setup)
+
     def test_server_interaction_line_of_sight_ignores_player_self_colliders(self):
         helper = (ROOT / "Assets/Scripts/Gameplay/ServerLineOfSight.cs").read_text(encoding="utf-8")
         for gameplay_file in ["WorldLootPickup.cs", "NetworkDoorInteractable.cs", "NetworkVehicleController.cs"]:
