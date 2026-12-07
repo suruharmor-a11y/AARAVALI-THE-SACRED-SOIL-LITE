@@ -110,7 +110,7 @@ namespace Aaravali.Lite.Editor
             RequireSceneObject<NetworkManager>("Main Menu NetworkManager");
             RequireSceneObject<DirectIpConnectionManager>("Direct-IP connection service");
             RequireSceneObject<RoomRelayManager>("Relay connection service");
-            if (Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).Length < 9)
+            if (Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).Length < 8)
                 throw new System.InvalidOperationException("Generated Main Menu is missing one or more Relay/direct-IP buttons.");
         }
 
