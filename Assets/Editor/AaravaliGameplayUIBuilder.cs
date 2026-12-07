@@ -78,6 +78,46 @@ namespace Aaravali.Lite.Editor
             hudSerialized.FindProperty("killsLabel").objectReferenceValue = kills;
             hudSerialized.ApplyModifiedPropertiesWithoutUndo();
 
+            GameObject minimapFrame = CreateImage(canvasObject.transform, "BattleRoyale_Minimap_Frame",
+                new Color(0.025f, 0.055f, 0.09f, 0.88f), new Vector2(-35f, -35f),
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(270f, 270f));
+            minimapFrame.GetComponent<Image>().raycastTarget = false;
+            GameObject minimapImageObject = new GameObject("Minimap_World_Render",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+            minimapImageObject.transform.SetParent(minimapFrame.transform, false);
+            RectTransform minimapRect = minimapImageObject.GetComponent<RectTransform>();
+            minimapRect.anchorMin = new Vector2(0.035f, 0.035f);
+            minimapRect.anchorMax = new Vector2(0.965f, 0.965f);
+            minimapRect.pivot = new Vector2(0.5f, 0.5f);
+            minimapRect.anchoredPosition = Vector2.zero;
+            minimapRect.sizeDelta = Vector2.zero;
+            RawImage minimapImage = minimapImageObject.GetComponent<RawImage>();
+            minimapImage.color = Color.white;
+            minimapImage.raycastTarget = false;
+
+            GameObject playerMapMarker = new GameObject("Minimap_Local_Player",
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            playerMapMarker.transform.SetParent(minimapImageObject.transform, false);
+            RectTransform playerMapMarkerRect = playerMapMarker.GetComponent<RectTransform>();
+            playerMapMarkerRect.anchorMin = playerMapMarkerRect.anchorMax = new Vector2(0.5f, 0.5f);
+            playerMapMarkerRect.pivot = new Vector2(0.5f, 0.5f);
+            playerMapMarkerRect.sizeDelta = new Vector2(15f, 15f);
+            Image playerMapMarkerImage = playerMapMarker.GetComponent<Image>();
+            playerMapMarkerImage.color = new Color(0.25f, 0.88f, 1f, 1f);
+            playerMapMarkerImage.raycastTarget = false;
+
+            BattleRoyaleMinimap minimap = canvasObject.AddComponent<BattleRoyaleMinimap>();
+            var minimapSerialized = new SerializedObject(minimap);
+            minimapSerialized.FindProperty("mapImage").objectReferenceValue = minimapImage;
+            minimapSerialized.FindProperty("markerRoot").objectReferenceValue = minimapRect;
+            minimapSerialized.FindProperty("playerMarker").objectReferenceValue = playerMapMarkerRect;
+            minimapSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            TMP_Text minimapNorth = CreateText(minimapFrame.transform, "Minimap_North_Label",
+                "N", new Vector2(0f, -3f), new Vector2(30f, 28f), 18f, Color.white,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+            minimapNorth.raycastTarget = false;
+
             GameObject touchArea = CreateImage(canvasObject.transform, "Touch_Look_Area",
                 new Color(1f, 1f, 1f, 0.015f), Vector2.zero, new Vector2(0.46f, 0f),
                 new Vector2(1f, 0.72f), new Vector2(0.5f, 0f), Vector2.zero);
