@@ -30,8 +30,9 @@ namespace Aaravali.Lite.Network
             if (!IsServer || manager == null) return;
 
             AaravaliGameMode mode = GameModeRules.SelectedMode;
-            int teamSize = GameModeRules.TeamSize(mode);
-            int teamCount = GameModeRules.MaximumTeams(mode);
+            bool isTdmArena = Object.FindFirstObjectByType<ArenaTdmMatchController>() != null;
+            int teamSize = isTdmArena ? 4 : GameModeRules.TeamSize(mode);
+            int teamCount = isTdmArena ? 2 : GameModeRules.MaximumTeams(mode);
             var counts = new int[teamCount];
             var rejectedClients = new List<ulong>();
             foreach (NetworkClient client in manager.ConnectedClientsList)
