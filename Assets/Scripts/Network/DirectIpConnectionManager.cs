@@ -41,13 +41,22 @@ namespace Aaravali.Lite.Network
                 }
 
                 StatusChanged?.Invoke($"Direct-IP host started on UDP port {port}. Share your LAN IPv4 address; internet players need router port forwarding.");
-                if (manager.SceneManager != null &&
-                    SceneManager.GetActiveScene().name != "02_Lobby")
+                if (manager.SceneManager == null)
+                {
+                    manager.Shutdown();
+                    StatusChanged?.Invoke("Direct-IP host stopped because NGO scene management is disabled.");
+                    return false;
+                }
+                if (SceneManager.GetActiveScene().name != "02_Lobby")
                 {
                     SceneEventProgressStatus sceneStatus = manager.SceneManager.LoadScene(
                         "02_Lobby", LoadSceneMode.Single);
                     if (sceneStatus != SceneEventProgressStatus.Started)
-                        StatusChanged?.Invoke($"Host started, but lobby scene load did not start: {sceneStatus}");
+                    {
+                        manager.Shutdown();
+                        StatusChanged?.Invoke($"Direct-IP host stopped because the shared Lobby could not load: {sceneStatus}");
+                        return false;
+                    }
                 }
                 return true;
             }
