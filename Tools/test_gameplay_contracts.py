@@ -68,10 +68,14 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("if (initializationTask != null) return initializationTask", code)
         self.assertIn("RetryInitializationAsync", code)
 
-    def test_spawn_manager_waits_for_network_player_object(self):
+    def test_spawn_manager_waits_for_network_player_object_and_deduplicates_placement(self):
         code = source("Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs")
         self.assertIn("OnClientConnectedCallback", code)
         self.assertIn("PlaceWhenPlayerExists", code)
+        self.assertIn("pendingClients", code)
+        self.assertIn("!pendingClients.Add(clientId)", code)
+        self.assertIn("assignedClients.Add(clientId)", code)
+        self.assertIn("pendingClients.Remove(clientId)", code)
         self.assertIn("player.transform.SetPositionAndRotation", code)
 
     def test_match_starts_only_with_spawned_alive_players_and_handles_empty_finish(self):
