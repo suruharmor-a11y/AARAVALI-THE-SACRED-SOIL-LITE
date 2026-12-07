@@ -70,6 +70,14 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("BuildTarget.StandaloneLinux64", method)
         self.assertIn("StandaloneBuildSubtarget.Server", method)
 
+    def test_vehicle_releases_driver_and_entry_throttle_on_client_disconnect(self):
+        vehicle = (ROOT / "Assets/Scripts/Gameplay/NetworkVehicleController.cs").read_text(encoding="utf-8")
+        self.assertIn("OnClientDisconnectCallback += HandleClientDisconnected", vehicle)
+        self.assertIn("OnClientDisconnectCallback -= HandleClientDisconnected", vehicle)
+        self.assertIn("nextEntryRequestAt.Remove(clientId)", vehicle)
+        self.assertIn("DriverClientId.Value == clientId", vehicle)
+        self.assertIn("ReleaseDriver()", vehicle)
+
     def test_low_memory_profile_is_conservative_and_adaptive(self):
         profile = (ROOT / "Assets/Scripts/Gameplay/MobilePerformanceBootstrap.cs").read_text(encoding="utf-8")
         self.assertIn("memoryMb <= 3072", profile)
