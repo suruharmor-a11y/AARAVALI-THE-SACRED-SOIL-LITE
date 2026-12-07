@@ -460,6 +460,26 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("transport.UseEncryption = true", client)
         self.assertIn("refusing plaintext UDP", client)
 
+    def test_server_gameplay_components_clamp_serialized_configuration(self):
+        health = source("Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs")
+        movement = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
+        vehicle = source("Assets/Scripts/Gameplay/NetworkVehicleController.cs")
+        door = source("Assets/Scripts/Gameplay/NetworkDoorInteractable.cs")
+        objective = source("Assets/Scripts/Gameplay/MissionObjectiveController.cs")
+        wildlife = source("Assets/Scripts/Gameplay/WildlifeHabitatAgent.cs")
+        loot = source("Assets/Scripts/Gameplay/WorldLootPickup.cs")
+        self.assertIn("Mathf.Clamp(maximumHealth, 1, 5000)", health)
+        self.assertIn("Mathf.Clamp(maximumArmor, 0, 5000)", health)
+        self.assertIn("Mathf.Clamp(moveSpeed, 0.1f, 20f)", movement)
+        self.assertIn("Mathf.Clamp(gravity, -50f, -1f)", movement)
+        self.assertIn("Mathf.Clamp(driveSpeed, 1f, 40f)", vehicle)
+        self.assertIn("Mathf.Clamp(enterDistance, 1f, 8f)", vehicle)
+        self.assertIn("Mathf.Clamp(interactionRange, 0.5f, 8f)", door)
+        self.assertIn("Mathf.Clamp(captureRadius, 2f, 100f)", objective)
+        self.assertIn("Mathf.Clamp(fleeSpeed, 0.1f, 20f)", wildlife)
+        self.assertIn("Mathf.Clamp(amount, 1, 500)", loot)
+        self.assertIn("Invalid pickup type", loot)
+
     def test_weapon_loadout_sanitizes_null_entries_and_server_limits(self):
         code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
         self.assertIn("if (weaponLoadout[i] == null)", code)
