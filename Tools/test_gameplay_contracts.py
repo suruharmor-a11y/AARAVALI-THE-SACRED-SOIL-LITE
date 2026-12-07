@@ -621,7 +621,7 @@ class GameplayContractTests(unittest.TestCase):
     def test_failed_relay_room_creation_cleans_up_partial_host_and_lobby(self):
         code = source("Assets/Scripts/Network/RoomRelayManager.cs")
         create = code[code.index("public async Task<bool> CreateRoomAsync"):code.index("private async Task CleanupFailedRoomCreationAsync")]
-        cleanup = code[code.index("private async Task CleanupFailedRoomCreationAsync"):code.index("private static void TryLoadLobbyScene")]
+        cleanup = code[code.index("private async Task CleanupFailedRoomCreationAsync"):code.index("private static bool TryLoadLobbyScene")]
         self.assertIn("await CleanupFailedRoomCreationAsync()", create)
         self.assertIn("manager.OnClientDisconnectCallback -= HandleNetworkDisconnect", cleanup)
         self.assertIn("if (manager.IsListening) manager.Shutdown()", cleanup)
