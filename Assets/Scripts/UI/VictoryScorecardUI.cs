@@ -46,16 +46,18 @@ namespace Aaravali.Lite.UI
         private void Update()
         {
             MatchStateManager match = FindFirstObjectByType<MatchStateManager>();
-            if (!shown && !sequenceRunning && match != null && match.IsSpawned &&
-                match.Phase.Value == MatchPhase.Finished && NetworkManager.Singleton != null &&
-                NetworkManager.Singleton.IsClient)
-                StartCoroutine(PlayVictorySequence(match));
+            ArenaTdmMatchController tdm = FindFirstObjectByType<ArenaTdmMatchController>();
+            bool battleRoyaleFinished = match != null && match.IsSpawned && match.Phase.Value == MatchPhase.Finished;
+            bool arenaFinished = tdm != null && tdm.IsSpawned && tdm.WinningTeam.Value != byte.MaxValue;
+            if (!shown && !sequenceRunning && (battleRoyaleFinished || arenaFinished) &&
+                NetworkManager.Singleton != null && NetworkManager.Singleton.IsClient)
+                StartCoroutine(PlayVictorySequence(match, tdm));
         }
 
-        private IEnumerator PlayVictorySequence(MatchStateManager match)
+        private IEnumerator PlayVictorySequence(MatchStateManager match, ArenaTdmMatchController tdm)
         {
             sequenceRunning = true;
-            bool localWon = IsLocalWinningTeam(match);
+            bool localWon = IsLocalWinningTeam(match, tdm);
             if (!localWon) { shown = true; sequenceRunning = false; yield break; }
             bannerRoot.SetActive(true);
             bannerText.text = "अरावली के सच्चे रक्षक — विजय!\nGUARDIANS OF THE SACRED SOIL — VICTORY!";
@@ -68,18 +70,20 @@ namespace Aaravali.Lite.UI
             Time.timeScale = previousScale;
             bannerRoot.SetActive(false);
             if (sun != null) { sun.color = originalSunColor; sun.intensity = originalSunIntensity; }
-            PopulateScorecard(match);
+            PopulateScorecard(match, tdm);
             cardRoot.SetActive(true);
             shown = true;
             sequenceRunning = false;
         }
 
-        private bool IsLocalWinningTeam(MatchStateManager match)
+        private bool IsLocalWinningTeam(MatchStateManager match, ArenaTdmMatchController tdm)
         {
             if (NetworkManager.Singleton == null || NetworkManager.Singleton.LocalClient == null ||
                 NetworkManager.Singleton.LocalClient.PlayerObject == null) return false;
             SquadAssignmentSystem localSquad = NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<SquadAssignmentSystem>();
             if (localSquad == null) return false;
+            if (tdm != null) return localSquad.SquadId.Value == tdm.WinningTeam.Value;
+            if (match == null) return false;
             return match.WinnerSquadId.Value != byte.MaxValue
                 ? localSquad.SquadId.Value == match.WinnerSquadId.Value
                 : NetworkManager.Singleton.LocalClientId == match.WinnerClientId.Value;
@@ -112,7 +116,7 @@ namespace Aaravali.Lite.UI
             cardRoot.SetActive(false);
         }
 
-        private void PopulateScorecard(MatchStateManager match)
+        private void PopulateScorecard(MatchStateManager match, ArenaTdmMatchController tdm)
         {
             var states = FindObjectsByType<PlayerStateSync>(FindObjectsSortMode.None);
             var rows = new StringBuilder();
@@ -144,7 +148,9 @@ namespace Aaravali.Lite.UI
             bonusText.text = "JAL • ZAMEEN • JUNGLE • WILDLIFE DEFENCE BONUS\n+" + totalStewardship + " RAKSHAK POINTS";
             MissionObjectiveController[] objectives = FindObjectsByType<MissionObjectiveController>(FindObjectsSortMode.None);
             int secured = objectives.Count(x => x != null && x.ControllingSquad.Value == localTeam);
-            missionText.text = "MISSION STATUS: " + secured + "/" + objectives.Length + " SITES SECURED";
+            missionText.text = tdm != null
+                ? "TDM RESULT: " + tdm.TeamOneKills.Value + " - " + tdm.TeamTwoKills.Value + " • FIRST TO 40 KILLS"
+                : "MISSION STATUS: " + secured + "/" + objectives.Length + " SITES SECURED";
             PlayerStateSync local = NetworkManager.Singleton != null && NetworkManager.Singleton.LocalClient != null && NetworkManager.Singleton.LocalClient.PlayerObject != null
                 ? NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<PlayerStateSync>() : null;
             int level = local != null ? local.PlayerLevel.Value : 1;
@@ -155,12 +161,17 @@ namespace Aaravali.Lite.UI
         }
 
         private void ContinueToLobby() { LoadNetworkScene("02_Lobby"); }
-        private void PlayAgain() { LoadNetworkScene("03_BattleRoyale_Aravalli"); }
+        private void PlayAgain() { LoadNetworkScene(FindFirstObjectByType<ArenaTdmMatchController>() != null ? GameModeRules.ArenaSceneName(PlayerPrefs.GetInt("AARAVALI_ARENA", 0)) : "03_BattleRoyale_Aravalli"); }
         private void LoadNetworkScene(string scene)
         {
             MatchStateManager match = FindFirstObjectByType<MatchStateManager>();
-            if (match == null) { statusText.text = "Match transition service is unavailable."; return; }
-            match.RequestPostMatchScene(scene);
+            if (match != null) match.RequestPostMatchScene(scene);
+            else
+            {
+                ArenaTdmMatchController tdm = FindFirstObjectByType<ArenaTdmMatchController>();
+                if (tdm == null) { statusText.text = "Match transition service is unavailable."; return; }
+                tdm.RequestPostMatchScene(scene);
+            }
             statusText.text = "Requesting shared scene transition...";
         }
         private void ShareCard()
