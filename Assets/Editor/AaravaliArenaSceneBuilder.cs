@@ -84,7 +84,15 @@ namespace Aaravali.Lite.Editor
   {
    GameObject go=GameObject.CreatePrimitive(type);go.name=name;go.transform.SetParent(parent,false);go.transform.localPosition=pos;go.transform.localScale=scale;Renderer r=go.GetComponent<Renderer>();if(r!=null)r.sharedMaterial=mat;return go;
   }
-  private static Material Material(string name,Color color){Shader shader=Shader.Find("Universal Render Pipeline/Lit");if(shader==null)shader=Shader.Find("Standard");return new Material(shader){name=name,color=color};}
+  private static Material Material(string name,Color color)
+  {
+   if(!AssetDatabase.IsValidFolder("Assets/Generated"))AssetDatabase.CreateFolder("Assets","Generated");
+   string path="Assets/Generated/"+name+".mat";
+   Material existing=AssetDatabase.LoadAssetAtPath<Material>(path);
+   if(existing!=null){existing.color=color;EditorUtility.SetDirty(existing);return existing;}
+   Shader shader=Shader.Find("Universal Render Pipeline/Lit");if(shader==null)shader=Shader.Find("Standard");
+   Material material=new Material(shader){name=name,color=color};AssetDatabase.CreateAsset(material,path);return material;
+  }
  }
 }
 #endif
