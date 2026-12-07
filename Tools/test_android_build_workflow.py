@@ -98,6 +98,13 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("DriverClientId.Value == clientId", vehicle)
         self.assertIn("ReleaseDriver()", vehicle)
 
+    def test_mobile_performance_bootstrap_is_singleton_across_scene_reloads(self):
+        profile = (ROOT / "Assets/Scripts/Gameplay/MobilePerformanceBootstrap.cs").read_text(encoding="utf-8")
+        self.assertIn("private static MobilePerformanceBootstrap instance", profile)
+        self.assertIn("if (instance != null && instance != this)", profile)
+        self.assertIn("Application.lowMemory -= HandleLowMemory", profile)
+        self.assertIn("if (instance == this) instance = null", profile)
+
     def test_low_memory_profile_is_conservative_and_adaptive(self):
         profile = (ROOT / "Assets/Scripts/Gameplay/MobilePerformanceBootstrap.cs").read_text(encoding="utf-8")
         self.assertIn("memoryMb <= 3072", profile)
