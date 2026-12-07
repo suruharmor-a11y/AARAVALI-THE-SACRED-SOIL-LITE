@@ -58,6 +58,8 @@ namespace Aaravali.Lite.Network
 
                 assignment.SquadId.Value = (byte)squad;
                 assignment.SquadMemberIndex.Value = (byte)counts[squad];
+                PlayerStateSync playerState = assignment.GetComponent<PlayerStateSync>();
+                if (playerState != null) playerState.SetTeam(squad + 1);
                 counts[squad]++;
             }
 
