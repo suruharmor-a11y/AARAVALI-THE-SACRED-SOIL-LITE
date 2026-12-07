@@ -16,7 +16,7 @@
 
 - The working branch contains 92 tracked files and a Unity 6 source foundation.
 - The source-validation and Cloud Code .NET CI jobs previously passed. These are static Python/source-contract checks and a Cloud Code module build, not a Unity build.
-- The three committed scene files are minimal placeholders. Editor scripts generate the menu and Battle Royale world at build time; the Lobby scene is registered but is not yet a separately authored lobby experience.
+- The three committed scene files remain minimal placeholders until Unity executes the Editor generator. The latest source now generates a Relay/direct-IP Main Menu, a shared pre-match Lobby, and the Battle Royale scene, with explicit serialized-reference and content checks. This generation code has not yet been executed in Unity.
 - The world generator creates a 1.2 km procedural **greybox** with named Mewar landmark placeholders, water bodies, village blocks, roads, spawn clusters, loot, three Jal/Zameen/Jungle objectives, primitive wildlife, doors and a prototype vehicle. It is not a surveyed real-world map or final photorealistic art.
 - Runtime source includes NGO movement/combat/health, Relay/Lobby flow, Matchmaker client, a Multiplay dedicated-server bootstrap, Cloud Code allocator, safe zone, squad spawn assignment, mobile HUD and sensitivity/gyro systems.
 - Relay rooms are capped at 16. The 60-player path requires a deployed dedicated-server fleet and Matchmaker/Cloud Code configuration.
@@ -27,7 +27,7 @@
 | Master requirement | Current repository evidence | Status / next acceptance |
 |---|---|---|
 | Unity 6 + URP + NGO | Package manifest and runtime source | **Source present**; resolve packages and compile in Unity 6000.0.28f1 |
-| Three required scenes | Three placeholder scene files; menu/gameplay generators | **Partial**; generate, save, inspect all three; author a real Lobby scene/flow |
+| Three required scenes | One-Click Editor source now generates and validates Main Menu, Lobby and Battle Royale; lobby UI has host-only Start Battle/Leave | **Source implemented; Unity execution pending**; generate, save, inspect all three and verify every reference |
 | Photorealistic Mewar/Aravalli map | 1.2 km procedural greybox, named landmark proxies | **Prototype only**; replace with optimized, licensed production terrain/landmark assets and verified geography |
 | Udaipur, Jaisamand, Pichola, Fatehsagar, Udaisagar, Rajsamand, Kumbhalgarh, Chittorgarh, City Palace, Sajjangarh | Some named placeholders in world builder; Rajsamand and several locations absent | **Partial**; map plan, correct placement/scale, terrain/water/shoreline and landmark art required |
 | Meena-Bhil / Rajasthani culture | Project narrative and some labels | **Not production-ready**; culturally reviewed character models, clothing, props, animation, voice and environmental art required |
@@ -42,11 +42,23 @@
 | Languages | No complete localization pipeline/catalog evidenced | **Not implemented**; localization tables, fallback, font coverage and Mewari/Bhili language review |
 | Level 1–100, daily missions, ranks | No server-owned persistent progression/reward ledger evidenced | **Not implemented**; server-authoritative profiles, progression, daily reset, rank and anti-abuse |
 | Privacy/security | Server RPC validation, JWT/JWKS admission path, DTLS configuration gates, security docs | **Source hardening only**; live negative tests, certificate pinning, secrets, reconnect/duplicate tests and independent security review |
-| Android Lite APK | ARM64 development build automation and manual CI workflow | **Not built**; valid Unity license secret, Unity Android build, artifact inspection, install and profile |
-| Linux Dedicated Server | Headless build automation and Multiplay bootstrap source | **Not built/deployed**; Unity Linux Server module, fleet/build/region, Cloud Code secrets and live allocation |
-| Two-phone same-match test | Checklist only | **Not tested**; install same APK on two Android phones and complete a live match |
+| Android Lite APK | ARM64 IL2CPP development build automation, GitHub Actions workflow and local batchmode script | **Not built**; valid Unity license secret, Unity Android build, artifact inspection, install and profile |
+| Linux Dedicated Server | Headless IL2CPP build automation, GitHub Actions workflow and local batchmode script | **Not built/deployed**; Unity Linux Server module, fleet/build/region, Cloud Code secrets and live allocation |
+| Two-phone same-match test | Relay room flow, shared pre-match Lobby, optional direct IPv4 LAN host/join path and test runbook | **Not tested**; install same APK on two Android phones and complete a live match. Direct IPv4 is unencrypted UDP and LAN-only for development smoke tests |
 | 60-client capacity report | Checklist only | **Not tested**; multi-machine load run with CPU/RAM/bandwidth/tick/latency/loss/crash/match-completion telemetry |
 
+## Post-audit source changes (not Unity-verified)
+
+The working branch now includes:
+- AaravaliLobbySceneBuilder.cs and LobbySceneUI.cs for a generated pre-match lobby.
+- Relay room creation now enters 02_Lobby; only the Relay host can start the battle through the shared scene manager.
+- DirectIpConnectionManager.cs plus Main Menu controls for optional IPv4 host/join on a trusted LAN. This path explicitly disables transport encryption; use Relay for internet play.
+- AaravaliOneClickSetup.cs now generates/saves/validates all three scenes and checks required serialized UI references, player prefab components, 60 assigned spawn points, safe zone, at least 36 loot objects, three vehicles, three doors, wildlife and named Mewar/Aravalli markers.
+- AaravaliWorldBuilder.cs now enables NGO scene management and ensures the direct-IP service is on the persistent network root.
+- Local batchmode scripts for Android ARM64 IL2CPP APK and Linux headless server builds.
+- Additional static CI contracts for the three-scene and direct-IP source paths.
+
+These are source changes only. No Unity Editor compile, generated-scene execution, APK, server executable, or physical-device test has yet been produced.
 ## Lite first playable acceptance (must pass before calling it playable)
 
 1. Unity 6000.0.28f1 restores all packages and compiles with zero errors.
