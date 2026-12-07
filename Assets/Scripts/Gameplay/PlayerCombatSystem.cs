@@ -190,7 +190,7 @@ namespace Aaravali.Lite.Gameplay
                     targetSquad.SquadId.Value, SquadAssignmentSystem.Unassigned))
                 return; // Prevent friendly fire inside a four-player squad.
 
-            target.ApplyDamageServer(Mathf.Max(0, settings.damagePerShot));
+            target.ApplyDamageServer(Mathf.Max(0, settings.damagePerShot), OwnerClientId);
             if (target.IsEliminated.Value)
             {
                 PlayerStateSync state = GetComponent<PlayerStateSync>();
