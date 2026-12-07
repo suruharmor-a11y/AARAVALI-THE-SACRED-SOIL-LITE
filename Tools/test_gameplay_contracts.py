@@ -36,7 +36,7 @@ class GameplayContractTests(unittest.TestCase):
     def test_squad_friendly_fire_is_blocked(self):
         code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
         self.assertIn("SquadAssignmentSystem shooterSquad", code)
-        self.assertIn("shooterSquad.SquadId.Value == targetSquad.SquadId.Value", code)
+        self.assertIn("ServerAntiCheatPolicy.CanDamageSquad", code)
         self.assertIn("Prevent friendly fire", code)
 
     def test_three_weapon_loadout_switches_server_side_and_keeps_ammo_per_weapon(self):
@@ -135,7 +135,7 @@ class GameplayContractTests(unittest.TestCase):
         code = source("Assets/Scripts/Gameplay/WorldLootPickup.cs")
         self.assertIn("[Rpc(SendTo.Server)]", code)
         self.assertIn("rpcParams.Receive.SenderClientId", code)
-        self.assertIn("Vector3.Distance", code)
+        self.assertIn("ServerAntiCheatPolicy.IsPickupInRange", code)
         self.assertIn("playerHealth.IsEliminated.Value", code)
         self.assertIn("ServerLineOfSight.HasClearPath", code)
         self.assertIn("NetworkObject.Despawn(true)", code)
@@ -510,7 +510,7 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("InputRpcInterval", code)
         self.assertIn("InputTimeout", code)
         self.assertIn("controller.Move", code)
-        self.assertIn("allowedPlanarDistance", code)
+        self.assertIn("ServerAntiCheatPolicy.IsMovementWithinBudget", code)
         self.assertIn("Reverted abnormal server movement displacement", code)
 
     def test_combat_validates_server_health_match_aim_fire_rate_and_reload(self):
