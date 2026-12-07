@@ -324,6 +324,13 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("WildlifeHabitatAgent[] wildlife", code)
         self.assertIn("requires NetworkTransform", code)
 
+    def test_wildlife_player_scans_are_throttled_for_mobile_server_performance(self):
+        code = source("Assets/Scripts/Gameplay/WildlifeHabitatAgent.cs")
+        self.assertIn("PlayerScanInterval = 0.25f", code)
+        self.assertIn("Time.time >= nextPlayerScanTime", code)
+        self.assertIn("cachedNearestPlayer = FindNearestPlayer()", code)
+        self.assertIn("Transform nearestPlayer = cachedNearestPlayer", code)
+
     def test_protected_wildlife_wanders_and_flees_nearby_players(self):
         code = source("Assets/Scripts/Gameplay/WildlifeHabitatAgent.cs")
         self.assertIn("if (!IsServer || !IsSpawned) return", code)
