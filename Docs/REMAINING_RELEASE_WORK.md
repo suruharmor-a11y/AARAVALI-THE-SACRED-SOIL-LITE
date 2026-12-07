@@ -11,7 +11,7 @@ These are real release gates, not paperwork. A GitHub source-validation pass doe
 1. Open with Unity `6000.0.28f1`; resolve Package Manager dependencies.
 2. Run `Aaravali > ONE-CLICK: Generate And Save Lite Scenes`; inspect generated scenes, prefabs, serialized references, missing scripts, and Console errors.
 3. Run EditMode/PlayMode tests and fix every compile/runtime error.
-4. Confirm Android platform modules and URP/mobile settings. Inspect the generated HUD's drag/scale/opacity and three preset slots, north-up minimap rendering and objective markers, all eight optic sensitivity levels, free-look sensitivity, gyro modes, tap/hold fire mode, stance/peek controls, network doors and vehicle enter/exit/drive components.
+4. Confirm Android platform modules and URP/mobile settings. Inspect the generated HUD's drag/scale/opacity and three preset slots, north-up minimap rendering and objective markers, the on-demand 10 Hz minimap camera, RAM-tier mobile quality defaults (2–3 GB: 30 FPS, 4 GB: 45 FPS, higher-memory: 60 FPS), all eight optic sensitivity levels, free-look sensitivity, gyro modes, tap/hold fire mode, stance/peek controls, network doors and vehicle enter/exit/drive components. Profile frame time, GPU/CPU load, thermals and memory on real 2–4 GB Android devices; source defaults are not performance proof.
 
 ## Gate 3 — Online service integration
 1. Configure Unity Dashboard project ID and enable Authentication, Lobby, Relay, and Multiplay Hosting.
