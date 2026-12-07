@@ -51,6 +51,10 @@ namespace Aaravali.Lite.Network
             IsInitializing = true;
             try
             {
+                if (string.IsNullOrWhiteSpace(Application.cloudProjectId))
+                    throw new InvalidOperationException(
+                        "This Unity project is not linked to a Unity Dashboard project. Open Project Settings > Services and link the correct project before using Authentication, Lobby, Relay or Matchmaker.");
+
                 if (UnityServices.State != ServicesInitializationState.Initialized)
                     await UnityServices.InitializeAsync();
 
