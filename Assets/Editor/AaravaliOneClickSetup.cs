@@ -144,8 +144,9 @@ namespace Aaravali.Lite.Editor
         private static void ValidateGeneratedBattleSceneContents()
         {
             NetworkManager manager = Object.FindFirstObjectByType<NetworkManager>();
-            if (manager == null || manager.GetComponent<UnityTransport>() == null)
-                throw new System.InvalidOperationException("Generated Battle Royale scene has no NetworkManager + UnityTransport.");
+            if (manager == null || manager.GetComponent<UnityTransport>() == null ||
+                manager.NetworkConfig == null || !manager.NetworkConfig.EnableSceneManagement)
+                throw new System.InvalidOperationException("Generated Battle Royale scene requires NetworkManager + UnityTransport with NGO scene management enabled.");
 
             GameObject playerPrefab = manager.NetworkConfig != null ? manager.NetworkConfig.PlayerPrefab : null;
             if (playerPrefab == null)
