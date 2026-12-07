@@ -3,6 +3,7 @@ using UnityEngine;
 namespace Aaravali.Lite.Network
 {
     /// <summary>Keeps the single NetworkManager and UGS service root alive across network scene changes.</summary>
+    [DefaultExecutionOrder(-10000)]
     [DisallowMultipleComponent]
     public sealed class NetworkRootPersistence : MonoBehaviour
     {
