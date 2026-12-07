@@ -149,6 +149,24 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("BuildLinuxDedicatedServer", linux)
         self.assertIn("AaravaliServer.x86_64", linux)
 
+    def test_battle_scene_validator_checks_spawn_loot_vehicles_doors_and_landmarks(self):
+        setup = (ROOT / "Assets/Editor/AaravaliOneClickSetup.cs").read_text(encoding="utf-8")
+        self.assertIn('FindProperty("spawnPoints")', setup)
+        self.assertIn("spawnArray.arraySize != 60", setup)
+        self.assertIn("spawnArray.GetArrayElementAtIndex(i).objectReferenceValue == null", setup)
+        self.assertIn("loot.Length < 36", setup)
+        self.assertIn("vehicles.Length < 3", setup)
+        self.assertIn("doors.Length < 3", setup)
+        for marker in ["Jaisamand_Lake", "Pichola_Lake", "Fatehsagar_Lake", "Udaisagar_Lake",
+                       "Kumbhalgarh_Fort", "Chittorgarh_Fort", "City_Palace", "Sajjangarh_Monsoon_Palace"]:
+            self.assertIn(marker, setup)
+
+    def test_generated_menu_button_threshold_matches_eight_created_actions(self):
+        builder = (ROOT / "Assets/Editor/AaravaliMenuBuilder.cs").read_text(encoding="utf-8")
+        setup = (ROOT / "Assets/Editor/AaravaliOneClickSetup.cs").read_text(encoding="utf-8")
+        self.assertEqual(builder.count("CreateButton(panel.transform"), 8)
+        self.assertIn("FindObjectsSortMode.None).Length < 8", setup)
+
     def test_server_interaction_line_of_sight_ignores_player_self_colliders(self):
         helper = (ROOT / "Assets/Scripts/Gameplay/ServerLineOfSight.cs").read_text(encoding="utf-8")
         for gameplay_file in ["WorldLootPickup.cs", "NetworkDoorInteractable.cs", "NetworkVehicleController.cs"]:
