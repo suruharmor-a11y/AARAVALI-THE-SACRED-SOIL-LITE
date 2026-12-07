@@ -35,7 +35,7 @@ namespace Aaravali.Lite.UI
         {
             BuildUi();
             sun = RenderSettings.sun != null ? RenderSettings.sun : FindFirstObjectByType<Light>();
-            if (sun != null) { RenderSettings.sun = sun; { originalSunColor = sun.color; originalSunIntensity = sun.intensity; }
+            if (sun != null) { RenderSettings.sun = sun; originalSunColor = sun.color; originalSunIntensity = sun.intensity; }
         }
 
         private void Update()
