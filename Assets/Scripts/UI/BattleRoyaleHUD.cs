@@ -32,7 +32,7 @@ namespace Aaravali.Lite.UI
         private PlayerCombatSystem combat;
         private PlayerStateSync playerState;
         private SquadAssignmentSystem squadAssignment;
-        private ulong boundPlayerId = ulong.MaxValue;
+        private ulong boundPlayerNetworkObjectId = ulong.MaxValue;
         private MissionObjectiveController[] missionObjectives;
         private BattleRoyaleZoneController safeZone;
 
@@ -97,9 +97,9 @@ namespace Aaravali.Lite.UI
                 return;
             }
 
-            if (boundPlayerId != local.OwnerClientId)
+            if (boundPlayerNetworkObjectId != local.NetworkObjectId)
             {
-                boundPlayerId = local.OwnerClientId;
+                boundPlayerNetworkObjectId = local.NetworkObjectId;
                 health = local.GetComponent<PlayerHealthArmorSystem>();
                 combat = local.GetComponent<PlayerCombatSystem>();
                 playerState = local.GetComponent<PlayerStateSync>();
