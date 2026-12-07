@@ -2,6 +2,8 @@
 using Aaravali.Lite.UI;
 using TMPro;
 using UnityEditor;
+using UnityEditor.Events;
+using Aaravali.Lite.Gameplay;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -44,37 +46,46 @@ namespace Aaravali.Lite.Editor
                 "AARAVALI\nTHE SACRED SOIL", new Vector2(0f, 760f),
                 new Vector2(780f, 150f), 58f, new Color(0.96f, 0.78f, 0.32f));
 
+            CreateText(panel.transform, "Match_Mode_Header", "SELECT BATTLE ROYALE MODE", new Vector2(0f, 660f),
+                new Vector2(780f, 45f), 24f, Color.white);
+            OnlineLobbyUI controller = panel.AddComponent<OnlineLobbyUI>();
+            Button soloMode = CreateCompactButton(panel.transform, "Mode_Solo", "SOLO", new Vector2(-230f, 595f));
+            Button duoMode = CreateCompactButton(panel.transform, "Mode_Duo", "DUO", new Vector2(0f, 595f));
+            Button squadMode = CreateCompactButton(panel.transform, "Mode_Squad", "SQUAD", new Vector2(230f, 595f));
+            UnityEventTools.AddIntPersistentListener(soloMode.onClick, controller.SelectGameMode, 0);
+            UnityEventTools.AddIntPersistentListener(duoMode.onClick, controller.SelectGameMode, 1);
+            UnityEventTools.AddIntPersistentListener(squadMode.onClick, controller.SelectGameMode, 2);
+
             TMP_InputField displayName = CreateInput(panel.transform, "Player_Name_Input",
-                "PLAYER NAME", new Vector2(0f, 620f));
+                "PLAYER NAME", new Vector2(0f, 480f));
             Button create = CreateButton(panel.transform, "Create_Room_Button",
-                "CREATE RELAY ROOM", new Vector2(0f, 510f));
+                "CREATE RELAY ROOM", new Vector2(0f, 380f));
             Button quickJoin = CreateButton(panel.transform, "Quick_Join_Button",
-                "QUICK JOIN RELAY", new Vector2(0f, 400f));
+                "QUICK JOIN RELAY", new Vector2(0f, 280f));
             TMP_InputField lobbyCode = CreateInput(panel.transform, "Lobby_Code_Input",
-                "ENTER FRIEND ROOM CODE", new Vector2(0f, 290f));
+                "ENTER FRIEND ROOM CODE", new Vector2(0f, 80f));
             Button joinCode = CreateButton(panel.transform, "Join_Code_Button",
                 "JOIN RELAY CODE", new Vector2(0f, 180f));
             Button matchmake = CreateButton(panel.transform, "Matchmake_Button",
-                "FIND DEDICATED MATCH", new Vector2(0f, 70f));
+                "FIND DEDICATED MATCH", new Vector2(0f, -20f));
             Button cancelMatchmaking = CreateButton(panel.transform, "Cancel_Matchmaking_Button",
-                "CANCEL SEARCH", new Vector2(0f, -40f));
+                "CANCEL SEARCH", new Vector2(0f, -120f));
             TMP_Text status = CreateText(panel.transform, "Online_Status",
-                "CONNECTING TO ONLINE SERVICES...", new Vector2(0f, -590f),
+                "CONNECTING TO ONLINE SERVICES...", new Vector2(0f, -650f),
                 new Vector2(760f, 100f), 24f, Color.white);
 
             TMP_InputField directIpAddress = CreateInput(panel.transform, "Direct_IP_Address_Input",
-                "DIRECT IPv4 ADDRESS (e.g. 192.168.1.20)", new Vector2(0f, -170f));
+                "DIRECT IPv4 ADDRESS (e.g. 192.168.1.20)", new Vector2(0f, -220f));
             TMP_InputField directIpPort = CreateInput(panel.transform, "Direct_IP_Port_Input",
-                "UDP PORT (DEFAULT 7777)", new Vector2(0f, -280f));
+                "UDP PORT (DEFAULT 7777)", new Vector2(0f, -320f));
             Button directIpHost = CreateButton(panel.transform, "Direct_IP_Host_Button",
-                "HOST DIRECT-IP GAME", new Vector2(0f, -390f));
+                "HOST DIRECT-IP GAME", new Vector2(0f, -420f));
             Button directIpJoin = CreateButton(panel.transform, "Direct_IP_Join_Button",
-                "JOIN DIRECT-IP GAME", new Vector2(0f, -500f));
+                "JOIN DIRECT-IP GAME", new Vector2(0f, -520f));
 
             Button leave = CreateButton(panel.transform, "Leave_Room_Button",
-                "LEAVE ROOM", new Vector2(0f, -760f));
+                "LEAVE ROOM", new Vector2(0f, -810f));
 
-            OnlineLobbyUI controller = panel.AddComponent<OnlineLobbyUI>();
             var serialized = new SerializedObject(controller);
             serialized.FindProperty("displayNameInput").objectReferenceValue = displayName;
             serialized.FindProperty("lobbyCodeInput").objectReferenceValue = lobbyCode;
@@ -191,6 +202,18 @@ namespace Aaravali.Lite.Editor
             input.targetGraphic = background;
             input.contentType = TMP_InputField.ContentType.Standard;
             return input;
+        }
+
+        private static Button CreateCompactButton(Transform parent, string name, string label, Vector2 position)
+        {
+            GameObject root = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            root.transform.SetParent(parent, false);
+            RectTransform rect = root.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f); rect.sizeDelta = new Vector2(210f, 62f); rect.anchoredPosition = position;
+            Image image = root.GetComponent<Image>(); image.color = new Color(0.76f, 0.56f, 0.19f, 1f);
+            Button button = root.GetComponent<Button>(); button.targetGraphic = image;
+            TMP_Text text = CreateText(root.transform, "Label", label, Vector2.zero, new Vector2(200f, 56f), 22f, new Color(0.04f, 0.07f, 0.1f));
+            text.rectTransform.anchorMin = Vector2.zero; text.rectTransform.anchorMax = Vector2.one; text.rectTransform.offsetMin = Vector2.zero; text.rectTransform.offsetMax = Vector2.zero;
+            return button;
         }
 
         private static Button CreateButton(Transform parent, string name, string label, Vector2 position)
