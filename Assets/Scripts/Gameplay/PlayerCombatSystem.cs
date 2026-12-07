@@ -145,7 +145,9 @@ namespace Aaravali.Lite.Gameplay
             if (selfHealth == null || selfHealth.IsEliminated.Value || selfController == null || !selfController.enabled) return;
 
             MatchStateManager match = FindFirstObjectByType<MatchStateManager>();
-            if (match == null || (match.Phase.Value != MatchPhase.InProgress && match.Phase.Value != MatchPhase.Warmup)) return;
+            ArenaTdmMatchController tdmMatch = FindFirstObjectByType<ArenaTdmMatchController>();
+            if (match == null && tdmMatch == null) return;
+            if (match != null && match.Phase.Value != MatchPhase.InProgress && match.Phase.Value != MatchPhase.Warmup) return;
 
             WeaponSettings settings = GetWeaponSettings(EquippedWeaponIndex.Value);
             int activeWeaponIndex = Mathf.Clamp(EquippedWeaponIndex.Value, 0, weaponLoadout.Length - 1);
@@ -161,7 +163,7 @@ namespace Aaravali.Lite.Gameplay
             if (!TryGetFirstCombatHit(origin, direction, settings.maximumRange, out RaycastHit hit))
                 return;
             // Warmup consumes ammunition and validates the server ray, but never damages players or vehicles.
-            if (match.Phase.Value == MatchPhase.Warmup) return;
+            if ((match != null && match.Phase.Value == MatchPhase.Warmup) || (tdmMatch != null && tdmMatch.WarmupSeconds.Value > 0)) return;
 
             NetworkVehicleController vehicleTarget = hit.collider.GetComponentInParent<NetworkVehicleController>();
             if (vehicleTarget != null)
