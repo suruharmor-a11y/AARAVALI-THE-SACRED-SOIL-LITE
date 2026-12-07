@@ -76,7 +76,7 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
             source = (ROOT / "Assets/Scripts/Gameplay" / gameplay_file).read_text(encoding="utf-8")
             self.assertIn("ServerLineOfSight.HasClearPath", source)
         self.assertIn("hitTransform.IsChildOf(observer)", helper)
-        self.assertIn("hitTransform.IsChildOf(target)", helper)
+        self.assertIn("nearestTransform.IsChildOf(target)", helper)
         self.assertIn("candidate.distance < nearestDistance", helper)
 
     def test_combat_raycast_skips_shooters_own_colliders_and_uses_nearest_hit(self):
