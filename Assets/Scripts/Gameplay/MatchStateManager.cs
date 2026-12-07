@@ -24,6 +24,17 @@ namespace Aaravali.Lite.Gameplay
         private readonly HashSet<ulong> eliminatedClients = new();
         private float nextTick;
 
+        /// <summary>Sets the dedicated-server start threshold from the validated Matchmaker allocation roster.</summary>
+        public void ConfigureMinimumPlayersForServer(int expectedPlayers)
+        {
+#if UNITY_SERVER
+            if (IsSpawned)
+                throw new InvalidOperationException("Match population must be configured before NetworkManager starts.");
+            minimumPlayers = Mathf.Clamp(expectedPlayers, 2, SquadAssignmentSystem.MaximumPlayers);
+            Debug.Log($"[ARAVALI Match] Dedicated allocation roster requires {minimumPlayers} players before start.");
+#endif
+        }
+
         public override void OnNetworkSpawn()
         {
             if (!IsServer) return;
