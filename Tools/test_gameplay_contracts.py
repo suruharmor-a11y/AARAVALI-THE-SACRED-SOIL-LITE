@@ -286,7 +286,7 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("for (int squad = 0; squad < 15; squad++)", builder)
         self.assertIn("int index = squad * 4 + member", builder)
         manager = source("Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs")
-        self.assertIn("squad.SquadId.Value * SquadAssignmentSystem.PlayersPerSquad", manager)
+        self.assertIn("squad.SquadId.Value * teamSize", manager)
         self.assertIn("squad.SquadMemberIndex.Value", manager)
 
     def test_server_authoritative_movement_clamps_owner_input(self):
@@ -561,7 +561,7 @@ class GameplayContractTests(unittest.TestCase):
         code = source("Assets/Scripts/Network/PlayerStateSync.cs")
         self.assertIn("SquadAssignmentSystem.MaximumPlayers - 1", code)
         self.assertIn("Mathf.Clamp(placement, 0, SquadAssignmentSystem.MaximumPlayers)", code)
-        self.assertIn("Mathf.Clamp(teamId, 0, SquadAssignmentSystem.SquadCount)", code)
+        self.assertIn("Mathf.Clamp(teamId, 0, SquadAssignmentSystem.MaximumPlayers)", code)
 
     def test_health_and_player_progression_stats_are_server_write_only(self):
         health = source("Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs")
@@ -571,7 +571,9 @@ class GameplayContractTests(unittest.TestCase):
         for field in ["Kills", "Placement", "IsAlive", "TeamId"]:
             self.assertIn("NetworkVariableWritePermission.Server", state)
         self.assertIn("if (IsServer)", state)
-        self.assertNotIn("Experience", state)  # No XP/progression feature exists yet; do not imply one is secured.
+        self.assertIn("NetworkVariableWritePermission.Server", state)
+        self.assertIn("Experience", state)
+        self.assertIn("PlayerLevel", state)
 
     def test_multiplay_api_credentials_are_loaded_only_from_cloud_code_secret_manager(self):
         allocator = source("CloudCode/RocketScienceAllocator/Project/RocketScienceAllocator.cs")
