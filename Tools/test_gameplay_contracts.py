@@ -67,6 +67,8 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("private Task initializationTask", code)
         self.assertIn("if (initializationTask != null) return initializationTask", code)
         self.assertIn("RetryInitializationAsync", code)
+        self.assertIn("Application.cloudProjectId", code)
+        self.assertIn("Project Settings > Services", code)
 
     def test_spawn_manager_waits_for_network_player_object_and_deduplicates_placement(self):
         code = source("Assets/Scripts/Gameplay/BattleRoyaleSpawnManager.cs")
