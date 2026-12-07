@@ -18,6 +18,7 @@ These are real release gates, not paperwork. A GitHub source-validation pass doe
 2. Implement and verify the production Multiplay allocation/matchmaking bridge. A 60-connection configuration value alone is not a working fleet.
 3. Verify authentication, room creation, join code, reconnect/disconnect, match start, server authority, and cleanup.
 4. Relay-hosted rooms remain capped at 16 players; use a dedicated-server deployment for the intended 60-player target.
+5. Set the dedicated-server environment variable `ARAVALI_MINIMUM_PLAYERS=60` for production matches. Leave it unset (default 2) for the initial two-device smoke test. The server clamps this value to 2–60 and logs the effective threshold at match startup. This controls when the countdown begins; it does not provision or prove a 60-player fleet.
 
 ## Gate 4 — Gameplay and device acceptance
 1. Test spawn, movement, sprint/auto-sprint, jump, crouch/prone, peek/free-look, all optic levels, gyro on supported/unsupported devices, tap/hold fire, weapon/reload, damage, loot, door interaction, vehicle enter/exit/steering, safe zone, death, winner, and disconnect with multiple independent clients.
