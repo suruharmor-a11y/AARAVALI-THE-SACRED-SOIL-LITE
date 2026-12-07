@@ -34,6 +34,7 @@ class PlayableLoopTests(unittest.TestCase):
         combat=read("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
         self.assertIn("Mathf.Clamp(TeamOneKills.Value+1,0,40)",tdm)
         self.assertIn("Time.time+3f",tdm)
+        self.assertIn("WarmupSeconds.Value=10",tdm)
         self.assertIn("RequestSelectWeapon",combat)
         self.assertIn("Aravalli Dhanush",combat)
     def test_four_arena_scenes_are_generated_and_added_to_build_settings(self):
@@ -54,6 +55,7 @@ class PlayableLoopTests(unittest.TestCase):
         hud=read("Assets/Scripts/UI/ArenaTdmHUD.cs")
         self.assertIn('07_Arena_Chittorgarh', combat)
         self.assertIn("index < 2", combat)
+        self.assertIn("EquippedWeaponIndex.Value == 2 ? 3 : 2", combat)
         self.assertIn("sniperBowOnly", hud)
 
     def test_post_match_scene_transition_is_server_validated(self):
