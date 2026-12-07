@@ -14,7 +14,6 @@ namespace Aaravali.Lite.UI
         private Button[] loadoutButtons;
         private Button lobbyButton;
         private Button replayButton;
-        private bool victoryPlayed;
         private void Start()
         {
             if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer && !NetworkManager.Singleton.IsClient) return;
@@ -38,7 +37,6 @@ namespace Aaravali.Lite.UI
             if(match==null)return;
             if(scoreLabel!=null)scoreLabel.text="TEAM 1  "+match.TeamOneKills.Value+"  /  40     •     "+match.TeamTwoKills.Value+"  /  40  TEAM 2";
             if(phaseLabel!=null)phaseLabel.text=match.WinningTeam.Value!=byte.MaxValue?"VICTORY • TEAM "+(match.WinningTeam.Value+1)+" • GUARDIANS OF THE SACRED SOIL":match.WarmupSeconds.Value>0?"WARMUP • "+match.WarmupSeconds.Value+"s • SELECT WEAPON / BOW":"FIRST TO 40 KILLS";
-            if(match.WinningTeam.Value!=byte.MaxValue&&!victoryPlayed){victoryPlayed=true;StartCoroutine(VictorySlowMotion());}
             if(lobbyButton!=null)lobbyButton.gameObject.SetActive(match.WinningTeam.Value!=byte.MaxValue);
             if(replayButton!=null)replayButton.gameObject.SetActive(match.WinningTeam.Value!=byte.MaxValue);
             bool selecting=match.WarmupSeconds.Value>0;
