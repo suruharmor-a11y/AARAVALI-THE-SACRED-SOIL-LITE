@@ -72,9 +72,8 @@ namespace Aaravali.Lite.Gameplay
 
             Vector3 sightOrigin = player.transform.position + Vector3.up * 1.35f;
             Vector3 sightDelta = transform.position - sightOrigin;
-            if (Physics.Raycast(sightOrigin, sightDelta.normalized, out RaycastHit obstruction,
-                    sightDelta.magnitude, ~0, QueryTriggerInteraction.Ignore) &&
-                obstruction.collider.GetComponentInParent<WorldLootPickup>() != this)
+            if (!ServerLineOfSight.HasClearPath(player.transform, sightOrigin,
+                    transform.position, transform))
                 return;
 
             bool applied = false;
