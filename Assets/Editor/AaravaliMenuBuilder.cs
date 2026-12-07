@@ -63,9 +63,9 @@ namespace Aaravali.Lite.Editor
             Button quickJoin = CreateButton(panel.transform, "Quick_Join_Button",
                 "QUICK JOIN RELAY", new Vector2(0f, 280f));
             TMP_InputField lobbyCode = CreateInput(panel.transform, "Lobby_Code_Input",
-                "ENTER FRIEND ROOM CODE", new Vector2(0f, 80f));
+                "ENTER FRIEND ROOM CODE", new Vector2(0f, 180f));
             Button joinCode = CreateButton(panel.transform, "Join_Code_Button",
-                "JOIN RELAY CODE", new Vector2(0f, 180f));
+                "JOIN RELAY CODE", new Vector2(0f, 80f));
             Button matchmake = CreateButton(panel.transform, "Matchmake_Button",
                 "FIND DEDICATED MATCH", new Vector2(0f, -20f));
             Button cancelMatchmaking = CreateButton(panel.transform, "Cancel_Matchmaking_Button",
