@@ -156,8 +156,7 @@ namespace Aaravali.Lite.Gameplay
             MagazineAmmo.Value--;
             SaveSelectedWeaponAmmo();
 
-            if (!Physics.Raycast(origin, direction, out RaycastHit hit, settings.maximumRange,
-                    hitMask, QueryTriggerInteraction.Ignore))
+            if (!TryGetFirstCombatHit(origin, direction, settings.maximumRange, out RaycastHit hit))
                 return;
 
             NetworkVehicleController vehicleTarget = hit.collider.GetComponentInParent<NetworkVehicleController>();
@@ -196,6 +195,37 @@ namespace Aaravali.Lite.Gameplay
                 PlayerStateSync state = GetComponent<PlayerStateSync>();
                 if (state != null) state.RegisterKill();
             }
+        }
+
+        // The muzzle starts inside or immediately beside the shooter's own CharacterController.
+        // A single Physics.Raycast can therefore hit the shooter and make every shot appear to miss.
+        // Reuse a bounded buffer and select the nearest non-self collider without allocating per shot.
+        private readonly RaycastHit[] combatHitBuffer = new RaycastHit[128];
+
+        private bool TryGetFirstCombatHit(Vector3 origin, Vector3 direction, float range, out RaycastHit nearestHit)
+        {
+            nearestHit = default;
+            int hitCount = Physics.RaycastNonAlloc(origin, direction, combatHitBuffer, range,
+                hitMask, QueryTriggerInteraction.Ignore);
+            float nearestDistance = float.PositiveInfinity;
+            bool found = false;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                RaycastHit candidate = combatHitBuffer[i];
+                Collider collider = candidate.collider;
+                if (collider == null) continue;
+
+                Transform hitTransform = collider.transform;
+                if (hitTransform == transform || hitTransform.IsChildOf(transform)) continue;
+                if (candidate.distance >= nearestDistance) continue;
+
+                nearestDistance = candidate.distance;
+                nearestHit = candidate;
+                found = true;
+            }
+
+            return found;
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
