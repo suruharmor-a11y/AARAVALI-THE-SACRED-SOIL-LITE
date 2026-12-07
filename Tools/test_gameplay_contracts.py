@@ -325,7 +325,7 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("NetworkVariable<byte> ControllingSquad", code)
         self.assertIn("NetworkVariable<float> CaptureProgress", code)
         self.assertIn("health.IsEliminated.Value", code)
-        self.assertIn("ObjectivePoints.Value = 5", code)
+        self.assertIn("ObjectivePoints.Value = Mathf.Clamp(ObjectivePoints.Value + 5, 0, 1000000)", code)
         builder = source("Assets/Editor/AaravaliWorldBuilder.cs")
         self.assertIn("CreateMissionObjectives(root.transform)", builder)
         self.assertIn('"JAL", new Vector3(220f, 0f, 410f)', builder)
