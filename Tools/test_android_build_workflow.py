@@ -70,6 +70,25 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("BuildTarget.StandaloneLinux64", method)
         self.assertIn("StandaloneBuildSubtarget.Server", method)
 
+    def test_linux_server_workflow_is_manual_secure_and_checks_artifact(self):
+        workflow = (ROOT / ".github/workflows/unity-linux-server-build.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("secrets.UNITY_LICENSE", workflow)
+        self.assertIn("UNITY_LICENSE repository secret is missing", workflow)
+        self.assertIn("unityVersion: 6000.0.28f1", workflow)
+        self.assertIn("targetPlatform: StandaloneLinux64", workflow)
+        self.assertIn("buildMethod: Aaravali.Lite.Editor.AaravaliBuildAutomation.BuildLinuxDedicatedServer", workflow)
+        self.assertIn("test -s Builds/LinuxServer/AaravaliServer.x86_64", workflow)
+        self.assertIn("test -d Builds/LinuxServer/AaravaliServer_Data", workflow)
+        self.assertIn("actions/upload-artifact@v4", workflow)
+        self.assertIn("if-no-files-found: error", workflow)
+
+    def test_release_runbook_documents_external_gates_and_two_phone_test(self):
+        guide = (ROOT / "Docs/UNITY6_BUILD_AND_TWO_DEVICE_TEST_RUNBOOK.md").read_text(encoding="utf-8")
+        for required in ["UNITY_LICENSE", "two-phone smoke test", "DTLS", "60 clients",
+                         "not a deployed server", "not a Unity compile"]:
+            self.assertIn(required, guide)
+
     def test_server_interaction_line_of_sight_ignores_player_self_colliders(self):
         helper = (ROOT / "Assets/Scripts/Gameplay/ServerLineOfSight.cs").read_text(encoding="utf-8")
         for gameplay_file in ["WorldLootPickup.cs", "NetworkDoorInteractable.cs", "NetworkVehicleController.cs"]:
