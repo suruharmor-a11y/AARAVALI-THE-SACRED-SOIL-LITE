@@ -66,7 +66,7 @@ namespace Aaravali.Lite.Editor
    SerializedObject so=new SerializedObject(spawn);SerializedProperty array=so.FindProperty("spawnPoints");array.arraySize=spawns.Length;
    for(int i=0;i<spawns.Length;i++)array.GetArrayElementAtIndex(i).objectReferenceValue=spawns[i];so.ApplyModifiedPropertiesWithoutUndo();
    GameObject tdmRoot=new GameObject("Arena_TDM_Match_Controller");tdmRoot.AddComponent<NetworkObject>();tdmRoot.AddComponent<ArenaTdmMatchController>();
-   new GameObject("Arena_TDM_HUD").AddComponent<ArenaTdmHUD>();
+   GameObject arenaUi=new GameObject("Arena_TDM_HUD");arenaUi.AddComponent<ArenaTdmHUD>();arenaUi.AddComponent<VictoryScorecardUI>();
    GameObject lightRoot=new GameObject("Arena_Sun");lightRoot.transform.rotation=Quaternion.Euler(42,-30,0);Light sun=lightRoot.AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.1f;RenderSettings.sun=sun;
    GameObject camera=new GameObject("Arena_Editor_Camera");camera.tag="MainCamera";camera.transform.position=new Vector3(0,65,-90);camera.transform.rotation=Quaternion.Euler(35,0,0);camera.AddComponent<Camera>();
    AaravaliWorldBuilder.EnsureNetworkingBootstrap();
