@@ -22,6 +22,11 @@ namespace Aaravali.Lite.Gameplay
             switch (mode) { case AaravaliGameMode.BattleRoyaleSolo: return 60; case AaravaliGameMode.BattleRoyaleDuo: return 60; case AaravaliGameMode.BattleRoyaleSquad: return 60; case AaravaliGameMode.Custom1v1: return 2; case AaravaliGameMode.Custom2v2: return 4; case AaravaliGameMode.TeamDeathmatch4v4: return 8; default: return 60; }
         }
         public static int MaximumTeams(AaravaliGameMode mode) { return Mathf.Max(1, MaximumPlayers(mode) / TeamSize(mode)); }
+        public static string ArenaSceneName(int index)
+        {
+            string[] scenes = { "04_Arena_Kumbhalgarh", "05_Arena_Jaisamand", "06_Arena_Forest", "07_Arena_Chittorgarh" };
+            return scenes[Mathf.Clamp(index, 0, scenes.Length - 1)];
+        }
         public static string DisplayName(AaravaliGameMode mode)
         {
             switch (mode) { case AaravaliGameMode.BattleRoyaleSolo: return "SOLO • 60 PLAYERS"; case AaravaliGameMode.BattleRoyaleDuo: return "DUO • 30 TEAMS"; case AaravaliGameMode.BattleRoyaleSquad: return "SQUAD • 15 TEAMS"; case AaravaliGameMode.Custom1v1: return "CUSTOM • 1v1"; case AaravaliGameMode.Custom2v2: return "CUSTOM • 2v2"; case AaravaliGameMode.TeamDeathmatch4v4: return "TDM • 4v4"; default: return "SQUAD"; }
