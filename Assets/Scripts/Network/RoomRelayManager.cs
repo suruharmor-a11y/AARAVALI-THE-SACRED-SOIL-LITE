@@ -79,7 +79,8 @@ namespace Aaravali.Lite.Network
                 isLobbyHost = true;
                 manager.OnClientDisconnectCallback += HandleNetworkDisconnect;
                 heartbeatRoutine = StartCoroutine(HeartbeatLoop());
-                TryLoadLobbyScene(manager);
+                if (!TryLoadLobbyScene(manager))
+                    throw new InvalidOperationException("Relay host started but the shared Lobby scene could not be synchronized.");
                 StatusChanged?.Invoke("Room created. Share the lobby invite with friends.");
                 return true;
             }
@@ -130,20 +131,21 @@ namespace Aaravali.Lite.Network
             isLobbyHost = false;
         }
 
-        private static void TryLoadLobbyScene(NetworkManager manager)
+        private static bool TryLoadLobbyScene(NetworkManager manager)
         {
             const string lobbyScene = "02_Lobby";
-            if (SceneManager.GetActiveScene().name == lobbyScene) return;
+            if (SceneManager.GetActiveScene().name == lobbyScene) return true;
             if (manager == null || !manager.IsListening || manager.SceneManager == null)
             {
-                Debug.LogWarning("Aaravali: network scene management is not ready; load the gameplay scene manually.");
-                return;
+                Debug.LogError("Aaravali: network scene management is not ready; cannot enter the shared Lobby.");
+                return false;
             }
 
             SceneEventProgressStatus status = manager.SceneManager.LoadScene(
                 lobbyScene, LoadSceneMode.Single);
             if (status != SceneEventProgressStatus.Started)
-                Debug.LogWarning($"Aaravali: lobby scene load did not start: {status}");
+                Debug.LogError($"Aaravali: lobby scene load did not start: {status}");
+            return status == SceneEventProgressStatus.Started;
         }
 
         public async Task<bool> QuickJoinAsync()
