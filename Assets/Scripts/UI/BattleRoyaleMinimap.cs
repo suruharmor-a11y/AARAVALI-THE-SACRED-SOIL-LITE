@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Aaravali.Lite.Gameplay;
 using Aaravali.Lite.Network;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
@@ -129,6 +130,23 @@ namespace Aaravali.Lite.UI
                 Image image = marker.GetComponent<Image>();
                 image.color = new Color(1f, 0.78f, 0.25f, 1f);
                 image.raycastTarget = false;
+
+                GameObject labelObject = new GameObject("Site_Label",
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+                labelObject.transform.SetParent(marker.transform, false);
+                RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+                labelRect.anchorMin = labelRect.anchorMax = new Vector2(0.5f, 0.5f);
+                labelRect.pivot = new Vector2(0.5f, 0.5f);
+                labelRect.anchoredPosition = new Vector2(0f, 15f);
+                labelRect.sizeDelta = new Vector2(38f, 18f);
+                TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
+                label.text = objective.ObjectiveName == "JAL" ? "JAL" :
+                    objective.ObjectiveName == "ZAMEEN" ? "ZAM" : "JNG";
+                label.font = TMP_Settings.defaultFontAsset;
+                label.fontSize = 11f;
+                label.color = Color.white;
+                label.alignment = TextAlignmentOptions.Center;
+                label.raycastTarget = false;
                 objectiveMarkers.Add(rect);
             }
         }
