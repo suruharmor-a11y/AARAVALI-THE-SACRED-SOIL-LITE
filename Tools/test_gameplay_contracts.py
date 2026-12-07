@@ -357,7 +357,7 @@ class GameplayContractTests(unittest.TestCase):
         code = source("Assets/Scripts/Gameplay/WildlifeHabitatAgent.cs")
         self.assertIn("PlayerScanInterval = 0.25f", code)
         self.assertIn("Time.time >= nextPlayerScanTime", code)
-        self.assertIn("cachedNearestPlayer = FindNearestPlayer()", code)
+        self.assertIn("cachedNearestPlayer = FindNearestPlayer(out playerScanSaturated)", code)
         self.assertIn("Transform nearestPlayer = cachedNearestPlayer", code)
 
     def test_wildlife_does_not_wander_on_incomplete_player_scan(self):
@@ -369,7 +369,7 @@ class GameplayContractTests(unittest.TestCase):
     def test_protected_wildlife_wanders_and_flees_nearby_players(self):
         code = source("Assets/Scripts/Gameplay/WildlifeHabitatAgent.cs")
         self.assertIn("if (!IsServer || !IsSpawned) return", code)
-        self.assertIn("FindNearestPlayer()", code)
+        self.assertIn("FindNearestPlayer(out bool saturated)", code)
         self.assertIn("fleeSpeed", code)
         self.assertIn("Terrain.activeTerrain", code)
         builder = source("Assets/Editor/AaravaliWorldBuilder.cs")
