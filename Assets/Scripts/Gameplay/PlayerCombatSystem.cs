@@ -125,6 +125,12 @@ namespace Aaravali.Lite.Gameplay
             SwitchWeaponRequestRpc();
         }
 
+        public void RequestSelectWeapon(int index)
+        {
+            if (!IsOwner || !IsSpawned || index < 0 || index >= weaponLoadout.Length) return;
+            SelectWeaponRequestRpc(index);
+        }
+
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void FireRequestRpc(Vector3 requestedDirection)
         {
@@ -256,6 +262,17 @@ namespace Aaravali.Lite.Gameplay
 
             IsReloading.Value = true;
             reloadCompletesAt = (float)(ServerClock + Mathf.Max(0.1f, settings.reloadDuration));
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void SelectWeaponRequestRpc(int index)
+        {
+            if (!IsServer || !IsSpawned || index < 0 || index >= weaponLoadout.Length) return;
+            ArenaTdmMatchController tdm = FindFirstObjectByType<ArenaTdmMatchController>();
+            if (tdm == null || tdm.WarmupSeconds.Value <= 0 || IsReloading.Value) return;
+            SaveSelectedWeaponAmmo();
+            EquippedWeaponIndex.Value = index;
+            LoadSelectedWeaponAmmo();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
