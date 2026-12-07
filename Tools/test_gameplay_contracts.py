@@ -148,6 +148,20 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("BuildPipeline.BuildPlayer", code)
         self.assertIn("DEVELOPMENT APK", code)
 
+    def test_tactical_minimap_tracks_local_player_and_replicated_objectives(self):
+        code = source("Assets/Scripts/UI/BattleRoyaleMinimap.cs")
+        self.assertIn("NetworkManager.Singleton.LocalClient.PlayerObject", code)
+        self.assertIn("WorldToViewportPoint", code)
+        self.assertIn("MissionObjectiveController", code)
+        self.assertIn("ControllingSquad.Value", code)
+        self.assertIn("mapCamera.orthographic = true", code)
+        self.assertIn("RenderTexture", code)
+        builder = source("Assets/Editor/AaravaliGameplayUIBuilder.cs")
+        self.assertIn("BattleRoyale_Minimap_Frame", builder)
+        self.assertIn('AddComponent<BattleRoyaleMinimap>()', builder)
+        validator = source("Assets/Editor/AaravaliProjectValidator.cs")
+        self.assertIn("BattleRoyaleMinimap", validator)
+
     def test_gameplay_ui_builder_wires_hud_and_touch_buttons(self):
         code = source("Assets/Editor/AaravaliGameplayUIBuilder.cs")
         self.assertIn("Build Mobile Gameplay HUD", code)
