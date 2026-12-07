@@ -20,6 +20,9 @@ namespace Aaravali.Lite.Gameplay
 
         private void Awake()
         {
+            openAngle = Mathf.Clamp(openAngle, -180f, 180f);
+            interactionRange = Mathf.Clamp(interactionRange, 0.5f, 8f);
+            rotationSpeed = Mathf.Clamp(rotationSpeed, 1f, 720f);
             closedRotation = transform.localRotation;
             openRotation = closedRotation * Quaternion.Euler(0f, openAngle, 0f);
         }
