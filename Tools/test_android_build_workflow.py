@@ -117,6 +117,7 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn('transport.UseEncryption = false', direct)
         self.assertIn("router port forwarding", direct)
         self.assertIn("transport.SetConnectionData", direct)
+        self.assertIn("manager.Shutdown()", direct)
 
     def test_relay_and_direct_ip_hosts_enter_shared_lobby_before_battle(self):
         relay = (ROOT / "Assets/Scripts/Network/RoomRelayManager.cs").read_text(encoding="utf-8")
@@ -124,6 +125,7 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         lobby = (ROOT / "Assets/Scripts/UI/LobbySceneUI.cs").read_text(encoding="utf-8")
         self.assertIn('const string lobbyScene = "02_Lobby"', relay)
         self.assertIn("TryLoadLobbyScene(manager)", relay)
+        self.assertIn("if (!TryLoadLobbyScene(manager))", relay)
         self.assertIn('"02_Lobby"', direct)
         self.assertIn("StartBattleFromLobbyAsync", relay)
         self.assertIn('"03_BattleRoyale_Aravalli"', lobby)
