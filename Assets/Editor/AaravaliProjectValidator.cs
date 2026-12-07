@@ -147,6 +147,8 @@ namespace Aaravali.Lite.Editor
                     warnings.Add("Tap/hold fire settings are missing; rebuild the gameplay HUD.");
                 if (Object.FindFirstObjectByType<MobileVehicleInput>() == null)
                     warnings.Add("Vehicle enter/exit controls are missing; rebuild the gameplay HUD.");
+                if (Object.FindFirstObjectByType<BattleRoyaleMinimap>() == null)
+                    warnings.Add("Battle Royale minimap is missing; rebuild the gameplay HUD.");
             }
 
             string sceneName = SceneManager.GetActiveScene().name;
