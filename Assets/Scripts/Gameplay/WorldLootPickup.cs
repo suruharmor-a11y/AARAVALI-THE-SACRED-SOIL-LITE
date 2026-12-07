@@ -71,7 +71,6 @@ namespace Aaravali.Lite.Gameplay
             if (pickupType == LootPickupType.Ammunition && combatState == null) return;
 
             Vector3 sightOrigin = player.transform.position + Vector3.up * 1.35f;
-            Vector3 sightDelta = transform.position - sightOrigin;
             if (!ServerLineOfSight.HasClearPath(player.transform, sightOrigin,
                     transform.position, transform))
                 return;
