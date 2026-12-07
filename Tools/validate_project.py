@@ -67,6 +67,7 @@ required_scripts = [
     "Assets/Scripts/Gameplay/NetworkVehicleController.cs",
     "Assets/Scripts/Gameplay/NetworkDoorInteractable.cs",
     "Assets/Scripts/UI/BattleRoyaleHUD.cs",
+    "Assets/Scripts/UI/BattleRoyaleMinimap.cs",
     "Assets/Scripts/UI/OnlineLobbyUI.cs",
     "Assets/Scripts/UI/MobileCombatInput.cs",
     "Assets/Scripts/UI/MobileAimInput.cs",
