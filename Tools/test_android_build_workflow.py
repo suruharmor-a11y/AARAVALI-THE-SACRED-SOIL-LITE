@@ -36,7 +36,7 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         for required in ["ValidateGeneratedBattleSceneContents()", "UnityTransport",
                          "BattleRoyaleSpawnManager", "BattleRoyaleZoneController",
                          "MissionObjectiveController", "WildlifeHabitatAgent",
-                         "NetworkVehicleController", "NetworkDoorInteractable",
+                         "NetworkVehicleController", "NetworkDoorInteractable", "NetworkRigidbody", "NetworkTransform",
                          "BattleRoyaleHUD", "BattleRoyaleMinimap",
                          "MobileHudLayoutManager", "MobilePerformanceBootstrap"]:
             self.assertIn(required, setup)
