@@ -19,6 +19,13 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("NetworkVariable<byte> SquadId", code)
         self.assertIn("counts[i] < PlayersPerSquad", code)
 
+    def test_squad_assignment_updates_server_owned_team_id(self):
+        code = source("Assets/Scripts/Network/SquadAssignmentSystem.cs")
+        self.assertIn("assignment.SquadId.Value = (byte)squad", code)
+        self.assertIn("playerState.SetTeam(squad + 1)", code)
+        state = source("Assets/Scripts/Network/PlayerStateSync.cs")
+        self.assertIn("if (IsServer) TeamId.Value", state)
+
     def test_squad_assignment_rejects_players_over_sixty(self):
         code = source("Assets/Scripts/Network/SquadAssignmentSystem.cs")
         self.assertIn("MaximumPlayers = SquadCount * PlayersPerSquad", code)
