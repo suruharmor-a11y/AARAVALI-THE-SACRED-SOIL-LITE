@@ -460,6 +460,10 @@ namespace Aaravali.Lite.Network
                 // Matchmaker payload is server-to-server allocation data. Only its player
                 // IDs are admitted after their Unity Authentication JWT is verified.
                 await LoadExpectedMatchPlayersAsync(config.AllocationId);
+                MatchStateManager matchState = FindFirstObjectByType<MatchStateManager>();
+                if (matchState == null)
+                    throw new InvalidOperationException("MatchStateManager is missing from the dedicated-server gameplay scene.");
+                matchState.ConfigureMinimumPlayersForServer(expectedPlayerIds.Count);
                 await RefreshPlayerAuthSigningKeysAsync();
 
                 UnityTransport transport = networkManager.GetComponent<UnityTransport>();
