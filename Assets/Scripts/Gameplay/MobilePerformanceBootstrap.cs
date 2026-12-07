@@ -9,10 +9,20 @@ namespace Aaravali.Lite.Gameplay
     [DisallowMultipleComponent]
     public sealed class MobilePerformanceBootstrap : MonoBehaviour
     {
+        private static MobilePerformanceBootstrap instance;
         private int appliedMemoryTier;
 
         private void Awake()
         {
+            // This object survives scene changes. A gameplay scene can be revisited,
+            // so reject its newly loaded copy before it subscribes to low-memory events.
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            instance = this;
             DontDestroyOnLoad(gameObject);
             ApplyDeviceProfile();
             Application.lowMemory += HandleLowMemory;
@@ -70,6 +80,7 @@ namespace Aaravali.Lite.Gameplay
         private void OnDestroy()
         {
             Application.lowMemory -= HandleLowMemory;
+            if (instance == this) instance = null;
         }
     }
 }
