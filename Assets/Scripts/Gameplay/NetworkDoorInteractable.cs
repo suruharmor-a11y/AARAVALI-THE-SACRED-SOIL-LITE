@@ -53,7 +53,6 @@ namespace Aaravali.Lite.Gameplay
             if (Physics.Raycast(eye, delta.normalized, out RaycastHit obstruction,
                     delta.magnitude, ~0, QueryTriggerInteraction.Ignore) &&
                 obstruction.collider.GetComponentInParent<NetworkDoorInteractable>() != this) return;
-            nextInteractionAt[senderId] = Time.time + InteractionCooldown;
             IsOpen.Value = !IsOpen.Value;
         }
 
