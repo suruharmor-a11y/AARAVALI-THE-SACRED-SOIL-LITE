@@ -29,25 +29,28 @@ namespace Aaravali.Lite.Editor
    Text(panel.transform,"Mode_Header","CHOOSE BATTLE MODE",0,560,22,Color.white,900,45);
    LobbySceneUI ui=panel.AddComponent<LobbySceneUI>();
    string[] modes={"SOLO 60","DUO 30×2","SQUAD 15×4","CUSTOM 1v1","CUSTOM 2v2","TDM 4v4"};
-   for(int i=0;i<6;i++){int col=i%2,row=i/2;Button b=Button(panel.transform,"Mode_"+i,modes[i],col==0?-225:225,480-row*85,420,70);UnityEventTools.AddIntPersistentListener(b.onClick,ui.SelectMode,i);}
-   Text(panel.transform,"Outfit_Header","CHARACTER OUTFIT PREVIEW",0,190,22,Color.white,900,45);
-   Button traditional=Button(panel.transform,"Outfit_Traditional","MEWARI / BHIL PAGDI • ANGRAKHA",-220,125,430,75);
-   Button tactical=Button(panel.transform,"Outfit_Tactical","MODERN TACTICAL GEAR",220,125,430,75);
+   for(int i=0;i<6;i++){int col=i%2,row=i/2;Button b=Button(panel.transform,"Mode_"+i,modes[i],col==0?-225:225,500-row*80,420,66);UnityEventTools.AddIntPersistentListener(b.onClick,ui.SelectMode,i);}
+   Text(panel.transform,"Arena_Header","TDM ARENA • CHOOSE BATTLEFIELD",0,245,20,Color.white,900,40);
+   string[] arenas={"KUMBHALGARH RAMPART","JAISAMAND GHAT DOCKS","ARAVALLI FOREST OUTPOST","CHITTORGARH • SNIPER / BOW"};
+   for(int i=0;i<4;i++){int col=i%2,row=i/2;Button b=Button(panel.transform,"Arena_"+i,arenas[i],col==0?-225:225,200-row*58,420,50);UnityEventTools.AddIntPersistentListener(b.onClick,ui.SelectArena,i);}
+   Text(panel.transform,"Outfit_Header","CHARACTER OUTFIT PREVIEW",0,65,22,Color.white,900,45);
+   Button traditional=Button(panel.transform,"Outfit_Traditional","MEWARI / BHIL PAGDI • ANGRAKHA",-220,5,430,75);
+   Button tactical=Button(panel.transform,"Outfit_Tactical","MODERN TACTICAL GEAR",220,5,430,75);
    UnityEventTools.AddIntPersistentListener(traditional.onClick,ui.SelectOutfit,0);UnityEventTools.AddIntPersistentListener(tactical.onClick,ui.SelectOutfit,1);
-   TMP_Text outfit=Text(panel.transform,"Outfit_Selected","OUTFIT: MEWARI / BHIL TRADITIONAL",0,65,18,Color.white,900,40);
-   Text(panel.transform,"Language_Header","LANGUAGE",0,0,20,Color.white,900,42);
+   TMP_Text outfit=Text(panel.transform,"Outfit_Selected","OUTFIT: MEWARI / BHIL TRADITIONAL",0,-50,18,Color.white,900,40);
+   Text(panel.transform,"Language_Header","LANGUAGE",0,-105,20,Color.white,900,42);
    string[] langs={"मेवाड़ी","भीली","हिंदी","ENGLISH","ગુજરાતી","मराठी"};
-   for(int i=0;i<6;i++){int col=i%3,row=i/3;Button b=Button(panel.transform,"Language_"+i,langs[i],-300+col*300,-55-row*65,270,54);UnityEventTools.AddIntPersistentListener(b.onClick,ui.SelectLanguage,i);}
-   TMP_Text language=Text(panel.transform,"Language_Selected","LANGUAGE: हिंदी",0,-200,18,Color.white,900,36);
-   Text(panel.transform,"Invite_Header","INVITE YOUR BROTHER / FRIENDS",0,-260,22,Color.white,900,45);
-   Button copy=Button(panel.transform,"Copy_Room_Code","COPY ROOM CODE",0,-320,850,62);UnityEventTools.AddPersistentListener(copy.onClick,ui.CopyInviteCode);
-   TMP_InputField ip=Input(panel.transform,"Direct_IP_Address","Host IPv4 address",0,-405,850,62);
-   TMP_InputField port=Input(panel.transform,"Direct_IP_Port","UDP Port (7777)",0,-480,850,62);
-   Button host=Button(panel.transform,"Direct_IP_Host","HOST LAN GAME",-220,-555,420,68);
-   Button join=Button(panel.transform,"Direct_IP_Join","JOIN BY DIRECT IP",220,-555,420,68);
+   for(int i=0;i<6;i++){int col=i%3,row=i/3;Button b=Button(panel.transform,"Language_"+i,langs[i],-300+col*300,-150-row*55,270,54);UnityEventTools.AddIntPersistentListener(b.onClick,ui.SelectLanguage,i);}
+   TMP_Text language=Text(panel.transform,"Language_Selected","LANGUAGE: हिंदी",0,-270,18,Color.white,900,36);
+   Text(panel.transform,"Invite_Header","INVITE YOUR BROTHER / FRIENDS",0,-325,22,Color.white,900,45);
+   Button copy=Button(panel.transform,"Copy_Room_Code","COPY ROOM CODE",0,-380,850,62);UnityEventTools.AddPersistentListener(copy.onClick,ui.CopyInviteCode);
+   TMP_InputField ip=Input(panel.transform,"Direct_IP_Address","Host IPv4 address",0,-450,850,62);
+   TMP_InputField port=Input(panel.transform,"Direct_IP_Port","UDP Port (7777)",0,-520,850,62);
+   Button host=Button(panel.transform,"Direct_IP_Host","HOST LAN GAME",-220,-590,420,68);
+   Button join=Button(panel.transform,"Direct_IP_Join","JOIN BY DIRECT IP",220,-590,420,68);
    UnityEventTools.AddPersistentListener(host.onClick,ui.HostDirectIp);UnityEventTools.AddPersistentListener(join.onClick,ui.JoinDirectIp);
-   Button start=Button(panel.transform,"Start_Battle_Button","START BATTLE",0,-660,850,85);
-   Button leave=Button(panel.transform,"Leave_Lobby_Button","LEAVE LOBBY",0,-760,850,70);
+   Button start=Button(panel.transform,"Start_Battle_Button","START BATTLE",0,-685,850,85);
+   Button leave=Button(panel.transform,"Leave_Lobby_Button","LEAVE LOBBY",0,-780,850,70);
    SerializedObject so=new SerializedObject(ui);
    so.FindProperty("titleLabel").objectReferenceValue=title;so.FindProperty("statusLabel").objectReferenceValue=status;
    so.FindProperty("modeLabel").objectReferenceValue=mode;so.FindProperty("outfitLabel").objectReferenceValue=outfit;
