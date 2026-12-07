@@ -10,7 +10,7 @@ namespace Aaravali.Lite.Gameplay
     {
         public readonly NetworkVariable<int> TeamOneKills = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<int> TeamTwoKills = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        public readonly NetworkVariable<int> WarmupSeconds = new(3, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<int> WarmupSeconds = new(10, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<byte> WinningTeam = new(byte.MaxValue, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         private readonly Dictionary<ulong,float> respawnAt = new Dictionary<ulong,float>();
         private readonly HashSet<ulong> observedEliminations = new HashSet<ulong>();
@@ -20,7 +20,7 @@ namespace Aaravali.Lite.Gameplay
         public override void OnNetworkSpawn()
         {
             if (!IsServer) return;
-            TeamOneKills.Value=0;TeamTwoKills.Value=0;WarmupSeconds.Value=3;WinningTeam.Value=byte.MaxValue;nextWarmupAt=Time.time+1f;
+            TeamOneKills.Value=0;TeamTwoKills.Value=0;WarmupSeconds.Value=10;WinningTeam.Value=byte.MaxValue;nextWarmupAt=Time.time+1f;
         }
 
         public void RegisterKillServer(byte squadId)
