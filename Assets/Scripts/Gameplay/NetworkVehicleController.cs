@@ -84,7 +84,6 @@ namespace Aaravali.Lite.Gameplay
             if (capsule == null || !capsule.enabled) return;
             Vector3 eye = player.transform.position + Vector3.up * 1.35f;
             Vector3 vehicleTarget = transform.position + Vector3.up * 0.55f;
-            Vector3 sight = vehicleTarget - eye;
             if (!ServerLineOfSight.HasClearPath(player.transform, eye, vehicleTarget, transform)) return;
 
             driverPlayer = player;
