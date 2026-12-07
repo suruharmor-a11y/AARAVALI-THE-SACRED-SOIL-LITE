@@ -85,7 +85,7 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
 
     def test_release_runbook_documents_external_gates_and_two_phone_test(self):
         guide = (ROOT / "Docs/UNITY6_BUILD_AND_TWO_DEVICE_TEST_RUNBOOK.md").read_text(encoding="utf-8")
-        for required in ["UNITY_LICENSE", "two-phone smoke test", "DTLS", "60 clients",
+        for required in ["UNITY_LICENSE", "Two-phone smoke test", "DTLS", "60 clients",
                          "not a deployed server", "not a Unity compile"]:
             self.assertIn(required, guide)
 
