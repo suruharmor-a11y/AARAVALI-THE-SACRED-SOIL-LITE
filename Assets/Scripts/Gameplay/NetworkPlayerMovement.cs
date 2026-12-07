@@ -177,7 +177,8 @@ namespace Aaravali.Lite.Gameplay
             Vector3 displacement = transform.position - beforeMove;
             Vector3 planarDisplacement = new Vector3(displacement.x, 0f, displacement.z);
             float allowedPlanarDistance = Mathf.Min(moveSpeed * 1.5f, stanceSpeed) * frameDelta + MovementTolerance;
-            if (planarDisplacement.sqrMagnitude > allowedPlanarDistance * allowedPlanarDistance)
+            if (!ServerAntiCheatPolicy.IsMovementWithinBudget(beforeMove, transform.position,
+                Mathf.Min(moveSpeed * 1.5f, stanceSpeed), MovementTolerance, frameDelta))
             {
                 // Never trust a client-reported position. Revert only impossible server-side displacement;
                 // normal slopes and CharacterController step offsets remain handled by Unity physics.
