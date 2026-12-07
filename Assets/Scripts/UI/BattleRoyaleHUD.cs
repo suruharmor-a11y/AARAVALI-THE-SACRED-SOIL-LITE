@@ -24,11 +24,14 @@ namespace Aaravali.Lite.UI
         [SerializeField] private TMP_Text ammoLabel;
         [SerializeField] private TMP_Text weaponLabel;
         [SerializeField] private TMP_Text killsLabel;
+        [SerializeField] private TMP_Text squadLabel;
+        [SerializeField] private TMP_Text placementLabel;
 
         private MatchStateManager match;
         private PlayerHealthArmorSystem health;
         private PlayerCombatSystem combat;
         private PlayerStateSync playerState;
+        private SquadAssignmentSystem squadAssignment;
         private ulong boundPlayerId = ulong.MaxValue;
         private MissionObjectiveController[] missionObjectives;
         private BattleRoyaleZoneController safeZone;
@@ -45,6 +48,8 @@ namespace Aaravali.Lite.UI
                 Set(ammoLabel, "--");
                 Set(weaponLabel, "--");
                 Set(killsLabel, "--");
+                Set(squadLabel, "--");
+                Set(placementLabel, "--");
                 return;
             }
 
@@ -87,6 +92,8 @@ namespace Aaravali.Lite.UI
                 Set(ammoLabel, "AMMO: --");
                 Set(weaponLabel, "WEAPON: --");
                 Set(killsLabel, "KILLS: --");
+                Set(squadLabel, "SQUAD: --");
+                Set(placementLabel, "PLACE: --");
                 return;
             }
 
@@ -96,6 +103,7 @@ namespace Aaravali.Lite.UI
                 health = local.GetComponent<PlayerHealthArmorSystem>();
                 combat = local.GetComponent<PlayerCombatSystem>();
                 playerState = local.GetComponent<PlayerStateSync>();
+                squadAssignment = local.GetComponent<SquadAssignmentSystem>();
             }
 
             Set(healthLabel, health != null ? $"HP: {health.Health.Value}" : "HP: --");
@@ -104,6 +112,10 @@ namespace Aaravali.Lite.UI
                 ? $"AMMO: {combat.MagazineAmmo.Value} / {combat.ReserveAmmo.Value}" : "AMMO: --");
             Set(weaponLabel, combat != null ? $"WEAPON: {combat.CurrentWeaponName}" : "WEAPON: --");
             Set(killsLabel, playerState != null ? $"KILLS: {playerState.Kills.Value}" : "KILLS: --");
+            Set(squadLabel, squadAssignment != null && squadAssignment.SquadId.Value < SquadAssignmentSystem.SquadCount
+                ? $"SQUAD: {squadAssignment.SquadId.Value + 1}/{SquadAssignmentSystem.SquadCount}" : "SQUAD: --");
+            Set(placementLabel, playerState != null && playerState.Placement.Value > 0
+                ? $"PLACE: #{playerState.Placement.Value}" : "PLACE: --");
         }
 
         private static string PhaseText(MatchPhase phase)
