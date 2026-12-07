@@ -239,8 +239,25 @@ namespace Aaravali.Lite.Gameplay
 
         private void EnsureLoadout()
         {
-            if (weaponLoadout != null && weaponLoadout.Length > 0) return;
-            weaponLoadout = new[] { new WeaponSettings() };
+            if (weaponLoadout == null || weaponLoadout.Length == 0)
+                weaponLoadout = new[] { new WeaponSettings() };
+
+            // Treat serialized weapon data as configuration, not trusted runtime values.
+            // This also prevents null inspector entries and invalid rates/ranges from
+            // causing server-side exceptions or unbounded gameplay values.
+            for (int i = 0; i < weaponLoadout.Length; i++)
+            {
+                if (weaponLoadout[i] == null)
+                    weaponLoadout[i] = new WeaponSettings();
+
+                WeaponSettings settings = weaponLoadout[i];
+                settings.magazineCapacity = Mathf.Clamp(settings.magazineCapacity, 1, 250);
+                settings.startingReserveAmmo = Mathf.Clamp(settings.startingReserveAmmo, 0, 999);
+                settings.shotsPerSecond = Mathf.Clamp(settings.shotsPerSecond, 0.1f, 30f);
+                settings.maximumRange = Mathf.Clamp(settings.maximumRange, 1f, 1000f);
+                settings.damagePerShot = Mathf.Clamp(settings.damagePerShot, 0, 250);
+                settings.reloadDuration = Mathf.Clamp(settings.reloadDuration, 0.1f, 30f);
+            }
         }
 
         private WeaponSettings GetWeaponSettings(int index)
