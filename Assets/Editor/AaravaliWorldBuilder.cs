@@ -715,6 +715,8 @@ namespace Aaravali.Lite.Editor
                 Undo.AddComponent<DedicatedServerBootstrap>(networkRoot);
             if (networkRoot.GetComponent<NetworkRootPersistence>() == null)
                 Undo.AddComponent<NetworkRootPersistence>(networkRoot);
+            if (networkRoot.GetComponent<MobilePerformanceBootstrap>() == null)
+                Undo.AddComponent<MobilePerformanceBootstrap>(networkRoot);
 
             EditorUtility.SetDirty(manager);
             EditorUtility.SetDirty(networkRoot);
