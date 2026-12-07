@@ -70,6 +70,13 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("BuildTarget.StandaloneLinux64", method)
         self.assertIn("StandaloneBuildSubtarget.Server", method)
 
+    def test_combat_raycast_skips_shooters_own_colliders_and_uses_nearest_hit(self):
+        combat = (ROOT / "Assets/Scripts/Gameplay/PlayerCombatSystem.cs").read_text(encoding="utf-8")
+        self.assertIn("Physics.RaycastNonAlloc(origin, direction, combatHitBuffer", combat)
+        self.assertIn("hitTransform == transform || hitTransform.IsChildOf(transform)", combat)
+        self.assertIn("candidate.distance >= nearestDistance", combat)
+        self.assertIn("TryGetFirstCombatHit(origin, direction, settings.maximumRange", combat)
+
     def test_vehicle_releases_driver_and_entry_throttle_on_client_disconnect(self):
         vehicle = (ROOT / "Assets/Scripts/Gameplay/NetworkVehicleController.cs").read_text(encoding="utf-8")
         self.assertIn("OnClientDisconnectCallback += HandleClientDisconnected", vehicle)
