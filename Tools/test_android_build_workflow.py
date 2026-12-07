@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Static release-workflow contracts; these do not replace a Unity Editor build."""
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class AndroidBuildWorkflowTests(unittest.TestCase):
+    def test_android_build_is_manual_and_pinned_to_project_unity_version(self):
+        workflow = (ROOT / ".github/workflows/unity-android-build.yml").read_text(encoding="utf-8")
+        project_version = (ROOT / "ProjectSettings/ProjectVersion.txt").read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("unityVersion: 6000.0.28f1", workflow)
+        self.assertIn("6000.0.28f1", project_version)
+        self.assertIn("targetPlatform: Android", workflow)
+
+    def test_android_build_fails_closed_without_unity_license(self):
+        workflow = (ROOT / ".github/workflows/unity-android-build.yml").read_text(encoding="utf-8")
+        self.assertIn("secrets.UNITY_LICENSE", workflow)
+        self.assertIn("UNITY_LICENSE repository secret is missing", workflow)
+
+    def test_android_build_uploads_only_a_real_build_artifact(self):
+        workflow = (ROOT / ".github/workflows/unity-android-build.yml").read_text(encoding="utf-8")
+        self.assertIn("game-ci/unity-builder@v4", workflow)
+        self.assertIn("actions/upload-artifact@v4", workflow)
+        self.assertIn("if-no-files-found: error", workflow)
+        self.assertIn("retention-days: 14", workflow)
+
+    def test_android_build_targets_arm64_development_apk_in_editor_automation(self):
+        build = (ROOT / "Assets/Editor/AaravaliBuildAutomation.cs").read_text(encoding="utf-8")
+        self.assertIn("BuildTarget.Android", build)
+        self.assertIn("AndroidArchitecture.ARM64", build)
+        self.assertIn("buildAppBundle = false", build)
+        self.assertIn("DEVELOPMENT APK", build)
+
+    def test_low_memory_profile_is_conservative_and_adaptive(self):
+        profile = (ROOT / "Assets/Scripts/Gameplay/MobilePerformanceBootstrap.cs").read_text(encoding="utf-8")
+        self.assertIn("memoryMb <= 3072", profile)
+        self.assertIn("memoryMb <= 4096", profile)
+        self.assertIn("Application.targetFrameRate = 30", profile)
+        self.assertIn("Application.targetFrameRate = 45", profile)
+        self.assertIn("Application.targetFrameRate = 60", profile)
+        self.assertIn("Application.lowMemory += HandleLowMemory", profile)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
