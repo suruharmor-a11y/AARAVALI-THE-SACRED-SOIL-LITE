@@ -82,7 +82,7 @@ namespace Aaravali.Lite.Gameplay
                 magazineAmmoByWeapon[i] = Mathf.Max(0, weaponLoadout[i].magazineCapacity);
                 reserveAmmoByWeapon[i] = Mathf.Max(0, weaponLoadout[i].startingReserveAmmo);
             }
-            EquippedWeaponIndex.Value = 0;
+            EquippedWeaponIndex.Value = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "07_Arena_Chittorgarh" ? 2 : 0;
             LoadSelectedWeaponAmmo();
             IsReloading.Value = false;
         }
@@ -287,6 +287,8 @@ namespace Aaravali.Lite.Gameplay
             if (health == null || health.IsEliminated.Value || playerController == null || !playerController.enabled) return;
             SaveSelectedWeaponAmmo();
             int nextIndex = (EquippedWeaponIndex.Value + 1) % weaponLoadout.Length;
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "07_Arena_Chittorgarh")
+                nextIndex = EquippedWeaponIndex.Value == 2 ? 3 : 2;
             EquippedWeaponIndex.Value = nextIndex;
             LoadSelectedWeaponAmmo();
         }
