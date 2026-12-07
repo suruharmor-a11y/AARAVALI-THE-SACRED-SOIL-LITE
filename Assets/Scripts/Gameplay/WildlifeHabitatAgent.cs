@@ -74,6 +74,8 @@ namespace Aaravali.Lite.Gameplay
                 if (hit == null) continue;
                 NetworkObject player = hit.GetComponentInParent<NetworkObject>();
                 if (player == null || !player.IsPlayerObject || !player.IsSpawned) continue;
+                PlayerHealthArmorSystem health = player.GetComponent<PlayerHealthArmorSystem>();
+                if (health == null || health.IsEliminated.Value) continue;
                 float distance = (player.transform.position - transform.position).sqrMagnitude;
                 if (distance < nearestDistance)
                 {
