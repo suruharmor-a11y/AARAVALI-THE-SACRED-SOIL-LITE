@@ -19,7 +19,7 @@ jobs:
         run: |
           if [ -d Assets ]; then
             python Tools/validate_project.py
-            python -m unittest Tools.test_gameplay_contracts -v
+            python -m unittest discover -s Tools -p 'test_*.py' -v
           else
             echo "::notice::This branch currently contains repository setup scaffolding only; Unity Assets are not staged yet."
           fi
