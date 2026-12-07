@@ -33,6 +33,10 @@ namespace Aaravali.Lite.UI
 
         private void Start()
         {
+#if UNITY_SERVER
+            return;
+#endif
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer && !NetworkManager.Singleton.IsClient) return;
             BuildUi();
             TMP_Settings.LoadDefaultSettings();
             sun = RenderSettings.sun != null ? RenderSettings.sun : FindFirstObjectByType<Light>();
