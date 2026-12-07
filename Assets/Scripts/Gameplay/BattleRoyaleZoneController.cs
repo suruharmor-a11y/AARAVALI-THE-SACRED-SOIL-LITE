@@ -105,6 +105,13 @@ namespace Aaravali.Lite.Gameplay
                 var playerObject = client.PlayerObject;
                 if (playerObject == null || !playerObject.IsSpawned) continue;
 
+                PlayerHealthArmorSystem health = playerObject.GetComponent<PlayerHealthArmorSystem>();
+                if (health == null || health.IsEliminated.Value)
+                {
+                    fractionalDamage.Remove(client.ClientId);
+                    continue;
+                }
+
                 Vector3 position = playerObject.transform.position;
                 float distance = Vector2.Distance(new Vector2(center.x, center.z),
                     new Vector2(position.x, position.z));
@@ -120,9 +127,7 @@ namespace Aaravali.Lite.Gameplay
                 int damage = Mathf.FloorToInt(carry);
                 fractionalDamage[client.ClientId] = carry - damage;
 
-                if (damage <= 0) continue;
-                var health = playerObject.GetComponent<PlayerHealthArmorSystem>();
-                if (health != null) health.ApplyDamageServer(damage);
+                if (damage > 0) health.ApplyDamageServer(damage);
             }
         }
     }
