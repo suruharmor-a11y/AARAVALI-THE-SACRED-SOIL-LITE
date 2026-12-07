@@ -605,6 +605,11 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("currentLobby = null", cleanup)
         self.assertIn("isLobbyHost = false", cleanup)
 
+    def test_objective_recapture_adds_to_cumulative_points(self):
+        code = source("Assets/Scripts/Gameplay/MissionObjectiveController.cs")
+        self.assertIn("ObjectivePoints.Value = Mathf.Clamp(ObjectivePoints.Value + 5, 0, 1000000)", code)
+        self.assertNotIn("ObjectivePoints.Value = 5;", code)
+
     def test_objective_capture_pauses_when_overlap_query_is_saturated(self):
         code = source("Assets/Scripts/Gameplay/MissionObjectiveController.cs")
         query = code.index("int count = Physics.OverlapSphereNonAlloc")
