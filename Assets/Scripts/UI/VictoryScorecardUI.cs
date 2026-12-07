@@ -105,10 +105,10 @@ namespace Aaravali.Lite.UI
             missionText = MakeText(cardRoot.transform,"Mission_Status","",20,Color.white,new Vector2(850,65),new Vector2(.5f,1f),new Vector2(.5f,1f),new Vector2(0,-805));
             xpSlider = MakeSlider(cardRoot.transform,new Vector2(740,24),new Vector2(0,-930));
             xpText = MakeText(cardRoot.transform,"XP_Progress","LEVEL 1  •  0 / 1000 XP",18,Color.white,new Vector2(850,38),new Vector2(.5f,1f),new Vector2(.5f,1f),new Vector2(0,-965));
-            statusText = MakeText(cardRoot.transform,"Share_Status","",16,new Color(.8f,.85f,.9f),new Vector2(850,36),new Vector2(.5f,0f),new Vector2(.5f,0f),new Vector2(0,145));
-            MakeButton(cardRoot.transform,"Continue_Lobby","CONTINUE TO LOBBY",new Vector2(0,75),ContinueToLobby);
-            MakeButton(cardRoot.transform,"Play_Again","PLAY AGAIN",new Vector2(0,-25),PlayAgain);
-            MakeButton(cardRoot.transform,"Share_Victory","SHARE VICTORY CARD",new Vector2(0,-125),ShareCard);
+            statusText = MakeText(cardRoot.transform,"Share_Status","",16,new Color(.8f,.85f,.9f),new Vector2(850,36),new Vector2(.5f,0f),new Vector2(.5f,0f),new Vector2(0,330));
+            MakeButton(cardRoot.transform,"Continue_Lobby","CONTINUE TO LOBBY",new Vector2(0,240),ContinueToLobby);
+            MakeButton(cardRoot.transform,"Play_Again","PLAY AGAIN",new Vector2(0,150),PlayAgain);
+            MakeButton(cardRoot.transform,"Share_Victory","SHARE VICTORY CARD",new Vector2(0,60),ShareCard);
             cardRoot.SetActive(false);
         }
 
