@@ -104,6 +104,8 @@ namespace Aaravali.Lite.Editor
             RequireSerializedReference(controller, "quickJoinButton");
             RequireSerializedReference(controller, "joinCodeButton");
             RequireSerializedReference(controller, "matchmakeButton");
+            RequireSerializedReference(controller, "cancelMatchmakingButton");
+            RequireSerializedReference(controller, "leaveButton");
             RequireSerializedReference(controller, "directIpHostButton");
             RequireSerializedReference(controller, "directIpJoinButton");
             RequireSerializedReference(controller, "statusLabel");
@@ -159,7 +161,13 @@ namespace Aaravali.Lite.Editor
             Require<NetworkTransform>(playerPrefab, "player prefab");
 
             RequireSceneObject<MatchStateManager>("match state");
-            RequireSceneObject<BattleRoyaleSpawnManager>("spawn manager");
+            BattleRoyaleSpawnManager spawnManager = RequireSceneObject<BattleRoyaleSpawnManager>("spawn manager");
+            SerializedProperty spawnArray = new SerializedObject(spawnManager).FindProperty("spawnPoints");
+            if (spawnArray == null || spawnArray.arraySize != 60)
+                throw new System.InvalidOperationException("Battle Royale requires exactly 60 squad spawn transforms.");
+            for (int i = 0; i < spawnArray.arraySize; i++)
+                if (spawnArray.GetArrayElementAtIndex(i).objectReferenceValue == null)
+                    throw new System.InvalidOperationException("Spawn transform " + i + " is not assigned.");
             RequireSceneObject<BattleRoyaleZoneController>("safe zone");
 
             MissionObjectiveController[] objectives = Object.FindObjectsByType<MissionObjectiveController>(FindObjectsSortMode.None);
@@ -178,8 +186,8 @@ namespace Aaravali.Lite.Editor
             }
 
             NetworkVehicleController[] vehicles = Object.FindObjectsByType<NetworkVehicleController>(FindObjectsSortMode.None);
-            if (vehicles.Length < 1)
-                throw new System.InvalidOperationException("No network vehicle was generated.");
+            if (vehicles.Length < 3)
+                throw new System.InvalidOperationException("The three Lite network vehicles were not generated.");
             foreach (NetworkVehicleController vehicle in vehicles)
             {
                 Require<NetworkObject>(vehicle.gameObject, "vehicle " + vehicle.name);
@@ -188,7 +196,7 @@ namespace Aaravali.Lite.Editor
             }
 
             NetworkDoorInteractable[] doors = Object.FindObjectsByType<NetworkDoorInteractable>(FindObjectsSortMode.None);
-            if (doors.Length < 1)
+            if (doors.Length < 3)
                 throw new System.InvalidOperationException("No network door was generated.");
             foreach (NetworkDoorInteractable door in doors)
             {
@@ -196,8 +204,27 @@ namespace Aaravali.Lite.Editor
                 Require<NetworkTransform>(door.gameObject, "door " + door.name);
             }
 
-            RequireSceneObject<BattleRoyaleHUD>("Battle Royale HUD");
-            RequireSceneObject<BattleRoyaleMinimap>("Battle Royale minimap");
+            WorldLootPickup[] loot = Object.FindObjectsByType<WorldLootPickup>(FindObjectsSortMode.None);
+            if (loot.Length < 36)
+                throw new System.InvalidOperationException("At least 36 scene-synchronized loot pickups are required.");
+
+            foreach (string landmark in new[]
+            {
+                "Jaisamand_Lake", "Pichola_Lake", "Fatehsagar_Lake", "Udaisagar_Lake",
+                "Kumbhalgarh_Fort", "Chittorgarh_Fort", "City_Palace", "Sajjangarh_Monsoon_Palace"
+            })
+                if (GameObject.Find(landmark) == null)
+                    throw new System.InvalidOperationException("Mewar/Aravalli landmark is missing: " + landmark);
+
+            BattleRoyaleHUD hud = RequireSceneObject<BattleRoyaleHUD>("Battle Royale HUD");
+            foreach (string field in new[] { "phaseLabel", "aliveLabel", "countdownLabel", "winnerLabel",
+                "healthLabel", "armorLabel", "ammoLabel", "weaponLabel", "killsLabel", "squadLabel", "placementLabel" })
+                RequireSerializedReference(hud, field);
+
+            BattleRoyaleMinimap minimap = RequireSceneObject<BattleRoyaleMinimap>("Battle Royale minimap");
+            RequireSerializedReference(minimap, "mapImage");
+            RequireSerializedReference(minimap, "markerRoot");
+            RequireSerializedReference(minimap, "playerMarker");
             RequireSceneObject<MobileHudLayoutManager>("mobile HUD layout");
             RequireSceneObject<MobilePerformanceBootstrap>("mobile performance bootstrap");
         }
