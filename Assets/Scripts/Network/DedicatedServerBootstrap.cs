@@ -391,14 +391,15 @@ namespace Aaravali.Lite.Network
             catch { return false; }
 
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (!signatureValid || claims.exp <= now ||
+            // A valid signature alone is not enough: bind this token to the exact
+            // Unity Player Authentication issuer and the claimed Player ID. Missing
+            // issuer/subject claims fail closed instead of silently skipping checks.
+            if (!signatureValid || claims.exp <= 0 || claims.exp <= now ||
                 (claims.nbf > 0 && claims.nbf > now + 30) ||
-                (!string.IsNullOrWhiteSpace(claims.iss) && claims.iss != PlayerAuthIssuer) ||
-                (!string.IsNullOrWhiteSpace(claims.sub) &&
-                 !string.Equals(claims.sub, playerId, StringComparison.Ordinal)) ||
+                !string.Equals(claims.iss, PlayerAuthIssuer, StringComparison.Ordinal) ||
+                !string.Equals(claims.sub, playerId, StringComparison.Ordinal) ||
                 (!string.IsNullOrWhiteSpace(claims.project_id) &&
-                 !string.IsNullOrWhiteSpace(Application.cloudProjectId) &&
-                 claims.project_id != Application.cloudProjectId))
+                 !string.Equals(claims.project_id, Application.cloudProjectId, StringComparison.Ordinal)))
                 return false;
 
             return true;
