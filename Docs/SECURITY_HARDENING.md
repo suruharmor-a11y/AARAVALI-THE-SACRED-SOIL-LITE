@@ -64,3 +64,12 @@ Follow [Docs/DEDICATED_SERVER_DTLS_SETUP.md](DEDICATED_SERVER_DTLS_SETUP.md) to 
 ## JWT claim binding
 
 Dedicated-server admission requires a valid RS256 signature, a positive unexpired `exp`, an exact Unity Player Authentication `iss`, and an exact `sub` matching the submitted Player ID. Missing issuer or subject claims are rejected. If the token includes `project_id`, it must match the linked Unity Cloud project. The server then independently verifies the token against Unity Player Authentication and checks the Matchmaker allocation allowlist. These source checks still require live negative/positive connection tests before release.
+
+
+## Server-side anti-cheat policy helpers (2026-12)
+- `ServerAntiCheatPolicy` centralizes finite-vector checks, server movement displacement budget, four-metre loot range, squad friendly-fire decision, authoritative fire cooldown and per-client request pacing.
+- Player movement is simulated by the server and checked against the previous server position after each CharacterController step; impossible displacement is snapped back and logged.
+- Fire cadence, reload completion and weapon-switch cooldowns use NGO `NetworkManager.ServerTime.Time`; magazine/reserve ammo and damage remain server-write-only.
+- Loot distance is capped at 4 metres on the server, LOS is checked server-side, and the replicated collected flag prevents duplicate claims.
+- Environmental objective capture and holding award server-side stewardship score to alive members of the controlling squad. The score is a server-write-only PlayerStateSync NetworkVariable.
+- These are anti-cheat layers, not a claim that cheating is impossible. Production hardening still requires Unity compilation, dedicated-server runtime testing, network fuzz/load tests and monitoring.
