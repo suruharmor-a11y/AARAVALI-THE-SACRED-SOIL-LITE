@@ -207,6 +207,10 @@ namespace Aaravali.Lite.Gameplay
             nearestHit = default;
             int hitCount = Physics.RaycastNonAlloc(origin, direction, combatHitBuffer, range,
                 hitMask, QueryTriggerInteraction.Ignore);
+            // A full NonAlloc buffer may omit nearer hits in an unspecified order.
+            // Fail closed rather than risk shooting through an unexamined blocker.
+            if (hitCount >= combatHitBuffer.Length) return false;
+
             float nearestDistance = float.PositiveInfinity;
             bool found = false;
 
