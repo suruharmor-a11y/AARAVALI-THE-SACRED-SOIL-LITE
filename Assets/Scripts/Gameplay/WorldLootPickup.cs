@@ -34,8 +34,8 @@ namespace Aaravali.Lite.Gameplay
             pickupRange = Mathf.Clamp(pickupRange, 0.5f, 8f);
             if ((byte)pickupType > (byte)LootPickupType.Health)
             {
-                Debug.LogWarning($"[Loot] Invalid pickup type on {name}; disabling pickup.");
-                enabled = false;
+                Debug.LogWarning($"[Loot] Invalid pickup type on {name}; falling back to ammunition.");
+                pickupType = LootPickupType.Ammunition;
             }
         }
 
