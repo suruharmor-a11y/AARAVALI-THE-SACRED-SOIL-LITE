@@ -34,8 +34,11 @@ namespace Aaravali.Lite.Network
             {
                 transport.UseEncryption = false;
                 transport.SetConnectionData("0.0.0.0", port, "0.0.0.0");
+                manager.OnClientDisconnectCallback -= HandleClientDisconnected;
+                manager.OnClientDisconnectCallback += HandleClientDisconnected;
                 if (!manager.StartHost())
                 {
+                    manager.OnClientDisconnectCallback -= HandleClientDisconnected;
                     StatusChanged?.Invoke("Direct-IP host could not start. Check the port and NetworkManager configuration.");
                     return false;
                 }
@@ -89,8 +92,11 @@ namespace Aaravali.Lite.Network
             {
                 transport.UseEncryption = false;
                 transport.SetConnectionData(parsed.ToString(), port);
+                manager.OnClientDisconnectCallback -= HandleClientDisconnected;
+                manager.OnClientDisconnectCallback += HandleClientDisconnected;
                 if (!manager.StartClient())
                 {
+                    manager.OnClientDisconnectCallback -= HandleClientDisconnected;
                     StatusChanged?.Invoke("Direct-IP client could not start. Check the address, port and NetworkManager configuration.");
                     return false;
                 }
@@ -109,9 +115,26 @@ namespace Aaravali.Lite.Network
         public void StopConnection()
         {
             NetworkManager manager = NetworkManager.Singleton;
-            if (manager != null && manager.IsListening)
-                manager.Shutdown();
+            if (manager != null)
+            {
+                manager.OnClientDisconnectCallback -= HandleClientDisconnected;
+                if (manager.IsListening) manager.Shutdown();
+            }
             StatusChanged?.Invoke("Disconnected from direct-IP session.");
+        }
+
+        private void HandleClientDisconnected(ulong clientId)
+        {
+            NetworkManager manager = NetworkManager.Singleton;
+            if (manager != null && !manager.IsServer && clientId == manager.LocalClientId)
+                StatusChanged?.Invoke("Direct-IP host disconnected. Return to the Main Menu and reconnect.");
+        }
+
+        private void OnDestroy()
+        {
+            NetworkManager manager = NetworkManager.Singleton;
+            if (manager != null)
+                manager.OnClientDisconnectCallback -= HandleClientDisconnected;
         }
 
         private bool TryGetPort(string value, out ushort port)
