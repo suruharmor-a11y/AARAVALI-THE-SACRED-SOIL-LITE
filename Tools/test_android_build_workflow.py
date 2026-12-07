@@ -189,6 +189,16 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("ValidateSerializedReference", validator)
         self.assertIn("persistent Main Menu root", validator)
 
+    def test_direct_ip_disconnect_callbacks_are_unsubscribed_and_clients_return_to_menu(self):
+        direct = (ROOT / "Assets/Scripts/Network/DirectIpConnectionManager.cs").read_text(encoding="utf-8")
+        lobby = (ROOT / "Assets/Scripts/UI/LobbySceneUI.cs").read_text(encoding="utf-8")
+        self.assertIn("OnClientDisconnectCallback += HandleClientDisconnected", direct)
+        self.assertIn("OnClientDisconnectCallback -= HandleClientDisconnected", direct)
+        self.assertIn("clientId == manager.LocalClientId", direct)
+        self.assertIn("OnClientDisconnectCallback += HandleClientDisconnected", lobby)
+        self.assertIn("OnClientDisconnectCallback -= HandleClientDisconnected", lobby)
+        self.assertIn('SceneManager.LoadScene("01_MainMenu", LoadSceneMode.Single)', lobby)
+
     def test_server_interaction_line_of_sight_ignores_player_self_colliders(self):
         helper = (ROOT / "Assets/Scripts/Gameplay/ServerLineOfSight.cs").read_text(encoding="utf-8")
         for gameplay_file in ["WorldLootPickup.cs", "NetworkDoorInteractable.cs", "NetworkVehicleController.cs"]:
