@@ -31,6 +31,7 @@ namespace Aaravali.Lite.Gameplay
         private float currentSpeed;
         private float lastDriveInputAt = -100f;
         private float lastDriveRpcAt = -100f;
+        private float lastExitRpcAt = -100f;
         private const float DriveRpcInterval = 1f / 30f;
         private const float DriveInputTimeout = 0.35f;
         private const float PhysicsSpeedTolerance = 2.5f;
@@ -102,7 +103,9 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server)]
         private void ExitRequestRpc(RpcParams rpcParams = default)
         {
-            if (!IsServer || rpcParams.Receive.SenderClientId != DriverClientId.Value) return;
+            if (!IsServer || rpcParams.Receive.SenderClientId != DriverClientId.Value ||
+                Time.time - lastExitRpcAt < 0.25f) return;
+            lastExitRpcAt = Time.time;
             ReleaseDriver();
         }
 
