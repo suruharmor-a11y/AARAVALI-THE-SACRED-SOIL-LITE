@@ -107,16 +107,25 @@ namespace Aaravali.Lite.Gameplay
                 if (index < 0 || index >= spawnPoints.Length)
                     index = nextSpawnIndex++ % spawnPoints.Length;
                 Transform point = spawnPoints[index];
-                if (point == null) return;
-                player.transform.SetPositionAndRotation(point.position, point.rotation);
-                return;
+                if (point != null)
+                {
+                    player.transform.SetPositionAndRotation(point.position, point.rotation);
+                    return;
+                }
+
+                Debug.LogWarning($"Aaravali: spawn point {index} is unassigned; using the safe fallback spawn.");
             }
 
-            Vector2 offset = Random.insideUnitCircle * fallbackRadius;
+            // Keep malformed or partially assigned spawn arrays playable instead of leaving
+            // a player at world origin. Guard LookRotation against a zero-length direction.
+            Vector2 offset = Random.insideUnitCircle * Mathf.Clamp(fallbackRadius, 0f, 500f);
             Vector3 position = fallbackCenter + new Vector3(offset.x, 0f, offset.y);
-            player.transform.SetPositionAndRotation(position, Quaternion.LookRotation(
-                new Vector3(fallbackCenter.x - position.x, 0f, fallbackCenter.z - position.z),
-                Vector3.up));
+            Vector3 towardCenter = fallbackCenter - position;
+            towardCenter.y = 0f;
+            Quaternion rotation = towardCenter.sqrMagnitude > 0.001f
+                ? Quaternion.LookRotation(towardCenter.normalized, Vector3.up)
+                : Quaternion.identity;
+            player.transform.SetPositionAndRotation(position, rotation);
         }
     }
 }
