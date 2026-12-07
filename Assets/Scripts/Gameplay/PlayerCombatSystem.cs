@@ -126,15 +126,15 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void FireRequestRpc(Vector3 requestedDirection)
         {
-            if (!IsServer || !IsSpawned || IsReloading.Value || MagazineAmmo.Value <= 0 ||
-                Time.time < nextFireRpcAt ||
+            if (!IsServer || !IsSpawned || Time.time < nextFireRpcAt) return;
+            nextFireRpcAt = Time.time + FireRequestRpcInterval;
+
+            if (IsReloading.Value || MagazineAmmo.Value <= 0 ||
                 float.IsNaN(requestedDirection.x) || float.IsNaN(requestedDirection.y) ||
                 float.IsNaN(requestedDirection.z) || float.IsInfinity(requestedDirection.x) ||
                 float.IsInfinity(requestedDirection.y) || float.IsInfinity(requestedDirection.z) ||
                 requestedDirection.sqrMagnitude < 0.01f)
                 return;
-
-            nextFireRpcAt = Time.time + FireRequestRpcInterval;
             float requestedMagnitude = requestedDirection.magnitude;
             if (requestedMagnitude < MinimumAimVectorMagnitude || requestedMagnitude > MaximumAimVectorMagnitude)
                 return;
