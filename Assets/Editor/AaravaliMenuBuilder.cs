@@ -38,36 +38,48 @@ namespace Aaravali.Lite.Editor
             scaler.matchWidthOrHeight = 0.5f;
 
             GameObject panel = CreatePanel(canvasObject.transform, "Main_Menu_Panel",
-                new Vector2(900f, 1600f), new Color(0.025f, 0.065f, 0.12f, 0.96f));
+                new Vector2(900f, 1800f), new Color(0.025f, 0.065f, 0.12f, 0.96f));
 
             CreateText(panel.transform, "Game_Title",
-                "AARAVALI\nTHE SACRED SOIL", new Vector2(0f, 570f),
-                new Vector2(780f, 190f), 58f, new Color(0.96f, 0.78f, 0.32f));
+                "AARAVALI\nTHE SACRED SOIL", new Vector2(0f, 760f),
+                new Vector2(780f, 150f), 58f, new Color(0.96f, 0.78f, 0.32f));
 
             TMP_InputField displayName = CreateInput(panel.transform, "Player_Name_Input",
-                "PLAYER NAME", new Vector2(0f, 360f));
+                "PLAYER NAME", new Vector2(0f, 620f));
             Button create = CreateButton(panel.transform, "Create_Room_Button",
-                "CREATE ONLINE ROOM", new Vector2(0f, 205f));
+                "CREATE RELAY ROOM", new Vector2(0f, 510f));
             Button quickJoin = CreateButton(panel.transform, "Quick_Join_Button",
-                "QUICK JOIN", new Vector2(0f, 70f));
+                "QUICK JOIN RELAY", new Vector2(0f, 400f));
             TMP_InputField lobbyCode = CreateInput(panel.transform, "Lobby_Code_Input",
-                "ENTER FRIEND ROOM CODE", new Vector2(0f, -75f));
+                "ENTER FRIEND ROOM CODE", new Vector2(0f, 290f));
             Button joinCode = CreateButton(panel.transform, "Join_Code_Button",
-                "JOIN WITH CODE", new Vector2(0f, -210f));
+                "JOIN RELAY CODE", new Vector2(0f, 180f));
             Button matchmake = CreateButton(panel.transform, "Matchmake_Button",
-                "FIND 60-PLAYER MATCH", new Vector2(0f, -350f));
+                "FIND DEDICATED MATCH", new Vector2(0f, 70f));
             Button cancelMatchmaking = CreateButton(panel.transform, "Cancel_Matchmaking_Button",
-                "CANCEL SEARCH", new Vector2(0f, -480f));
+                "CANCEL SEARCH", new Vector2(0f, -40f));
             TMP_Text status = CreateText(panel.transform, "Online_Status",
-                "CONNECTING TO ONLINE SERVICES...", new Vector2(0f, -610f),
-                new Vector2(760f, 130f), 24f, Color.white);
+                "CONNECTING TO ONLINE SERVICES...", new Vector2(0f, -590f),
+                new Vector2(760f, 100f), 24f, Color.white);
+
+            TMP_InputField directIpAddress = CreateInput(panel.transform, "Direct_IP_Address_Input",
+                "DIRECT IPv4 ADDRESS (e.g. 192.168.1.20)", new Vector2(0f, -170f));
+            TMP_InputField directIpPort = CreateInput(panel.transform, "Direct_IP_Port_Input",
+                "UDP PORT (DEFAULT 7777)", new Vector2(0f, -280f));
+            Button directIpHost = CreateButton(panel.transform, "Direct_IP_Host_Button",
+                "HOST DIRECT-IP GAME", new Vector2(0f, -390f));
+            Button directIpJoin = CreateButton(panel.transform, "Direct_IP_Join_Button",
+                "JOIN DIRECT-IP GAME", new Vector2(0f, -500f));
+
             Button leave = CreateButton(panel.transform, "Leave_Room_Button",
-                "LEAVE ROOM", new Vector2(0f, -735f));
+                "LEAVE ROOM", new Vector2(0f, -760f));
 
             OnlineLobbyUI controller = panel.AddComponent<OnlineLobbyUI>();
             var serialized = new SerializedObject(controller);
             serialized.FindProperty("displayNameInput").objectReferenceValue = displayName;
             serialized.FindProperty("lobbyCodeInput").objectReferenceValue = lobbyCode;
+            serialized.FindProperty("directIpAddressInput").objectReferenceValue = directIpAddress;
+            serialized.FindProperty("directIpPortInput").objectReferenceValue = directIpPort;
             serialized.FindProperty("statusLabel").objectReferenceValue = status;
             serialized.FindProperty("createButton").objectReferenceValue = create;
             serialized.FindProperty("quickJoinButton").objectReferenceValue = quickJoin;
@@ -75,12 +87,14 @@ namespace Aaravali.Lite.Editor
             serialized.FindProperty("leaveButton").objectReferenceValue = leave;
             serialized.FindProperty("matchmakeButton").objectReferenceValue = matchmake;
             serialized.FindProperty("cancelMatchmakingButton").objectReferenceValue = cancelMatchmaking;
+            serialized.FindProperty("directIpHostButton").objectReferenceValue = directIpHost;
+            serialized.FindProperty("directIpJoinButton").objectReferenceValue = directIpJoin;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             EditorUtility.SetDirty(controller);
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             Selection.activeGameObject = canvasObject;
-            Debug.Log("Aaravali online menu created. Save the scene, then connect its gameplay scene in Build Settings.");
+            Debug.Log("Aaravali online menu created with Relay and direct IPv4 host/join controls. Save the scene and run the One-Click setup.");
         }
 
         private static void EnsureEventSystem()
