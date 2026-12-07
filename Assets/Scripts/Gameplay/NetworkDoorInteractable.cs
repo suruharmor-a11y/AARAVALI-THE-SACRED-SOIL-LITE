@@ -40,6 +40,7 @@ namespace Aaravali.Lite.Gameplay
             if (!IsServer || !IsSpawned || NetworkManager.Singleton == null) return;
             ulong senderId = rpcParams.Receive.SenderClientId;
             if (nextInteractionAt.TryGetValue(senderId, out float nextAllowed) && Time.time < nextAllowed) return;
+            nextInteractionAt[senderId] = Time.time + InteractionCooldown;
             if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(senderId, out NetworkClient client)) return;
             NetworkObject player = client.PlayerObject;
             if (player == null || !player.IsSpawned ||
