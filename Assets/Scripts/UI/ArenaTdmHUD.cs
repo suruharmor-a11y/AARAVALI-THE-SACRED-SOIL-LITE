@@ -12,6 +12,9 @@ namespace Aaravali.Lite.UI
         private TMP_Text scoreLabel;
         private TMP_Text phaseLabel;
         private Button[] loadoutButtons;
+        private Button lobbyButton;
+        private Button replayButton;
+        private bool victoryPlayed;
         private void Start()
         {
             GameObject canvasGo=new GameObject("ARENA_TDM_HUD",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
@@ -22,17 +25,23 @@ namespace Aaravali.Lite.UI
             string[] names={"AR-26 RIFLE","SMG","SNIPER","ARAVALLI DHANUSH"};
             loadoutButtons=new Button[names.Length];
             for(int i=0;i<names.Length;i++){int index=i;loadoutButtons[i]=MakeButton(canvasGo.transform,names[i],new Vector2(0,-240-i*78),()=>SelectLoadout(index));}
+            lobbyButton=MakeButton(canvasGo.transform,"CONTINUE TO LOBBY",new Vector2(0,-620),()=>RequestScene("02_Lobby"));
+            replayButton=MakeButton(canvasGo.transform,"PLAY AGAIN",new Vector2(0,-700),()=>RequestScene(GameModeRules.ArenaSceneName(PlayerPrefs.GetInt("AARAVALI_ARENA",0))));
+            lobbyButton.gameObject.SetActive(false);replayButton.gameObject.SetActive(false);
         }
         private void Update()
         {
             ArenaTdmMatchController match=FindFirstObjectByType<ArenaTdmMatchController>();
             if(match==null)return;
             if(scoreLabel!=null)scoreLabel.text="TEAM 1  "+match.TeamOneKills.Value+"  /  40     •     "+match.TeamTwoKills.Value+"  /  40  TEAM 2";
-            if(phaseLabel!=null)phaseLabel.text=match.WinningTeam.Value!=byte.MaxValue?"MATCH WON BY TEAM "+(match.WinningTeam.Value+1):match.WarmupSeconds.Value>0?"WARMUP • "+match.WarmupSeconds.Value+"s • SELECT WEAPON / BOW":"FIRST TO 40 KILLS";
+            if(phaseLabel!=null)phaseLabel.text=match.WinningTeam.Value!=byte.MaxValue?"VICTORY • TEAM "+(match.WinningTeam.Value+1)+" • GUARDIANS OF THE SACRED SOIL":match.WarmupSeconds.Value>0?"WARMUP • "+match.WarmupSeconds.Value+"s • SELECT WEAPON / BOW":"FIRST TO 40 KILLS";
+            if(match.WinningTeam.Value!=byte.MaxValue&&!victoryPlayed){victoryPlayed=true;StartCoroutine(VictorySlowMotion());}
+            if(lobbyButton!=null)lobbyButton.gameObject.SetActive(match.WinningTeam.Value!=byte.MaxValue);
+            if(replayButton!=null)replayButton.gameObject.SetActive(match.WinningTeam.Value!=byte.MaxValue);
             bool selecting=match.WarmupSeconds.Value>0;
             if(loadoutButtons!=null)foreach(Button b in loadoutButtons)if(b!=null)b.gameObject.SetActive(selecting);
         }
-        private void SelectLoadout(int index)
+        private System.Collections.IEnumerator VictorySlowMotion()\n        {\n            float previous=Time.timeScale;Time.timeScale=.45f;float elapsed=0f;while(elapsed<2f){elapsed+=Time.unscaledDeltaTime;yield return null;}Time.timeScale=previous;\n        }\n        private void RequestScene(string scene)\n        {\n            ArenaTdmMatchController match=FindFirstObjectByType<ArenaTdmMatchController>();if(match!=null)match.RequestPostMatchScene(scene);\n        }\n        private void SelectLoadout(int index)
         {
             NetworkObject local=NetworkManager.Singleton!=null&&NetworkManager.Singleton.LocalClient!=null?NetworkManager.Singleton.LocalClient.PlayerObject:null;
             PlayerCombatSystem combat=local!=null?local.GetComponent<PlayerCombatSystem>():null;
