@@ -57,7 +57,7 @@ public sealed class RocketScienceAllocator(
                 buildConfigId <= 0)
                 throw new InvalidOperationException($"{BuildConfigSecretName} must be a positive integer.");
 
-            string requestedRegion = request.MatchmakingResults?.MatchProperties?
+            string? requestedRegion = request.MatchmakingResults?.MatchProperties?
                 .GetValueOrDefault("Region")?.ToString();
             string region = string.IsNullOrWhiteSpace(requestedRegion) ? defaultRegion : requestedRegion;
             string url = $"{BaseUrl}/v4/projects/{projectId}/environments/{environmentId}/fleets/{fleetId}/allocations";
@@ -81,7 +81,7 @@ public sealed class RocketScienceAllocator(
                 return new AllocateResponse(AllocateStatus.Error) { Message = "Dedicated server allocation provider returned an error." };
             }
 
-            ProcessAllocationResponse result = JsonConvert.DeserializeObject<ProcessAllocationResponse>(responseContent);
+            ProcessAllocationResponse? result = JsonConvert.DeserializeObject<ProcessAllocationResponse>(responseContent);
             if (result == null || string.IsNullOrWhiteSpace(result.AllocationId))
                 throw new InvalidOperationException("Rocket Science returned success without an allocationId.");
 
@@ -110,7 +110,7 @@ public sealed class RocketScienceAllocator(
         try
         {
             if (request?.AllocationData == null ||
-                !request.AllocationData.TryGetValue("allocationId", out object allocationValue))
+                !request.AllocationData.TryGetValue("allocationId", out object? allocationValue))
                 throw new InvalidOperationException("Matchmaker allocation data did not contain allocationId.");
 
             string allocationId = allocationValue?.ToString() ?? string.Empty;
@@ -130,9 +130,10 @@ public sealed class RocketScienceAllocator(
                 return new PollResponse(PollStatus.Error) { Message = "Dedicated server allocation status is temporarily unavailable." };
             }
 
-            AllocationStatus status = JsonConvert.DeserializeObject<AllocationStatus>(responseContent);
-            bool waitingForReady = status?.Readiness == true && string.IsNullOrEmpty(status.Ready);
-            if (string.IsNullOrEmpty(status?.Fulfilled) || waitingForReady)
+            AllocationStatus? status = JsonConvert.DeserializeObject<AllocationStatus>(responseContent);
+            if (status == null) return new PollResponse(PollStatus.Pending);
+            bool waitingForReady = status.Readiness && string.IsNullOrEmpty(status.Ready);
+            if (string.IsNullOrEmpty(status.Fulfilled) || waitingForReady)
                 return new PollResponse(PollStatus.Pending);
 
             if (!string.IsNullOrEmpty(status.Ipv4) && status.GamePort > 0)
@@ -188,23 +189,23 @@ public sealed class RocketScienceHttpClientFactory : IRocketScienceHttpClientFac
 
 internal sealed class ProcessAllocationRequest
 {
-    [JsonProperty("allocationId")] public string AllocationId { get; set; }
+    [JsonProperty("allocationId")] public string AllocationId { get; set; } = string.Empty;
     [JsonProperty("buildConfigurationId")] public int BuildConfigurationId { get; set; }
-    [JsonProperty("regionId")] public string RegionId { get; set; }
-    [JsonProperty("payload")] public string Payload { get; set; }
+    [JsonProperty("regionId")] public string RegionId { get; set; } = string.Empty;
+    [JsonProperty("payload")] public string Payload { get; set; } = string.Empty;
 }
 
 internal sealed class ProcessAllocationResponse
 {
-    [JsonProperty("allocationId")] public string AllocationId { get; set; }
+    [JsonProperty("allocationId")] public string? AllocationId { get; set; }
 }
 
 internal sealed class AllocationStatus
 {
-    [JsonProperty("allocationId")] public string AllocationId { get; set; }
-    [JsonProperty("fulfilled")] public string Fulfilled { get; set; }
+    [JsonProperty("allocationId")] public string? AllocationId { get; set; }
+    [JsonProperty("fulfilled")] public string? Fulfilled { get; set; }
     [JsonProperty("readiness")] public bool Readiness { get; set; }
-    [JsonProperty("ready")] public string Ready { get; set; }
-    [JsonProperty("ipv4")] public string Ipv4 { get; set; }
+    [JsonProperty("ready")] public string? Ready { get; set; }
+    [JsonProperty("ipv4")] public string? Ipv4 { get; set; }
     [JsonProperty("gamePort")] public int GamePort { get; set; }
 }
