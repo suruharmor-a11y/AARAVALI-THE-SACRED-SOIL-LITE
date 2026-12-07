@@ -18,6 +18,9 @@ namespace Aaravali.Lite.Gameplay
         [SerializeField] private Vector3 fallbackCenter = Vector3.zero;
 
         private readonly HashSet<ulong> assignedClients = new HashSet<ulong>();
+        // A connection callback and the initial ConnectedClientsIds scan can overlap.
+        // Reserve the client before starting a coroutine so one player cannot be placed twice.
+        private readonly HashSet<ulong> pendingClients = new HashSet<ulong>();
         private int nextSpawnIndex;
 
         public override void OnNetworkSpawn()
@@ -28,7 +31,7 @@ namespace Aaravali.Lite.Gameplay
             NetworkManager.Singleton.OnClientDisconnectCallback += HandleClientDisconnected;
 
             foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
-                StartCoroutine(PlaceWhenPlayerExists(clientId));
+                QueuePlayerPlacement(clientId);
         }
 
         public override void OnNetworkDespawn()
@@ -39,38 +42,52 @@ namespace Aaravali.Lite.Gameplay
                 NetworkManager.Singleton.OnClientDisconnectCallback -= HandleClientDisconnected;
             }
             assignedClients.Clear();
+            pendingClients.Clear();
         }
 
         private void HandleClientConnected(ulong clientId)
         {
-            if (IsServer) StartCoroutine(PlaceWhenPlayerExists(clientId));
+            if (IsServer) QueuePlayerPlacement(clientId);
+        }
+
+        private void QueuePlayerPlacement(ulong clientId)
+        {
+            if (!IsServer || assignedClients.Contains(clientId) || !pendingClients.Add(clientId)) return;
+            StartCoroutine(PlaceWhenPlayerExists(clientId));
         }
 
         private void HandleClientDisconnected(ulong clientId)
         {
             assignedClients.Remove(clientId);
+            pendingClients.Remove(clientId);
         }
 
         private IEnumerator PlaceWhenPlayerExists(ulong clientId)
         {
-            if (assignedClients.Contains(clientId)) yield break;
-
             // Netcode may invoke the connection callback before the player prefab is spawned.
+            // QueuePlayerPlacement owns the pending reservation until success or timeout.
             for (int attempt = 0; attempt < 120; attempt++)
             {
-                if (!IsSpawned || NetworkManager.Singleton == null) yield break;
+                if (!IsSpawned || NetworkManager.Singleton == null)
+                {
+                    pendingClients.Remove(clientId);
+                    yield break;
+                }
 
                 if (NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient client) &&
                     client.PlayerObject != null && client.PlayerObject.IsSpawned)
                 {
-                    PlacePlayer(client.PlayerObject);
+                    // Mark assigned before placement to make re-entrant callbacks harmless.
                     assignedClients.Add(clientId);
+                    pendingClients.Remove(clientId);
+                    PlacePlayer(client.PlayerObject);
                     yield break;
                 }
 
                 yield return null;
             }
 
+            pendingClients.Remove(clientId);
             Debug.LogWarning($"Aaravali: player object for client {clientId} was not available for spawn placement.");
         }
 
