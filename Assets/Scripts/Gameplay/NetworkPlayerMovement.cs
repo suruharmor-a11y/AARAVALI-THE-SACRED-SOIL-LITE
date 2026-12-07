@@ -39,6 +39,10 @@ namespace Aaravali.Lite.Gameplay
 
         private void Awake()
         {
+            moveSpeed = Mathf.Clamp(moveSpeed, 0.1f, 20f);
+            rotationSpeed = Mathf.Clamp(rotationSpeed, 30f, 1440f);
+            jumpHeight = Mathf.Clamp(jumpHeight, 0.1f, 5f);
+            gravity = Mathf.Clamp(gravity, -50f, -1f);
             controller = GetComponent<CharacterController>();
             if (controller != null)
             {
