@@ -113,6 +113,22 @@ namespace Aaravali.Lite.Gameplay
             }
         }
 
+        private void AwardSquadStewardship(byte squadId, int points)
+        {
+            if (!IsServer || NetworkManager.Singleton == null || squadId >= SquadAssignmentSystem.SquadCount) return;
+            foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClientsList)
+            {
+                NetworkObject player = client.PlayerObject;
+                if (player == null || !player.IsSpawned) continue;
+                SquadAssignmentSystem squad = player.GetComponent<SquadAssignmentSystem>();
+                PlayerStateSync state = player.GetComponent<PlayerStateSync>();
+                PlayerHealthArmorSystem health = player.GetComponent<PlayerHealthArmorSystem>();
+                if (squad != null && state != null && health != null &&
+                    !health.IsEliminated.Value && squad.SquadId.Value == squadId)
+                    state.AwardStewardshipServer(points);
+            }
+        }
+
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.yellow;
