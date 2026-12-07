@@ -203,6 +203,11 @@ namespace Aaravali.Lite.Gameplay
             }
         }
 
+        public void SetGameModeServer(AaravaliGameMode mode)
+        {
+            if (IsServer && GameModeRules.IsValid((int)mode)) GameMode.Value = mode;
+        }
+
         public void RequestPostMatchScene(string sceneName)
         {
             if (IsSpawned) PostMatchSceneRequestRpc(sceneName);
