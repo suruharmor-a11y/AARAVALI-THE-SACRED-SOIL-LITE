@@ -46,6 +46,14 @@ namespace Aaravali.Lite.Gameplay
             if (!IsServer || !IsSpawned) return;
             int count = Physics.OverlapSphereNonAlloc(transform.position, captureRadius, overlaps,
                 ~0, QueryTriggerInteraction.Ignore);
+            // A saturated NonAlloc buffer means nearby players may have been omitted.
+            // Never award/capture an objective from a partial view of the area.
+            if (count >= overlaps.Length)
+            {
+                Debug.LogWarning($"Objective {objectiveName}: overlap buffer saturated; capture paused for safety.");
+                return;
+            }
+
             byte presentSquad = NeutralSquad;
             bool contested = false;
 
