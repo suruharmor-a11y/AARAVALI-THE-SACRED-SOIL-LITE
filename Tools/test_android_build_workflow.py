@@ -61,6 +61,15 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("buildAppBundle = false", build)
         self.assertIn("DEVELOPMENT APK", build)
 
+    def test_linux_dedicated_server_generates_real_scenes_before_build(self):
+        build = (ROOT / "Assets/Editor/AaravaliBuildAutomation.cs").read_text(encoding="utf-8")
+        method = build.split("public static void BuildLinuxDedicatedServer()", 1)[1].split(
+            "private static bool ValidateBuildScenes()", 1
+        )[0]
+        self.assertIn("GenerateAndSaveLiteScenesForBuild()", method)
+        self.assertIn("BuildTarget.StandaloneLinux64", method)
+        self.assertIn("StandaloneBuildSubtarget.Server", method)
+
     def test_low_memory_profile_is_conservative_and_adaptive(self):
         profile = (ROOT / "Assets/Scripts/Gameplay/MobilePerformanceBootstrap.cs").read_text(encoding="utf-8")
         self.assertIn("memoryMb <= 3072", profile)
