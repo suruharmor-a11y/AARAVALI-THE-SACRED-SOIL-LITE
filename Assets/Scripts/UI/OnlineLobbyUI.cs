@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Aaravali.Lite.Network;
+using Aaravali.Lite.Gameplay;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -80,6 +81,13 @@ namespace Aaravali.Lite.UI
             if (directIpHostButton != null) directIpHostButton.onClick.AddListener(DirectIpHostClicked);
             if (directIpJoinButton != null) directIpJoinButton.onClick.AddListener(DirectIpJoinClicked);
             listenersBound = true;
+        }
+
+        public void SelectGameMode(int value)
+        {
+            if (value < 0 || value > 2) { SetStatus("Dedicated Matchmaker supports Solo, Duo and Squad Battle Royale queues."); return; }
+            GameModeRules.SelectedMode = (AaravaliGameMode)value;
+            SetStatus("MATCH MODE SELECTED: " + GameModeRules.DisplayName(GameModeRules.SelectedMode));
         }
 
         public void CreateRoomClicked() => RunOperation(() =>
