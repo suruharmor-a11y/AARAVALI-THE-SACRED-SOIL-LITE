@@ -296,6 +296,12 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("CurrentYaw", code)
         self.assertIn("AddLookInput", code)
 
+    def test_camera_collision_query_saturation_fails_closed(self):
+        code = source("Assets/Scripts/Gameplay/ThirdPersonCameraRig.cs")
+        self.assertIn("hitCount >= cameraHits.Length", code)
+        self.assertIn("nearestDistance = 0.5f", code)
+        self.assertIn("Physics.SphereCastNonAlloc", code)
+
     def test_mobile_movement_sends_throttled_input_and_jump(self):
         code = source("Assets/Scripts/UI/MobilePlayerMovementInput.cs")
         self.assertIn("sendInterval", code)

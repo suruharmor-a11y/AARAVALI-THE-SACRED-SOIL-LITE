@@ -179,6 +179,10 @@ namespace Aaravali.Lite.Gameplay
             int hitCount = firstPersonMode ? 0 : Physics.SphereCastNonAlloc(pivot, 0.2f, desiredDirection,
                 cameraHits, cameraDistance, collisionMask, QueryTriggerInteraction.Ignore);
             float nearestDistance = cameraDistance;
+            // A full NonAlloc buffer may omit a closer obstacle. Fail closed by
+            // pulling the camera close rather than risking clipping through geometry.
+            if (!firstPersonMode && hitCount >= cameraHits.Length)
+                nearestDistance = 0.5f;
             for (int i = 0; i < hitCount; i++)
             {
                 Transform hitTransform = cameraHits[i].collider.transform;
