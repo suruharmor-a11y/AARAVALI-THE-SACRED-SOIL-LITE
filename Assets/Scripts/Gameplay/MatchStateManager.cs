@@ -6,17 +6,21 @@ using UnityEngine;
 
 namespace Aaravali.Lite.Gameplay
 {
-    public enum MatchPhase : byte { Waiting, Starting, InProgress, Finished }
+    public enum MatchPhase : byte { Waiting, Starting, Warmup, InProgress, Finished }
 
     /// <summary>Server-authoritative match lifecycle, elimination placement and winner tracking.</summary>
     public sealed class MatchStateManager : NetworkBehaviour
     {
         [SerializeField, Min(2)] private int minimumPlayers = 2;
         [SerializeField, Min(1)] private int countdownSeconds = 15;
+        [SerializeField, Min(1)] private int warmupSeconds = 30;
 
         public readonly NetworkVariable<MatchPhase> Phase = new(MatchPhase.Waiting, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<int> AlivePlayers = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<int> Countdown = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<int> WarmupCountdown = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<AaravaliGameMode> GameMode = new(AaravaliGameMode.BattleRoyaleSquad, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public readonly NetworkVariable<byte> WinnerSquadId = new(byte.MaxValue, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public readonly NetworkVariable<ulong> WinnerClientId = new(ulong.MaxValue, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         private readonly Dictionary<ulong, PlayerHealthArmorSystem> trackedPlayers = new();
@@ -47,6 +51,9 @@ namespace Aaravali.Lite.Gameplay
             AlivePlayers.Value = 0;
             Countdown.Value = 0;
             WinnerClientId.Value = ulong.MaxValue;
+            WinnerSquadId.Value = byte.MaxValue;
+            GameMode.Value = GameModeRules.SelectedMode;
+            warmupSeconds = Mathf.Clamp(warmupSeconds, 5, 60);
 
             if (NetworkManager.Singleton != null)
             {
@@ -153,6 +160,18 @@ namespace Aaravali.Lite.Gameplay
                 else if (Countdown.Value > 0) Countdown.Value--;
                 else
                 {
+                    Phase.Value = MatchPhase.Warmup;
+                    WarmupCountdown.Value = warmupSeconds;
+                }
+                return;
+            }
+
+            if (Phase.Value == MatchPhase.Warmup)
+            {
+                if (readyPlayers < minimumPlayers) { Phase.Value = MatchPhase.Waiting; Countdown.Value = 0; WarmupCountdown.Value = 0; }
+                else if (WarmupCountdown.Value > 0) WarmupCountdown.Value--;
+                else
+                {
                     Phase.Value = MatchPhase.InProgress;
                     var relayRoom = FindFirstObjectByType<RoomRelayManager>();
                     if (relayRoom != null) _ = relayRoom.SetMatchStartedAsync(true);
@@ -163,11 +182,12 @@ namespace Aaravali.Lite.Gameplay
             if (Phase.Value != MatchPhase.InProgress) return;
 
             AlivePlayers.Value = CountAlivePlayers(manager);
-            if (AlivePlayers.Value <= 1)
+            int aliveTeams = CountAliveTeams(manager);
+            if (AlivePlayers.Value <= 1 || aliveTeams <= 1)
             {
-                // Zero survivors is a draw/empty server, never award a phantom winner.
-                WinnerClientId.Value = AlivePlayers.Value == 1
-                    ? FindLastSurvivor(manager) : ulong.MaxValue;
+                // A winner is the last surviving team; solo mode naturally has one player per team.
+                WinnerClientId.Value = aliveTeams == 1 ? FindLastSurvivor(manager) : ulong.MaxValue;
+                WinnerSquadId.Value = WinnerClientId.Value != ulong.MaxValue && manager.ConnectedClients.TryGetValue(WinnerClientId.Value, out NetworkClient winnerClient) && winnerClient.PlayerObject != null && winnerClient.PlayerObject.TryGetComponent(out SquadAssignmentSystem winningSquad) ? winningSquad.SquadId.Value : byte.MaxValue;
                 if (WinnerClientId.Value != ulong.MaxValue &&
                     manager.ConnectedClients.TryGetValue(WinnerClientId.Value, out NetworkClient winner) &&
                     winner.PlayerObject != null)
@@ -192,6 +212,20 @@ namespace Aaravali.Lite.Gameplay
                 if (health != null && !health.IsEliminated.Value) alive++;
             }
             return alive;
+        }
+
+        private static int CountAliveTeams(NetworkManager manager)
+        {
+            var teams = new HashSet<byte>();
+            foreach (NetworkClient client in manager.ConnectedClientsList)
+            {
+                NetworkObject player = client.PlayerObject;
+                if (player == null || !player.IsSpawned) continue;
+                PlayerHealthArmorSystem health = player.GetComponent<PlayerHealthArmorSystem>();
+                SquadAssignmentSystem squad = player.GetComponent<SquadAssignmentSystem>();
+                if (health != null && !health.IsEliminated.Value && squad != null && squad.SquadId.Value != SquadAssignmentSystem.Unassigned) teams.Add(squad.SquadId.Value);
+            }
+            return teams.Count;
         }
 
         private static ulong FindLastSurvivor(NetworkManager manager)
