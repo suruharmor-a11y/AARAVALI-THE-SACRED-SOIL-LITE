@@ -133,6 +133,7 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
     def test_generated_network_root_enables_scene_sync_and_direct_ip_service(self):
         world = (ROOT / "Assets/Editor/AaravaliWorldBuilder.cs").read_text(encoding="utf-8")
         self.assertIn("manager.NetworkConfig.EnableSceneManagement = true", world)
+        self.assertIn("!manager.NetworkConfig.EnableSceneManagement", (ROOT / "Assets/Editor/AaravaliOneClickSetup.cs").read_text(encoding="utf-8"))
         self.assertIn("Undo.AddComponent<DirectIpConnectionManager>(networkRoot)", world)
 
     def test_generated_scene_wiring_validates_required_serialized_references(self):
