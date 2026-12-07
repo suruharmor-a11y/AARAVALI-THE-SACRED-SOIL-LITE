@@ -86,6 +86,10 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("candidate.distance >= nearestDistance", combat)
         self.assertIn("TryGetFirstCombatHit(origin, direction, settings.maximumRange", combat)
 
+    def test_combat_raycast_fails_closed_when_nonalloc_buffer_is_full(self):
+        combat = (ROOT / "Assets/Scripts/Gameplay/PlayerCombatSystem.cs").read_text(encoding="utf-8")
+        self.assertIn("if (hitCount >= combatHitBuffer.Length) return false", combat)
+
     def test_vehicle_releases_driver_and_entry_throttle_on_client_disconnect(self):
         vehicle = (ROOT / "Assets/Scripts/Gameplay/NetworkVehicleController.cs").read_text(encoding="utf-8")
         self.assertIn("OnClientDisconnectCallback += HandleClientDisconnected", vehicle)
