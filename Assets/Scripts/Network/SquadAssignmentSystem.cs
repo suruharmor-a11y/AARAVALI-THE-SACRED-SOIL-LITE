@@ -50,7 +50,7 @@ namespace Aaravali.Lite.Network
                 if (assignment == null || assignment.SquadId.Value != Unassigned) continue;
 
                 int squad = -1;
-                for (int i = 0; i < SquadCount; i++)
+                for (int i = 0; i < teamCount; i++)
                 {
                     if (counts[i] < teamSize) { squad = i; break; }
                 }
