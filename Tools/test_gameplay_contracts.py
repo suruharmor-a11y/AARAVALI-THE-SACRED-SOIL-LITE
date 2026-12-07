@@ -475,6 +475,12 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("Physics.Raycast", code)
         self.assertIn("IsOpen.Value = !IsOpen.Value", code)
 
+    def test_replicated_player_kill_placement_and_team_values_are_bounded(self):
+        code = source("Assets/Scripts/Network/PlayerStateSync.cs")
+        self.assertIn("SquadAssignmentSystem.MaximumPlayers - 1", code)
+        self.assertIn("Mathf.Clamp(placement, 0, SquadAssignmentSystem.MaximumPlayers)", code)
+        self.assertIn("Mathf.Clamp(teamId, 0, SquadAssignmentSystem.SquadCount)", code)
+
     def test_health_and_player_progression_stats_are_server_write_only(self):
         health = source("Assets/Scripts/Gameplay/PlayerHealthArmorSystem.cs")
         state = source("Assets/Scripts/Network/PlayerStateSync.cs")
