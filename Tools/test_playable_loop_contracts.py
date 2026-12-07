@@ -66,6 +66,13 @@ class PlayableLoopTests(unittest.TestCase):
         self.assertIn('sceneName != "02_Lobby"', match)
         self.assertIn("PostMatchSceneRequestRpc", tdm)
 
+    def test_lobby_can_copy_relay_or_direct_ip_invites(self):
+        lobby=read("Assets/Scripts/UI/LobbySceneUI.cs")
+        direct=read("Assets/Scripts/Network/DirectIpConnectionManager.cs")
+        self.assertIn("GetLocalIPv4Address", direct)
+        self.assertIn("GUIUtility.systemCopyBuffer = ip + \":\" + port", lobby)
+        self.assertIn("CopyInviteCode()", lobby)
+
     def test_tdm_ui_selects_loadout_through_owner_server_rpc(self):
         ui=read("Assets/Scripts/UI/ArenaTdmHUD.cs")
         combat=read("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
