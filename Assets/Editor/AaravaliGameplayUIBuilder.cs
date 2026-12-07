@@ -103,16 +103,13 @@ namespace Aaravali.Lite.Editor
             minimapImage.color = Color.white;
             minimapImage.raycastTarget = false;
 
-            GameObject playerMapMarker = new GameObject("Minimap_Local_Player",
-                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            playerMapMarker.transform.SetParent(minimapImageObject.transform, false);
-            RectTransform playerMapMarkerRect = playerMapMarker.GetComponent<RectTransform>();
-            playerMapMarkerRect.anchorMin = playerMapMarkerRect.anchorMax = new Vector2(0.5f, 0.5f);
-            playerMapMarkerRect.pivot = new Vector2(0.5f, 0.5f);
-            playerMapMarkerRect.sizeDelta = new Vector2(15f, 15f);
-            Image playerMapMarkerImage = playerMapMarker.GetComponent<Image>();
-            playerMapMarkerImage.color = new Color(0.25f, 0.88f, 1f, 1f);
-            playerMapMarkerImage.raycastTarget = false;
+            TMP_Text playerMapMarker = CreateText(minimapImageObject.transform, "Minimap_Local_Player",
+                "▲", Vector2.zero, new Vector2(32f, 32f), 26f,
+                new Color(0.25f, 0.88f, 1f, 1f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            playerMapMarker.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            playerMapMarker.raycastTarget = false;
+            RectTransform playerMapMarkerRect = playerMapMarker.rectTransform;
 
             BattleRoyaleMinimap minimap = canvasObject.AddComponent<BattleRoyaleMinimap>();
             var minimapSerialized = new SerializedObject(minimap);
