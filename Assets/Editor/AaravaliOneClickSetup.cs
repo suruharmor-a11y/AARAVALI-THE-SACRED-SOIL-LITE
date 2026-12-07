@@ -213,7 +213,8 @@ namespace Aaravali.Lite.Editor
 
             foreach (string landmark in new[]
             {
-                "Jaisamand_Lake", "Pichola_Lake", "Fatehsagar_Lake", "Udaisagar_Lake",
+                "Jaisamand_Lake", "Pichola_Lake", "Fatehsagar_Lake", "Udaisagar_Lake", "Rajsamand_Lake",
+                "Jaisamand_Sanctuary", "Nauchowki_Pal", "Udaipur_City",
                 "Kumbhalgarh_Fort", "Chittorgarh_Fort", "City_Palace", "Sajjangarh_Monsoon_Palace"
             })
                 if (GameObject.Find(landmark) == null)
