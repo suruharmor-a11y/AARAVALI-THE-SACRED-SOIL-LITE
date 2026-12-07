@@ -189,6 +189,8 @@ namespace Aaravali.Lite.Editor
             {
                 if (manager.GetComponent<UnityTransport>() == null)
                     errors.Add("Main Menu NetworkManager is missing UnityTransport.");
+                if (manager.NetworkConfig == null || !manager.NetworkConfig.EnableSceneManagement)
+                    errors.Add("NGO scene management must be enabled for shared Lobby/Battle scene transitions.");
                 if (manager.NetworkConfig == null || manager.NetworkConfig.PlayerPrefab == null)
                     errors.Add("Main Menu NetworkConfig.PlayerPrefab is not assigned.");
                 else if (manager.NetworkConfig.PlayerPrefab.GetComponent<NetworkObject>() == null)
