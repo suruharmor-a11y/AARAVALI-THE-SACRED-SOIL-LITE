@@ -74,7 +74,7 @@ namespace Aaravali.Lite.UI
                     }
                 string zoneStatus = safeZone != null ? $" | SAFE ZONE: {safeZone.Radius.Value:0}m" : string.Empty;
                 Set(phaseLabel, PhaseText(match.Phase.Value) +
-                    $" | SITES: {securedSites}/3 | MISSION PTS: {missionPoints}" + captureStatus + zoneStatus);
+                    $" | SITES: {securedSites}/4 | MISSION PTS: {missionPoints}" + captureStatus + zoneStatus);
                 Set(aliveLabel, $"ALIVE: {match.AlivePlayers.Value}");
                 Set(countdownLabel, match.Phase.Value == MatchPhase.Starting
                     ? match.Countdown.Value.ToString() : match.Phase.Value == MatchPhase.Warmup
