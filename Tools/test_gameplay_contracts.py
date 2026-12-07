@@ -605,6 +605,15 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("currentLobby = null", cleanup)
         self.assertIn("isLobbyHost = false", cleanup)
 
+    def test_objective_capture_pauses_when_overlap_query_is_saturated(self):
+        code = source("Assets/Scripts/Gameplay/MissionObjectiveController.cs")
+        query = code.index("int count = Physics.OverlapSphereNonAlloc")
+        guard = code.index("if (count >= overlaps.Length)", query)
+        squad_scan = code.index("byte presentSquad = NeutralSquad", query)
+        self.assertLess(guard, squad_scan)
+        self.assertIn("capture paused for safety", code)
+        self.assertIn("private const int MaxOverlaps = 48", code)
+
     def test_weapon_loadout_sanitizes_null_entries_and_server_limits(self):
         code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
         self.assertIn("if (weaponLoadout[i] == null)", code)
