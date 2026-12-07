@@ -69,6 +69,8 @@ namespace Aaravali.Lite.Editor
                 warnings.Add("DedicatedServerBootstrap is missing; dedicated-server builds will not initialize Rocket Science hosting.");
             if (Object.FindFirstObjectByType<MatchmakerClient>() == null)
                 warnings.Add("MatchmakerClient is missing; the 60-player queue button cannot create tickets.");
+            if (Object.FindFirstObjectByType<MobilePerformanceBootstrap>() == null)
+                warnings.Add("MobilePerformanceBootstrap is missing; low-memory Android defaults will not be applied.");
 
             if (Object.FindFirstObjectByType<RoomRelayManager>() == null)
                 warnings.Add("RoomRelayManager is not present; online room buttons cannot work in this scene.");
