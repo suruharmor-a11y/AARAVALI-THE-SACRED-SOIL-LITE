@@ -15,15 +15,25 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         self.assertIn("6000.0.28f1", project_version)
         self.assertIn("targetPlatform: Android", workflow)
 
+    def test_ci_invokes_scene_generation_and_custom_android_build_method(self):
+        workflow = (ROOT / ".github/workflows/unity-android-build.yml").read_text(encoding="utf-8")
+        build = (ROOT / "Assets/Editor/AaravaliBuildAutomation.cs").read_text(encoding="utf-8")
+        setup = (ROOT / "Assets/Editor/AaravaliOneClickSetup.cs").read_text(encoding="utf-8")
+        self.assertIn("buildMethod: Aaravali.Lite.Editor.AaravaliBuildAutomation.BuildAndroidDevelopmentApk", workflow)
+        self.assertIn("GenerateAndSaveLiteScenesForBuild()", build)
+        self.assertIn("GenerateAndSaveLiteScenesForBuild()", setup)
+        self.assertIn("Assets/Generated/AaravaliPlayer.prefab", setup)
+
     def test_android_build_fails_closed_without_unity_license(self):
         workflow = (ROOT / ".github/workflows/unity-android-build.yml").read_text(encoding="utf-8")
         self.assertIn("secrets.UNITY_LICENSE", workflow)
         self.assertIn("UNITY_LICENSE repository secret is missing", workflow)
 
-    def test_android_build_uploads_only_a_real_build_artifact(self):
+    def test_android_build_verifies_and_uploads_only_the_exact_apk(self):
         workflow = (ROOT / ".github/workflows/unity-android-build.yml").read_text(encoding="utf-8")
-        self.assertIn("game-ci/unity-builder@v4", workflow)
+        self.assertIn("test -s build/Android/ARAVALI-The-Sacred-Soil-Lite.apk", workflow)
         self.assertIn("actions/upload-artifact@v4", workflow)
+        self.assertIn("path: build/Android/ARAVALI-The-Sacred-Soil-Lite.apk", workflow)
         self.assertIn("if-no-files-found: error", workflow)
         self.assertIn("retention-days: 14", workflow)
 
