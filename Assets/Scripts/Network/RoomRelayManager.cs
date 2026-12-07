@@ -36,6 +36,7 @@ namespace Aaravali.Lite.Network
         public Lobby CurrentLobby => currentLobby;
         public string CurrentLobbyCode => currentLobby != null ? currentLobby.LobbyCode : string.Empty;
         public bool IsBusy => operationInProgress;
+        public bool IsLobbyHost => isLobbyHost;
         public event Action<string> StatusChanged;
 
         public async Task<bool> CreateRoomAsync(string displayName)
@@ -78,7 +79,7 @@ namespace Aaravali.Lite.Network
                 isLobbyHost = true;
                 manager.OnClientDisconnectCallback += HandleNetworkDisconnect;
                 heartbeatRoutine = StartCoroutine(HeartbeatLoop());
-                TryLoadGameplayScene(manager);
+                TryLoadLobbyScene(manager);
                 StatusChanged?.Invoke("Room created. Share the lobby invite with friends.");
                 return true;
             }
@@ -129,10 +130,10 @@ namespace Aaravali.Lite.Network
             isLobbyHost = false;
         }
 
-        private static void TryLoadGameplayScene(NetworkManager manager)
+        private static void TryLoadLobbyScene(NetworkManager manager)
         {
-            const string gameplayScene = "03_BattleRoyale_Aravalli";
-            if (SceneManager.GetActiveScene().name == gameplayScene) return;
+            const string lobbyScene = "02_Lobby";
+            if (SceneManager.GetActiveScene().name == lobbyScene) return;
             if (manager == null || !manager.IsListening || manager.SceneManager == null)
             {
                 Debug.LogWarning("Aaravali: network scene management is not ready; load the gameplay scene manually.");
@@ -140,9 +141,9 @@ namespace Aaravali.Lite.Network
             }
 
             SceneEventProgressStatus status = manager.SceneManager.LoadScene(
-                gameplayScene, LoadSceneMode.Single);
+                lobbyScene, LoadSceneMode.Single);
             if (status != SceneEventProgressStatus.Started)
-                Debug.LogWarning($"Aaravali: gameplay scene load did not start: {status}");
+                Debug.LogWarning($"Aaravali: lobby scene load did not start: {status}");
         }
 
         public async Task<bool> QuickJoinAsync()
@@ -248,6 +249,36 @@ namespace Aaravali.Lite.Network
                 return false;
             }
             finally { operationInProgress = false; }
+        }
+
+
+        public async Task<bool> StartBattleFromLobbyAsync()
+        {
+            if (!isLobbyHost || currentLobby == null)
+            {
+                StatusChanged?.Invoke("Only the room host can start this Relay match.");
+                return false;
+            }
+
+            NetworkManager manager = NetworkManager.Singleton;
+            if (manager == null || !manager.IsListening || !manager.IsHost || manager.SceneManager == null)
+            {
+                StatusChanged?.Invoke("Network host or scene management is not ready.");
+                return false;
+            }
+
+            await SetMatchStartedAsync(true);
+            SceneEventProgressStatus status = manager.SceneManager.LoadScene(
+                "03_BattleRoyale_Aravalli", LoadSceneMode.Single);
+            if (status != SceneEventProgressStatus.Started)
+            {
+                await SetMatchStartedAsync(false);
+                StatusChanged?.Invoke($"Battle scene load did not start: {status}");
+                return false;
+            }
+
+            StatusChanged?.Invoke("Starting the Aravalli battle...");
+            return true;
         }
 
         public async Task SetMatchStartedAsync(bool started)
