@@ -270,6 +270,7 @@ namespace Aaravali.Lite.Gameplay
             if (!IsServer || !IsSpawned || index < 0 || index >= weaponLoadout.Length) return;
             ArenaTdmMatchController tdm = FindFirstObjectByType<ArenaTdmMatchController>();
             if (tdm == null || tdm.WarmupSeconds.Value <= 0 || IsReloading.Value) return;
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "07_Arena_Chittorgarh" && index < 2) return;
             SaveSelectedWeaponAmmo();
             EquippedWeaponIndex.Value = index;
             LoadSelectedWeaponAmmo();
