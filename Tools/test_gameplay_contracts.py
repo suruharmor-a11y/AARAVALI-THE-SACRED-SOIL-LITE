@@ -629,7 +629,7 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn('!string.Equals(claims.iss, PlayerAuthIssuer, StringComparison.Ordinal)', server)
         self.assertIn('!string.Equals(claims.sub, playerId, StringComparison.Ordinal)', server)
         self.assertIn("claims.exp <= 0", server)
-        self.assertIn("Missing issuer/subject claims fail closed", server)
+        self.assertIn("issuer/subject claims fail closed instead of silently skipping checks", server)
         self.assertIn("AuthenticationService.Instance.AccessToken", client)
         self.assertIn("AuthenticationService.Instance.PlayerId", client)
         self.assertIn("NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(", client)
