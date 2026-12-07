@@ -218,9 +218,9 @@ namespace Aaravali.Lite.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SwitchWeaponRequestRpc()
         {
-            if (!IsServer || !IsSpawned || IsReloading.Value || weaponLoadout == null || weaponLoadout.Length < 2 ||
-                Time.time < nextWeaponSwitchTime)
-                return;
+            if (!IsServer || !IsSpawned || Time.time < nextWeaponSwitchTime) return;
+            nextWeaponSwitchTime = Time.time + 0.25f;
+            if (IsReloading.Value || weaponLoadout == null || weaponLoadout.Length < 2) return;
             CharacterController playerController = GetComponent<CharacterController>();
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
             if (health == null || health.IsEliminated.Value || playerController == null || !playerController.enabled) return;
