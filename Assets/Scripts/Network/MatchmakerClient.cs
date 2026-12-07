@@ -9,6 +9,7 @@ using Unity.Services.Authentication;
 using Unity.Services.Matchmaker;
 using Unity.Services.Matchmaker.Models;
 using UnityEngine;
+using Aaravali.Lite.Gameplay;
 
 namespace Aaravali.Lite.Network
 {
@@ -20,6 +21,8 @@ namespace Aaravali.Lite.Network
         {
             public string playerId;
             public string accessToken;
+            public string gameMode;
+            public string queueName;
         }
         public const string QueueName = "AARAVALI_BR_60";
         private static readonly TimeSpan MaximumSearchDuration = TimeSpan.FromMinutes(2);
@@ -60,12 +63,15 @@ namespace Aaravali.Lite.Network
                 else if (manager.IsListening)
                     manager.Shutdown();
 
-                StatusChanged?.Invoke("SEARCHING FOR A 60-PLAYER MATCH...");
+                string queueName = GameModeRules.MatchmakerQueueName(GameModeRules.SelectedMode);
+                if (string.IsNullOrWhiteSpace(queueName))
+                    throw new InvalidOperationException("Custom 1v1, Custom 2v2 and TDM are private-room modes. Use Relay or Direct IP from the Lobby.");
+                StatusChanged?.Invoke("SEARCHING FOR " + GameModeRules.DisplayName(GameModeRules.SelectedMode) + " MATCH...");
                 var players = new List<Player>
                 {
                     new Player(AuthenticationService.Instance.PlayerId)
                 };
-                var options = new CreateTicketOptions(QueueName, new Dictionary<string, object>());
+                var options = new CreateTicketOptions(queueName, new Dictionary<string, object>());
                 TicketResponse ticket = await MatchmakerService.Instance.CreateTicketAsync(players, options);
                 currentTicketId = ticket.Id;
                 var searchTimer = System.Diagnostics.Stopwatch.StartNew();
@@ -106,7 +112,9 @@ namespace Aaravali.Lite.Network
                                 JsonUtility.ToJson(new ConnectionAuthPayload
                                 {
                                     playerId = playerId,
-                                    accessToken = playerAccessToken
+                                    accessToken = playerAccessToken,
+                                    gameMode = GameModeRules.SelectedMode.ToString(),
+                                    queueName = queueName
                                 }));
                             var connection = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                             Action<ulong> onConnected = clientId =>
