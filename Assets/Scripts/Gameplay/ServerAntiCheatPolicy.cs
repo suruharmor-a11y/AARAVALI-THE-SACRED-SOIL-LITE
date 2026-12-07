@@ -14,9 +14,8 @@ namespace Aaravali.Lite.Gameplay
                 return false;
             float budget = Mathf.Max(0f, maxSpeed) * Mathf.Clamp(deltaSeconds, 0f, 0.25f) +
                            Mathf.Clamp(tolerance, 0f, 5f);
-            Vector3 planar = current - previous;
-            planar.y = 0f;
-            return planar.sqrMagnitude <= budget * budget;
+            Vector3 displacement = current - previous;
+            return displacement.sqrMagnitude <= budget * budget;
         }
 
         public static bool IsPickupInRange(Vector3 player, Vector3 pickup, float range = 4f)
