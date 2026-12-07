@@ -460,6 +460,11 @@ class GameplayContractTests(unittest.TestCase):
         self.assertIn("transport.UseEncryption = true", client)
         self.assertIn("refusing plaintext UDP", client)
 
+    def test_weapon_cooldown_array_is_initialized_without_undefined_reset(self):
+        code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
+        self.assertIn("nextAllowedShotByWeapon = new float[weaponLoadout.Length]", code)
+        self.assertNotIn("nextAllowedShot = 0f", code)
+
     def test_weapon_swap_does_not_reset_individual_weapon_fire_cooldowns(self):
         code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
         self.assertIn("nextAllowedShotByWeapon", code)
