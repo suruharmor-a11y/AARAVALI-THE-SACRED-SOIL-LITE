@@ -31,7 +31,7 @@ namespace Aaravali.Lite.Gameplay
         {
             if (!IsServer) return;
             amount = Mathf.Clamp(amount, 1, 500);
-            pickupRange = Mathf.Clamp(pickupRange, 0.5f, 8f);
+            pickupRange = Mathf.Clamp(pickupRange, 0.5f, 4f);
             if ((byte)pickupType > (byte)LootPickupType.Health)
             {
                 Debug.LogWarning($"[Loot] Invalid pickup type on {name}; falling back to ammunition.");
@@ -61,7 +61,7 @@ namespace Aaravali.Lite.Gameplay
 
             NetworkObject player = client.PlayerObject;
             if (player == null || !player.IsSpawned ||
-                Vector3.Distance(player.transform.position, transform.position) > pickupRange)
+                !ServerAntiCheatPolicy.IsPickupInRange(player.transform.position, transform.position, pickupRange))
                 return;
 
             PlayerHealthArmorSystem playerHealth = player.GetComponent<PlayerHealthArmorSystem>();
