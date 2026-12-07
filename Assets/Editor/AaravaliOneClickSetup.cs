@@ -207,6 +207,8 @@ namespace Aaravali.Lite.Editor
             WorldLootPickup[] loot = Object.FindObjectsByType<WorldLootPickup>(FindObjectsSortMode.None);
             if (loot.Length < 36)
                 throw new System.InvalidOperationException("At least 36 scene-synchronized loot pickups are required.");
+            foreach (WorldLootPickup pickup in loot)
+                Require<NetworkObject>(pickup.gameObject, "loot pickup " + pickup.name);
 
             foreach (string landmark in new[]
             {
@@ -227,6 +229,24 @@ namespace Aaravali.Lite.Editor
             RequireSerializedReference(minimap, "playerMarker");
             RequireSceneObject<MobileHudLayoutManager>("mobile HUD layout");
             RequireSceneObject<MobilePerformanceBootstrap>("mobile performance bootstrap");
+            RequireSceneObject<MobileCombatInput>("mobile combat input");
+            RequireSceneObject<MobileLootPickupInput>("mobile loot input");
+            RequireSceneObject<MobileJumpInputRouter>("mobile jump input");
+            RequireSceneObject<MobileAimInput>("mobile aim input");
+            RequireSceneObject<MobileStanceInputRouter>("mobile stance input");
+            RequireSceneObject<MobileVehicleInput>("mobile vehicle input");
+            RequireSceneObject<MobileInteractInput>("mobile interact input");
+            RequireSceneObject<MobileFireButtonSettings>("mobile fire settings");
+            RequireSceneObject<AimSensitivityPanel>("aim sensitivity panel");
+            RequireSceneObject<AimSensitivitySettingsBridge>("aim sensitivity bridge");
+            RequireSceneObject<MobileVirtualJoystick>("mobile virtual joystick");
+            RequireSceneObject<MobileTouchLookArea>("mobile touch-look area");
+            if (Object.FindObjectsByType<MobileFireButtonInput>(FindObjectsSortMode.None).Length < 2)
+                throw new System.InvalidOperationException("Both left and right fire buttons must be wired.");
+            if (Object.FindObjectsByType<MobileVehicleHoldButton>(FindObjectsSortMode.None).Length < 4)
+                throw new System.InvalidOperationException("Vehicle throttle and steering hold buttons are incomplete.");
+            if (Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).Length < 15)
+                throw new System.InvalidOperationException("Generated gameplay HUD is missing required action buttons.");
         }
 
         private static T RequireSceneObject<T>(string description) where T : Component
