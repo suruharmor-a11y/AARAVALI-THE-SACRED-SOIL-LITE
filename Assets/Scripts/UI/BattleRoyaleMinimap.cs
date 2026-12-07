@@ -68,6 +68,9 @@ namespace Aaravali.Lite.UI
             mapCamera.cullingMask = ~(1 << 5); // Do not render Screen Space UI into its own texture.
             mapCamera.allowHDR = false;
             mapCamera.allowMSAA = false;
+            // The minimap only needs a fresh world image at refreshInterval (10 Hz by
+            // default). Disable automatic per-frame rendering and render on demand below.
+            mapCamera.enabled = false;
             mapCamera.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
 
             if (playerMarker != null)
@@ -94,6 +97,7 @@ namespace Aaravali.Lite.UI
                 ? localPlayer.transform.position
                 : new Vector3(600f, 0f, 600f);
             mapCamera.transform.position = new Vector3(focus.x, focus.y + cameraHeight, focus.z);
+            mapCamera.Render();
 
             if (localPlayer != null && localPlayer.IsSpawned && playerMarker != null)
                 playerMarker.localRotation = Quaternion.Euler(0f, 0f, -localPlayer.transform.eulerAngles.y);
