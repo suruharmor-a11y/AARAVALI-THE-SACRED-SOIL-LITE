@@ -221,6 +221,7 @@ namespace Aaravali.Lite.Editor
                     throw new System.InvalidOperationException("Mewar/Aravalli landmark is missing: " + landmark);
 
             BattleRoyaleHUD hud = RequireSceneObject<BattleRoyaleHUD>("Battle Royale HUD");
+            RequireSceneObject<VictoryScorecardUI>("Rakshak victory scorecard");
             foreach (string field in new[] { "phaseLabel", "aliveLabel", "countdownLabel", "winnerLabel",
                 "healthLabel", "armorLabel", "ammoLabel", "weaponLabel", "killsLabel", "squadLabel", "placementLabel" })
                 RequireSerializedReference(hud, field);
