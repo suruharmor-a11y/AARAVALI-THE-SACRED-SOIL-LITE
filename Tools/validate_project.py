@@ -66,6 +66,7 @@ required_scripts = [
     "Assets/Scripts/Gameplay/WorldLootPickup.cs",
     "Assets/Scripts/Gameplay/NetworkVehicleController.cs",
     "Assets/Scripts/Gameplay/NetworkDoorInteractable.cs",
+    "Assets/Scripts/Gameplay/MobilePerformanceBootstrap.cs",
     "Assets/Scripts/UI/BattleRoyaleHUD.cs",
     "Assets/Scripts/UI/BattleRoyaleMinimap.cs",
     "Assets/Scripts/UI/OnlineLobbyUI.cs",
@@ -86,6 +87,15 @@ required_scripts = [
 for relative in required_scripts:
     if not (ROOT / relative).is_file():
         errors.append(f"Missing required runtime source: {relative}")
+
+performance_path = ROOT / "Assets/Scripts/Gameplay/MobilePerformanceBootstrap.cs"
+if performance_path.is_file():
+    performance_source = performance_path.read_text(encoding="utf-8")
+    for contract in ["SystemInfo.systemMemorySize", "Application.targetFrameRate = 30",
+                     "Application.targetFrameRate = 45", "Application.targetFrameRate = 60",
+                     "Application.lowMemory", "QualitySettings.shadowDistance"]:
+        if contract not in performance_source:
+            errors.append(f"Mobile performance profile contract missing: {contract}")
 
 aim_settings_path = ROOT / "Assets/Scripts/Gameplay/AimSensitivitySettings.cs"
 if aim_settings_path.is_file():
