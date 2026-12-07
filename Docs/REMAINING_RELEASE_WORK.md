@@ -3,13 +3,13 @@
 These are real release gates, not paperwork. A GitHub source-validation pass does not satisfy them.
 
 ## Gate 1 — Restore the actual Unity project source
-1. Keep the runtime/editor C# source, package manifest, scenes and all generated `.meta` files in source control. The current branch has the generator source, but generated prefabs/materials/terrain assets are not yet committed; run the new one-click setup in Unity and commit the generated assets and saved scenes.
+1. Keep runtime/editor C# source, package manifest, scenes and generated `.meta` files in source control. Generated prefabs/materials/terrain assets are intentionally produced by the Editor setup/build method rather than committed as binary scene output. The Android CI build now invokes the non-interactive generator and fails closed if the generated player prefab or required gameplay components are missing. Review the generated output in Unity and commit approved generated assets/scenes if the team chooses to version them.
 2. Confirm the source archive and repository tree contain the same project revision.
 3. Keep secrets, service keys, signing keys, and local credentials out of Git.
 
 ## Gate 2 — Unity Editor verification
 1. Open with Unity `6000.0.28f1`; resolve Package Manager dependencies.
-2. Run `Aaravali > ONE-CLICK: Generate And Save Lite Scenes`; inspect generated scenes, prefabs, serialized references, missing scripts, and Console errors.
+2. Run `Aaravali > ONE-CLICK: Generate And Save Lite Scenes`; the generator now creates a network bootstrap in the Battle Royale scene for dedicated servers that start there directly. A duplicate-root guard destroys duplicate scene bootstrap components before their NetworkManager can initialize when a menu-launched client/host loads the gameplay scene. Inspect generated scenes, prefabs, serialized references, missing scripts, and Console errors.
 3. Run EditMode/PlayMode tests and fix every compile/runtime error.
 4. Confirm Android platform modules and URP/mobile settings. Inspect the generated HUD's drag/scale/opacity and three preset slots, north-up minimap rendering and objective markers, the on-demand 10 Hz minimap camera, RAM-tier mobile quality defaults (2–3 GB: 30 FPS, 4 GB: 45 FPS, higher-memory: 60 FPS), all eight optic sensitivity levels, free-look sensitivity, gyro modes, tap/hold fire mode, stance/peek controls, network doors and vehicle enter/exit/drive components. Profile frame time, GPU/CPU load, thermals and memory on real 2–4 GB Android devices; source defaults are not performance proof.
 
@@ -45,3 +45,11 @@ Never report any of these gates as complete without the corresponding artifact o
 - Run live allocation tests proving the server receives the Matchmaker payload, verifies the Unity Authentication JWT via JWKS, and admits only listed Player IDs. Test invalid signature, expired token, wrong issuer, unlisted Player ID, duplicate connection and reconnect behavior.
 - Verify malformed RPCs, movement/vehicle limits, fire/reload cadence, duplicate pickups, line-of-sight and eliminated-player restrictions in server/client test sessions.
 - No XP or persistent progression exists yet; do not award local/client-supplied progression until a server-owned persistent reward ledger is implemented.
+
+
+## Latest source-side release hardening (2026-12-07)
+
+- Android CI now calls `AaravaliBuildAutomation.BuildAndroidDevelopmentApk`, which generates/saves scenes before packaging and checks for the exact non-empty APK output.
+- Generated Battle Royale scene preflight checks NetworkManager/UnityTransport, player prefab components, match/spawn/zone objects, three mission objectives, four wildlife agents, network vehicles/doors and HUD/minimap/mobile performance components. Replicated props are checked for NetworkObject/NetworkTransform (and NetworkRigidbody on vehicles).
+- The Battle Royale scene receives its own bootstrap for dedicated-server direct startup; duplicate roots disable sibling behaviours before destruction and use early execution order.
+- These are source and automation changes. They have not yet been validated by a Unity Editor compile, APK run, dedicated server deployment or physical-device test.
