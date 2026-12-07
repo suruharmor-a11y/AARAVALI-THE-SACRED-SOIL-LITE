@@ -12,12 +12,12 @@ namespace Aaravali.Lite.Network
 
         public void RegisterKill()
         {
-            if (IsServer) Kills.Value = Mathf.Max(0, Kills.Value + 1);
+            if (IsServer) Kills.Value = Mathf.Clamp(Kills.Value + 1, 0, SquadAssignmentSystem.MaximumPlayers - 1);
         }
 
         public void SetPlacement(int placement)
         {
-            if (IsServer) Placement.Value = Mathf.Max(0, placement);
+            if (IsServer) Placement.Value = Mathf.Clamp(placement, 0, SquadAssignmentSystem.MaximumPlayers);
         }
 
         public void SetAlive(bool alive)
@@ -27,7 +27,7 @@ namespace Aaravali.Lite.Network
 
         public void SetTeam(int teamId)
         {
-            if (IsServer) TeamId.Value = Mathf.Max(0, teamId);
+            if (IsServer) TeamId.Value = Mathf.Clamp(teamId, 0, SquadAssignmentSystem.SquadCount);
         }
     }
 }
