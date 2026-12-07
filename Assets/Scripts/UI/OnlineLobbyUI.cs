@@ -12,6 +12,8 @@ namespace Aaravali.Lite.UI
         [Header("Fields")]
         [SerializeField] private TMP_InputField displayNameInput;
         [SerializeField] private TMP_InputField lobbyCodeInput;
+        [SerializeField] private TMP_InputField directIpAddressInput;
+        [SerializeField] private TMP_InputField directIpPortInput;
         [SerializeField] private TMP_Text statusLabel;
 
         [Header("Buttons")]
@@ -21,10 +23,13 @@ namespace Aaravali.Lite.UI
         [SerializeField] private Button leaveButton;
         [SerializeField] private Button matchmakeButton;
         [SerializeField] private Button cancelMatchmakingButton;
+        [SerializeField] private Button directIpHostButton;
+        [SerializeField] private Button directIpJoinButton;
 
         private RoomRelayManager relay;
         private MatchmakerClient matchmaker;
         private UnityServicesBootstrap services;
+        private DirectIpConnectionManager directIp;
         private bool listenersBound;
         private bool busy;
 
@@ -33,9 +38,11 @@ namespace Aaravali.Lite.UI
             relay = FindFirstObjectByType<RoomRelayManager>();
             matchmaker = FindFirstObjectByType<MatchmakerClient>();
             services = FindFirstObjectByType<UnityServicesBootstrap>();
+            directIp = FindFirstObjectByType<DirectIpConnectionManager>();
             if (relay != null) relay.StatusChanged += HandleStatusChanged;
             if (matchmaker != null) matchmaker.StatusChanged += HandleMatchmakerStatusChanged;
             if (services != null) services.ReadyChanged += HandleServicesReady;
+            if (directIp != null) directIp.StatusChanged += HandleStatusChanged;
             BindButtons();
             UpdateButtons();
             SetStatus(services != null && services.IsReady
@@ -47,6 +54,7 @@ namespace Aaravali.Lite.UI
             if (relay != null) relay.StatusChanged -= HandleStatusChanged;
             if (matchmaker != null) matchmaker.StatusChanged -= HandleMatchmakerStatusChanged;
             if (services != null) services.ReadyChanged -= HandleServicesReady;
+            if (directIp != null) directIp.StatusChanged -= HandleStatusChanged;
             if (listenersBound)
             {
                 if (createButton != null) createButton.onClick.RemoveListener(CreateRoomClicked);
@@ -55,6 +63,8 @@ namespace Aaravali.Lite.UI
                 if (leaveButton != null) leaveButton.onClick.RemoveListener(LeaveRoomClicked);
                 if (matchmakeButton != null) matchmakeButton.onClick.RemoveListener(MatchmakeClicked);
                 if (cancelMatchmakingButton != null) cancelMatchmakingButton.onClick.RemoveListener(CancelMatchmakingClicked);
+                if (directIpHostButton != null) directIpHostButton.onClick.RemoveListener(DirectIpHostClicked);
+                if (directIpJoinButton != null) directIpJoinButton.onClick.RemoveListener(DirectIpJoinClicked);
             }
         }
 
@@ -67,6 +77,8 @@ namespace Aaravali.Lite.UI
             if (leaveButton != null) leaveButton.onClick.AddListener(LeaveRoomClicked);
             if (matchmakeButton != null) matchmakeButton.onClick.AddListener(MatchmakeClicked);
             if (cancelMatchmakingButton != null) cancelMatchmakingButton.onClick.AddListener(CancelMatchmakingClicked);
+            if (directIpHostButton != null) directIpHostButton.onClick.AddListener(DirectIpHostClicked);
+            if (directIpJoinButton != null) directIpJoinButton.onClick.AddListener(DirectIpJoinClicked);
             listenersBound = true;
         }
 
@@ -79,6 +91,20 @@ namespace Aaravali.Lite.UI
             relay.JoinByCodeAsync(lobbyCodeInput != null ? lobbyCodeInput.text : string.Empty), false);
 
         public void LeaveRoomClicked() => RunOperation(() => LeaveAndClearAsync(), false);
+
+        public void DirectIpHostClicked()
+        {
+            if (busy || directIp == null) { SetStatus("DIRECT-IP SERVICE IS NOT AVAILABLE."); return; }
+            directIp.StartHost(directIpPortInput != null ? directIpPortInput.text : string.Empty);
+        }
+
+        public void DirectIpJoinClicked()
+        {
+            if (busy || directIp == null) { SetStatus("DIRECT-IP SERVICE IS NOT AVAILABLE."); return; }
+            directIp.StartClient(
+                directIpAddressInput != null ? directIpAddressInput.text : string.Empty,
+                directIpPortInput != null ? directIpPortInput.text : string.Empty);
+        }
 
         public void MatchmakeClicked()
         {
@@ -156,6 +182,10 @@ namespace Aaravali.Lite.UI
                 matchmaker != null && !matchmaker.IsSearching;
             if (cancelMatchmakingButton != null) cancelMatchmakingButton.interactable =
                 matchmaker != null && matchmaker.IsSearching;
+            if (directIpHostButton != null) directIpHostButton.interactable = directIp != null && !busy &&
+                (Unity.Netcode.NetworkManager.Singleton == null || !Unity.Netcode.NetworkManager.Singleton.IsListening);
+            if (directIpJoinButton != null) directIpJoinButton.interactable = directIp != null && !busy &&
+                (Unity.Netcode.NetworkManager.Singleton == null || !Unity.Netcode.NetworkManager.Singleton.IsListening);
         }
 
         private void SetStatus(string value)
