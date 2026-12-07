@@ -22,6 +22,17 @@ class PlayableLoopTests(unittest.TestCase):
         self.assertIn("MatchPhase.Warmup",match)
         self.assertIn("WarmupCountdown",match)
         self.assertIn("Warmup consumes ammunition",combat)
+    def test_matchmaker_uses_mode_specific_queues_and_server_validates_authenticated_mode(self):
+        rules=read("Assets/Scripts/Gameplay/GameModeRules.cs")
+        client=read("Assets/Scripts/Network/MatchmakerClient.cs")
+        server=read("Assets/Scripts/Network/DedicatedServerBootstrap.cs")
+        self.assertIn("AARAVALI_BR_SOLO_60", rules)
+        self.assertIn("AARAVALI_BR_DUO_60", rules)
+        self.assertIn("gameMode = GameModeRules.SelectedMode.ToString()", client)
+        self.assertIn("MatchStateManager match = FindFirstObjectByType<MatchStateManager>()", server)
+        self.assertIn("serverMatchModeSet", server)
+        self.assertIn("All players in this allocation must use the same game mode.", server)
+
     def test_modes_allocate_solo_duo_squad_custom_and_tdm(self):
         rules=read("Assets/Scripts/Gameplay/GameModeRules.cs")
         squad=read("Assets/Scripts/Network/SquadAssignmentSystem.cs")
@@ -43,6 +54,15 @@ class PlayableLoopTests(unittest.TestCase):
         for name in ["04_Arena_Kumbhalgarh","05_Arena_Jaisamand","06_Arena_Forest","07_Arena_Chittorgarh"]:
             self.assertIn(name,builder)
         self.assertIn("BuildArenaScenesForAutomation",setup)
+    def test_main_menu_exposes_dedicated_solo_duo_squad_queue_choices(self):
+        menu=read("Assets/Editor/AaravaliMenuBuilder.cs")
+        online=read("Assets/Scripts/UI/OnlineLobbyUI.cs")
+        self.assertIn("Mode_Solo", menu)
+        self.assertIn("Mode_Duo", menu)
+        self.assertIn("Mode_Squad", menu)
+        self.assertIn("controller.SelectGameMode", menu)
+        self.assertIn("SelectGameMode(int value)", online)
+
     def test_lobby_buttons_have_persistent_mode_arena_outfit_language_and_invite_wiring(self):
         builder=read("Assets/Editor/AaravaliLobbySceneBuilder.cs")
         controller=read("Assets/Scripts/UI/LobbySceneUI.cs")
