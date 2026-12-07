@@ -114,8 +114,8 @@ namespace Aaravali.Lite.Editor
 
             MissionObjectiveController[] objectives =
                 Object.FindObjectsByType<MissionObjectiveController>(FindObjectsSortMode.None);
-            if (objectives.Length < 3)
-                warnings.Add("Three Jal/Zameen/Jungle MissionObjectiveController sites are missing; regenerate the greybox world.");
+            if (objectives.Length < 4)
+                warnings.Add("Four Jal/Zameen/Jungle/Wildlife MissionObjectiveController sites are missing; regenerate the greybox world.");
             foreach (MissionObjectiveController objective in objectives)
                 if (objective.GetComponent<NetworkObject>() == null)
                     errors.Add("Mission objective " + objective.name + " requires a NetworkObject.");
