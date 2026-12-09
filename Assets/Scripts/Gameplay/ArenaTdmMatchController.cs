@@ -37,7 +37,7 @@ namespace Aaravali.Lite.Gameplay
             if (IsSpawned) PostMatchSceneRequestRpc(sceneName);
         }
 
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        [Rpc(SendTo.Server, RequireOwnership = false)]
         private void PostMatchSceneRequestRpc(string sceneName)
         {
             if (!IsServer || WinningTeam.Value == byte.MaxValue || NetworkManager.Singleton == null ||
