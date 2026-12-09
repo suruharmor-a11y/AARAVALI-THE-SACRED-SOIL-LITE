@@ -163,9 +163,9 @@ namespace Aaravali.Lite.Network
                     Count = 25,
                     Filters = new List<QueryFilter>
                     {
-                        new QueryFilter(QueryFilter.FieldOptions.AvailableSlots, QueryFilter.OpOptions.GT, "0"),
-                        new QueryFilter(QueryFilter.FieldOptions.S1, QueryFilter.OpOptions.EQ, GameModeValue),
-                        new QueryFilter(QueryFilter.FieldOptions.S2, QueryFilter.OpOptions.EQ, "false")
+                        new QueryFilter(QueryFilter.FieldOptions.AvailableSlots, "0", QueryFilter.OpOptions.GT),
+                        new QueryFilter(QueryFilter.FieldOptions.S1, GameModeValue, QueryFilter.OpOptions.EQ),
+                        new QueryFilter(QueryFilter.FieldOptions.S2, "false", QueryFilter.OpOptions.EQ)
                     }
                 });
 
