@@ -25,7 +25,14 @@ namespace Aaravali.Lite.Editor
             // The Lobby intentionally relies on the persistent NetworkManager from the
             // Main Menu at runtime. It must not be reported as broken when opened alone
             // in the Editor, where that persistent runtime root does not exist.
-            if (sceneName.StartsWith("04_Arena_") || sceneName.StartsWith("05_Arena_") || sceneName.StartsWith("06_Arena_") || sceneName.StartsWith("07_Arena_"))\n            {\n                ValidateArenaScene(errors, warnings);\n                ShowValidationReport(sceneName, errors, warnings);\n                return;\n            }\n\n            if (sceneName == "02_Lobby")
+            if (sceneName.StartsWith("04_Arena_") || sceneName.StartsWith("05_Arena_") || sceneName.StartsWith("06_Arena_") || sceneName.StartsWith("07_Arena_"))
+            {
+                ValidateArenaScene(errors, warnings);
+                ShowValidationReport(sceneName, errors, warnings);
+                return;
+            }
+
+            if (sceneName == "02_Lobby")
             {
                 ValidateLobbyScene(errors, warnings);
                 ShowValidationReport(sceneName, errors, warnings);
@@ -222,8 +229,34 @@ namespace Aaravali.Lite.Editor
                 errors.Add("Main Menu is missing one or more Relay/direct-IP buttons.");
         }
 
-        private static void ValidateArenaScene(List<string> errors, List<string> warnings)\n        {\n            NetworkManager manager = Object.FindFirstObjectByType<NetworkManager>();\n            if (manager == null || manager.NetworkConfig == null || manager.NetworkConfig.PlayerPrefab == null) errors.Add("Arena NetworkManager/player prefab is missing.");\n            ArenaTdmMatchController tdm = Object.FindFirstObjectByType<ArenaTdmMatchController>();\n            if (tdm == null || tdm.GetComponent<NetworkObject>() == null) errors.Add("Arena TDM controller requires a scene NetworkObject.");\n            if (Object.FindFirstObjectByType<ArenaTdmHUD>() == null) errors.Add("Arena TDM score/loadout HUD is missing.");
-            if (Object.FindFirstObjectByType<VictoryScorecardUI>() == null) errors.Add("Arena Rakshak victory scorecard is missing.");\n            BattleRoyaleSpawnManager spawn = Object.FindFirstObjectByType<BattleRoyaleSpawnManager>();\n            if (spawn == null || spawn.GetComponent<NetworkObject>() == null) errors.Add("Arena spawn manager requires a scene NetworkObject.");\n            else { SerializedProperty points = new SerializedObject(spawn).FindProperty("spawnPoints"); if (points == null || points.arraySize != 8) errors.Add("TDM arena must have exactly eight team spawn points."); }\n        }\n\n        private static void ValidateLobbyScene(List<string> errors, List<string> warnings)
+        private static void ValidateArenaScene(List<string> errors, List<string> warnings)
+        {
+            NetworkManager manager = Object.FindFirstObjectByType<NetworkManager>();
+            if (manager == null || manager.NetworkConfig == null || manager.NetworkConfig.PlayerPrefab == null)
+                errors.Add("Arena NetworkManager/player prefab is missing.");
+
+            ArenaTdmMatchController tdm = Object.FindFirstObjectByType<ArenaTdmMatchController>();
+            if (tdm == null || tdm.GetComponent<NetworkObject>() == null)
+                errors.Add("Arena TDM controller requires a scene NetworkObject.");
+
+            if (Object.FindFirstObjectByType<ArenaTdmHUD>() == null)
+                errors.Add("Arena TDM score/loadout HUD is missing.");
+
+            if (Object.FindFirstObjectByType<VictoryScorecardUI>() == null)
+                errors.Add("Arena Rakshak victory scorecard is missing.");
+
+            BattleRoyaleSpawnManager spawn = Object.FindFirstObjectByType<BattleRoyaleSpawnManager>();
+            if (spawn == null || spawn.GetComponent<NetworkObject>() == null)
+                errors.Add("Arena spawn manager requires a scene NetworkObject.");
+            else
+            {
+                SerializedProperty points = new SerializedObject(spawn).FindProperty("spawnPoints");
+                if (points == null || points.arraySize != 8)
+                    errors.Add("TDM arena must have exactly eight team spawn points.");
+            }
+        }
+
+        private static void ValidateLobbyScene(List<string> errors, List<string> warnings)
         {
             if (Object.FindFirstObjectByType<Canvas>() == null)
                 errors.Add("Lobby Canvas is missing.");
