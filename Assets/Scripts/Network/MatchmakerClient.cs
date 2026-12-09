@@ -72,7 +72,7 @@ namespace Aaravali.Lite.Network
                     new Player(AuthenticationService.Instance.PlayerId)
                 };
                 var options = new CreateTicketOptions(queueName, new Dictionary<string, object>());
-                TicketResponse ticket = await MatchmakerService.Instance.CreateTicketAsync(players, options);
+                var ticket = await MatchmakerService.Instance.CreateTicketAsync(players, options);
                 currentTicketId = ticket.Id;
                 var searchTimer = System.Diagnostics.Stopwatch.StartNew();
 
