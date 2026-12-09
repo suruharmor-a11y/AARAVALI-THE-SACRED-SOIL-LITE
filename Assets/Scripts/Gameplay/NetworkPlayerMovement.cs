@@ -75,7 +75,7 @@ namespace Aaravali.Lite.Gameplay
             SubmitStanceRpc(run, isCrouched, isProne, (sbyte)Mathf.Clamp(peek, -1, 1));
         }
 
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        [Rpc(SendTo.Server)]
         private void SubmitStanceRpc(bool run, bool isCrouched, bool isProne, sbyte peek)
         {
             if (!IsServer || !IsSpawned || Time.time - lastStanceReceivedAt < StanceRpcInterval) return;
@@ -118,7 +118,7 @@ namespace Aaravali.Lite.Gameplay
             SubmitInputRpc(Vector2.ClampMagnitude(move, 1f), yaw, jump);
         }
 
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        [Rpc(SendTo.Server)]
         private void SubmitInputRpc(Vector2 move, float yaw, bool jump)
         {
             if (!IsServer || !IsSpawned || Time.time - lastInputRpcAt < InputRpcInterval) return;
