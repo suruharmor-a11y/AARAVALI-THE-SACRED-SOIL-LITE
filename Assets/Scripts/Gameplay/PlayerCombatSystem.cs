@@ -131,7 +131,7 @@ namespace Aaravali.Lite.Gameplay
             SelectWeaponRequestRpc(index);
         }
 
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        [Rpc(SendTo.Server)]
         private void FireRequestRpc(Vector3 requestedDirection)
         {
             if (!IsServer || !IsSpawned || ServerClock < nextFireRpcAt) return;
@@ -247,7 +247,7 @@ namespace Aaravali.Lite.Gameplay
             return found;
         }
 
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        [Rpc(SendTo.Server)]
         private void ReloadRequestRpc()
         {
             if (!IsServer || !IsSpawned || ServerClock < nextReloadRequestTime) return;
@@ -264,7 +264,7 @@ namespace Aaravali.Lite.Gameplay
             reloadCompletesAt = (float)(ServerClock + Mathf.Max(0.1f, settings.reloadDuration));
         }
 
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        [Rpc(SendTo.Server)]
         private void SelectWeaponRequestRpc(int index)
         {
             if (!IsServer || !IsSpawned || index < 0 || index >= weaponLoadout.Length) return;
@@ -276,7 +276,7 @@ namespace Aaravali.Lite.Gameplay
             LoadSelectedWeaponAmmo();
         }
 
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        [Rpc(SendTo.Server)]
         private void SwitchWeaponRequestRpc()
         {
             if (!IsServer || !IsSpawned || ServerClock < nextWeaponSwitchTime) return;
