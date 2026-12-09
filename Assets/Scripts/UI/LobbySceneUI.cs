@@ -67,9 +67,13 @@ namespace Aaravali.Lite.UI
             if (leaveButton != null) leaveButton.interactable = connected && !busy;
             if (statusLabel != null && !connected && !busy) statusLabel.text = "Not connected. Join with room code from Main Menu or Direct IP below.";
             else if (statusLabel != null && connected && !busy)
-                int capacity = relay != null && relay.CurrentLobby != null ? Mathf.Min(16, GameModeRules.MaximumPlayers(GameModeRules.SelectedMode)) : GameModeRules.MaximumPlayers(GameModeRules.SelectedMode);
+            {
+                int capacity = relay != null && relay.CurrentLobby != null
+                    ? Mathf.Min(16, GameModeRules.MaximumPlayers(GameModeRules.SelectedMode))
+                    : GameModeRules.MaximumPlayers(GameModeRules.SelectedMode);
                 statusLabel.text = (host ? "HOST READY" : "CONNECTED") + " • PLAYERS " + manager.ConnectedClientsIds.Count +
                     "/" + capacity + (host ? " • You can start the match." : " • Waiting for host.");
+            }
         }
 
         public void SelectMode(int value)
