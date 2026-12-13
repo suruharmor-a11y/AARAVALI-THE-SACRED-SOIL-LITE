@@ -144,14 +144,33 @@ namespace Aaravali.Lite.Editor
             rect.anchoredPosition = position;
 
             TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
-            TMP_Settings.LoadDefaultSettings();
             text.text = value;
-            text.font = TMP_Settings.defaultFontAsset;
+            text.font = ResolveDefaultFontAsset();
             text.fontSize = fontSize;
             text.color = color;
             text.alignment = TextAlignmentOptions.Center;
             text.enableWordWrapping = true;
             return text;
+        }
+
+        private static TMP_FontAsset ResolveDefaultFontAsset()
+        {
+            // TMP Settings is optional; its defaultFontAsset getter throws if the
+            // settings resource is absent. Resolve a font asset directly instead.
+            string[] guids = AssetDatabase.FindAssets("LiberationSans SDF t:TMP_FontAsset");
+            if (guids.Length == 0)
+                guids = AssetDatabase.FindAssets("t:TMP_FontAsset");
+
+            foreach (string guid in guids)
+            {
+                string assetPath = AssetDatabase.GUIDToAssetPath(guid);
+                TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
+                if (font != null)
+                    return font;
+            }
+
+            throw new System.InvalidOperationException(
+                "ARAVALI Main Menu cannot find a TextMeshPro font asset. In Unity, open Window > TextMeshPro > Import TMP Essential Resources, wait for import to finish, then run ONE-CLICK again.");
         }
 
         private static TMP_InputField CreateInput(Transform parent, string name, string placeholder,
