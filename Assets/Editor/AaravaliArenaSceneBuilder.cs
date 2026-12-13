@@ -29,7 +29,7 @@ namespace Aaravali.Lite.Editor
   private static void BuildOne(int index)
   {
    Scene scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-   if(Object.FindFirstObjectByType<EventSystem>()==null){GameObject es=new GameObject("Arena_EventSystem",typeof(EventSystem),typeof(InputSystemUIInputModule));es.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();}
+   if(Object.FindFirstObjectByType<EventSystem>()==null){new GameObject("Arena_EventSystem",typeof(EventSystem));}
    GameObject root=new GameObject("AARAVALI_TDM_ARENA_"+index);
    Material floor=Material("ArenaFloor_"+index,new Color(.31f,.29f,.24f));
    Material wall=Material("ArenaStone_"+index,new Color(.48f,.4f,.3f));
