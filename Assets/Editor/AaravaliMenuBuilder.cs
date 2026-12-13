@@ -7,6 +7,7 @@ using Aaravali.Lite.Gameplay;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -207,8 +208,23 @@ namespace Aaravali.Lite.Editor
                     return font;
             }
 
+            const string essentialsPackage = "Packages/com.unity.ugui/Package Resources/TMP Essential Resources.unitypackage";
+            if (System.IO.File.Exists(essentialsPackage))
+            {
+                AssetDatabase.ImportPackage(essentialsPackage, false);
+                AssetDatabase.Refresh();
+                string[] importedGuids = AssetDatabase.FindAssets("t:TMP_FontAsset");
+                foreach (string guid in importedGuids)
+                {
+                    string assetPath = AssetDatabase.GUIDToAssetPath(guid);
+                    TMP_FontAsset importedFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
+                    if (importedFont != null)
+                        return importedFont;
+                }
+            }
+
             throw new System.InvalidOperationException(
-                "ARAVALI Main Menu cannot find a TextMeshPro font asset. In Unity, open Window > TextMeshPro > Import TMP Essential Resources, wait for import to finish, then run ONE-CLICK again.");
+                "TextMeshPro Essential Resources are not available yet. Unity has attempted the package import if it was present. Wait for import to finish, then run ONE-CLICK again. If it still fails, use Window > TextMeshPro > Import TMP Essential Resources.");
         }
 
         private static TMP_InputField CreateInput(Transform parent, string name, string placeholder,
