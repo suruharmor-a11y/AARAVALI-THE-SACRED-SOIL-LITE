@@ -7,6 +7,7 @@ using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -236,7 +237,47 @@ namespace Aaravali.Lite.Editor
             GameObject eventObject = new GameObject("Aaravali_Gameplay_EventSystem",
                 typeof(EventSystem), typeof(InputSystemUIInputModule));
             Undo.RegisterCreatedObjectUndo(eventObject, "Create Aaravali gameplay EventSystem");
-            eventObject.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
+            InputSystemUIInputModule input = eventObject.GetComponent<InputSystemUIInputModule>();
+            InputActionAsset actions = LoadOrCreateUIActions();
+            input.actionsAsset = actions;
+            input.point = InputActionReference.Create(actions.FindAction("UI/Point"));
+            input.leftClick = InputActionReference.Create(actions.FindAction("UI/Click"));
+            input.move = InputActionReference.Create(actions.FindAction("UI/Navigate"));
+            input.submit = InputActionReference.Create(actions.FindAction("UI/Submit"));
+            input.cancel = InputActionReference.Create(actions.FindAction("UI/Cancel"));
+        }
+
+        private static InputActionAsset LoadOrCreateUIActions()
+        {
+            const string assetPath = "Assets/Generated/AaravaliUIInputActions.asset";
+            InputActionAsset existing = AssetDatabase.LoadAssetAtPath<InputActionAsset>(assetPath);
+            if (existing != null) return existing;
+
+            if (!AssetDatabase.IsValidFolder("Assets/Generated"))
+                AssetDatabase.CreateFolder("Assets", "Generated");
+
+            InputActionAsset asset = ScriptableObject.CreateInstance<InputActionAsset>();
+            InputActionMap map = new InputActionMap("UI");
+
+            InputAction point = map.AddAction("Point", InputActionType.PassThrough, "<Pointer>/position");
+            point.AddBinding("<Touchscreen>/primaryTouch/position");
+            InputAction click = map.AddAction("Click", InputActionType.PassThrough, "<Pointer>/press");
+            click.AddBinding("<Touchscreen>/primaryTouch/press");
+            InputAction navigate = map.AddAction("Navigate", InputActionType.Value);
+            navigate.expectedControlType = "Vector2";
+            navigate.AddBinding("<Gamepad>/leftStick");
+            navigate.AddBinding("<Keyboard>/arrow");
+            InputAction submit = map.AddAction("Submit", InputActionType.Button);
+            submit.AddBinding("<Keyboard>/enter");
+            submit.AddBinding("<Gamepad>/buttonSouth");
+            InputAction cancel = map.AddAction("Cancel", InputActionType.Button);
+            cancel.AddBinding("<Keyboard>/escape");
+            cancel.AddBinding("<Gamepad>/buttonEast");
+
+            asset.AddActionMap(map);
+            AssetDatabase.CreateAsset(asset, assetPath);
+            AssetDatabase.SaveAssets();
+            return asset;
         }
 
         private static TMP_Text CreateText(Transform parent, string name, string value,
