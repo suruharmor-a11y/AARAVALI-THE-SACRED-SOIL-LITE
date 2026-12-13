@@ -34,10 +34,10 @@ namespace Aaravali.Lite.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(AndroidOutput));
             PlayerSettings.productName = "ARAVALI: THE SACRED SOIL - Lite";
             PlayerSettings.companyName = "ARAVALI";
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.aravali.thesacredsoil.lite");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.aravali.thesacredsoil.lite");
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             EditorUserBuildSettings.buildAppBundle = false;
 
             var options = new BuildPlayerOptions
@@ -69,7 +69,7 @@ namespace Aaravali.Lite.Editor
 
             Directory.CreateDirectory(Path.GetDirectoryName(ServerOutput));
             PlayerSettings.productName = "ARAVALI: THE SACRED SOIL - Lite Server";
-            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.IL2CPP);
             EditorUserBuildSettings.standaloneBuildSubtarget = StandaloneBuildSubtarget.Server;
 
             var options = new BuildPlayerOptions
