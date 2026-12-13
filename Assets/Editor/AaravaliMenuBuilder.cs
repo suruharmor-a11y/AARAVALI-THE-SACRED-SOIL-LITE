@@ -141,7 +141,8 @@ namespace Aaravali.Lite.Editor
             point.AddBinding("<Touchscreen>/primaryTouch/position");
             InputAction click = map.AddAction("Click", InputActionType.PassThrough, "<Pointer>/press");
             click.AddBinding("<Touchscreen>/primaryTouch/press");
-            InputAction navigate = map.AddAction("Navigate", InputActionType.Value, expectedControlType: "Vector2");
+            InputAction navigate = map.AddAction("Navigate", InputActionType.Value);
+            navigate.expectedControlType = "Vector2";
             navigate.AddBinding("<Gamepad>/leftStick");
             navigate.AddBinding("<Keyboard>/arrow");
             InputAction submit = map.AddAction("Submit", InputActionType.Button);
