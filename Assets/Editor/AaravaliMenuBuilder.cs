@@ -189,7 +189,7 @@ namespace Aaravali.Lite.Editor
             text.fontSize = fontSize;
             text.color = color;
             text.alignment = TextAlignmentOptions.Center;
-            text.enableWordWrapping = true;
+            text.textWrappingMode = TextWrappingModes.Normal;
             return text;
         }
 
