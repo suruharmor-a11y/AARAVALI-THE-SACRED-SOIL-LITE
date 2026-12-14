@@ -19,9 +19,9 @@ namespace Aaravali.Lite.Editor
    EnsureEventSystem();BuildBackdrop();
    GameObject canvasGo=new GameObject(CanvasName,typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
    Canvas canvas=canvasGo.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;
-   CanvasScaler scaler=canvasGo.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1080,1920);
+   CanvasScaler scaler=canvasGo.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);
    GameObject panel=new GameObject("Lobby_Panel",typeof(RectTransform),typeof(CanvasRenderer),typeof(Image));panel.transform.SetParent(canvasGo.transform,false);
-   RectTransform pr=panel.GetComponent<RectTransform>();pr.anchorMin=pr.anchorMax=new Vector2(.5f,.5f);pr.sizeDelta=new Vector2(980,1740);
+   RectTransform pr=panel.GetComponent<RectTransform>();pr.anchorMin=pr.anchorMax=new Vector2(.5f,.5f);pr.sizeDelta=new Vector2(1740,1000);
    panel.GetComponent<Image>().color=new Color(.02f,.055f,.09f,.94f);
    TMP_Text title=Text(panel.transform,"Lobby_Title","AARAVALI • MEWAR LOBBY",0,790,38,new Color(.98f,.78f,.32f),900,80);
    TMP_Text status=Text(panel.transform,"Lobby_Status","Waiting for host connection...",0,700,21,Color.white,900,85);
@@ -57,6 +57,8 @@ namespace Aaravali.Lite.Editor
    so.FindProperty("languageLabel").objectReferenceValue=language;so.FindProperty("directIpAddressInput").objectReferenceValue=ip;
    so.FindProperty("directIpPortInput").objectReferenceValue=port;so.FindProperty("startBattleButton").objectReferenceValue=start;
    so.FindProperty("leaveButton").objectReferenceValue=leave;so.ApplyModifiedPropertiesWithoutUndo();EditorUtility.SetDirty(ui);
+   // Reflow the portrait-authored lobby into a landscape-safe vertical rhythm.
+   foreach(Transform child in panel.transform){RectTransform r=child as RectTransform;if(r!=null)r.anchoredPosition=new Vector2(r.anchoredPosition.x,r.anchoredPosition.y*.55f);}
    UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
   }
   private static void BuildBackdrop()
