@@ -65,7 +65,7 @@ namespace Aaravali.Lite.Editor
             terrain.transform.SetParent(root.transform, false);
             terrain.drawInstanced = true;
             terrain.heightmapPixelError = 5f;
-            Material ground = CreateMaterial("Aaravali_Ground", new Color(0.36f, 0.31f, 0.22f));
+            Material ground = CreateTerrainMaterial("Aaravali_Ground", new Color(0.36f, 0.31f, 0.22f));
             Material rock = CreateMaterial("Aaravali_Rock", new Color(0.29f, 0.27f, 0.23f));
             Material wall = CreateMaterial("Aaravali_Village_Walls", new Color(0.58f, 0.43f, 0.28f));
             Material roof = CreateMaterial("Aaravali_Roofs", new Color(0.24f, 0.18f, 0.13f));
@@ -803,6 +803,34 @@ namespace Aaravali.Lite.Editor
             if (shader == null)
                 throw new System.InvalidOperationException("No supported Unity shader was found. Verify the URP package and build settings.");
             return shader;
+        }
+
+        private static Material CreateTerrainMaterial(string name, Color color)
+        {
+            // Unity Terrain requires the dedicated URP Terrain/Lit shader.
+            // A regular URP/Lit material can render magenta when assigned as Terrain.materialTemplate.
+            Shader terrainShader = Shader.Find("Universal Render Pipeline/Terrain/Lit");
+            if (terrainShader == null) terrainShader = Shader.Find("Nature/Terrain/Standard");
+            if (terrainShader == null)
+                throw new System.InvalidOperationException(
+                    "No supported Terrain shader was found. Verify that the Universal Render Pipeline package is installed and active.");
+
+            string path = $"Assets/Generated/{name}.mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(terrainShader) { name = name };
+                AssetDatabase.CreateAsset(material, path);
+            }
+            else if (material.shader != terrainShader)
+            {
+                material.shader = terrainShader;
+            }
+
+            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+            else if (material.HasProperty("_Color")) material.SetColor("_Color", color);
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         private static Material CreateMaterial(string name, Color color)
