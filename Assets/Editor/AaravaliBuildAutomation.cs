@@ -33,6 +33,12 @@ namespace Aaravali.Lite.Editor
 
             Directory.CreateDirectory(Path.GetDirectoryName(AndroidOutput));
             PlayerSettings.productName = "ARAVALI: THE SACRED SOIL - Lite";
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.activeInputHandler = ActiveInputHandler.InputSystemPackage;
             PlayerSettings.companyName = "ARAVALI";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.aravali.thesacredsoil.lite");
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
