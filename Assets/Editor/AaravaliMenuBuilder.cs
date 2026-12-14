@@ -103,19 +103,54 @@ namespace Aaravali.Lite.Editor
             serialized.FindProperty("directIpJoinButton").objectReferenceValue = directIpJoin;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            // The original menu controls were authored on a tall portrait canvas. Compress
-            // their vertical spacing (not their text/buttons) for a readable landscape layout.
-            foreach (Transform child in panel.transform)
+            ApplyLandscapeLayout(panel.transform);
+            Camera menuCamera = Object.FindFirstObjectByType<Camera>();
+            if (menuCamera != null)
             {
-                RectTransform childRect = child as RectTransform;
-                if (childRect != null)
-                    childRect.anchoredPosition = new Vector2(childRect.anchoredPosition.x, childRect.anchoredPosition.y * 0.55f);
+                menuCamera.clearFlags = CameraClearFlags.SolidColor;
+                menuCamera.backgroundColor = new Color(0.012f, 0.025f, 0.05f, 1f);
             }
 
             EditorUtility.SetDirty(controller);
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             Selection.activeGameObject = canvasObject;
             Debug.Log("Aaravali online menu created with Relay and direct IPv4 host/join controls. Save the scene and run the One-Click setup.");
+        }
+
+        private static void ApplyLandscapeLayout(Transform panel)
+        {
+            foreach (Transform child in panel)
+            {
+                RectTransform rect = child as RectTransform;
+                if (rect == null) continue;
+                string name = child.name;
+                Vector2 position;
+                Vector2 size = rect.sizeDelta;
+                switch (name)
+                {
+                    case "Game_Title": position = new Vector2(0f, 420f); size = new Vector2(900f, 145f); break;
+                    case "Match_Mode_Header": position = new Vector2(-430f, 335f); size = new Vector2(760f, 45f); break;
+                    case "Mode_Solo": position = new Vector2(-660f, 270f); break;
+                    case "Mode_Duo": position = new Vector2(-430f, 270f); break;
+                    case "Mode_Squad": position = new Vector2(-200f, 270f); break;
+                    case "Player_Name_Input": position = new Vector2(-430f, 165f); break;
+                    case "Create_Room_Button": position = new Vector2(-430f, 65f); break;
+                    case "Quick_Join_Button": position = new Vector2(-430f, -35f); break;
+                    case "Leave_Room_Button": position = new Vector2(-430f, -365f); break;
+                    case "Lobby_Code_Input": position = new Vector2(430f, 270f); break;
+                    case "Join_Code_Button": position = new Vector2(430f, 175f); break;
+                    case "Matchmake_Button": position = new Vector2(430f, 80f); break;
+                    case "Cancel_Matchmaking_Button": position = new Vector2(430f, -15f); break;
+                    case "Direct_IP_Address_Input": position = new Vector2(430f, -110f); break;
+                    case "Direct_IP_Port_Input": position = new Vector2(430f, -195f); break;
+                    case "Direct_IP_Host_Button": position = new Vector2(200f, -285f); break;
+                    case "Direct_IP_Join_Button": position = new Vector2(660f, -285f); break;
+                    case "Online_Status": position = new Vector2(0f, -455f); size = new Vector2(1500f, 55f); break;
+                    default: continue;
+                }
+                rect.anchoredPosition = position;
+                rect.sizeDelta = size;
+            }
         }
 
         private static void EnsureEventSystem()
