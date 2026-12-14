@@ -14,7 +14,7 @@ using UnityEngine.UI;
 
 namespace Aaravali.Lite.Editor
 {
-    /// <summary>Generates a portrait gameplay HUD and touch control layout with persistent button wiring.</summary>
+    /// <summary>Generates a landscape gameplay HUD and touch control layout with persistent button wiring.</summary>
     public static class AaravaliGameplayUIBuilder
     {
         private const string CanvasName = "AARAVALI_GAMEPLAY_UI_CANVAS";
@@ -34,7 +34,7 @@ namespace Aaravali.Lite.Editor
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1080f, 1920f);
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
             TMP_Text phase = CreateText(canvasObject.transform, "Match_Phase",
@@ -224,6 +224,15 @@ namespace Aaravali.Lite.Editor
             UnityEventTools.AddPersistentListener(peekRightButton.onClick, stance.PeekRight);
             UnityEventTools.AddPersistentListener(eyeButton.onClick, stance.FreeLookToggle);
             UnityEventTools.AddPersistentListener(vehicleButton.onClick, vehicleInput.EnterExitPressed);
+
+            // Bottom-anchored touch controls were authored for a portrait canvas.
+            // Compress their upward offsets for landscape while preserving their anchors and hit areas.
+            foreach (Transform child in canvasObject.transform)
+            {
+                RectTransform controlRect = child as RectTransform;
+                if (controlRect != null && controlRect.anchorMin.y == 0f && controlRect.anchorMax.y == 0f)
+                    controlRect.anchoredPosition = new Vector2(controlRect.anchoredPosition.x, controlRect.anchoredPosition.y * 0.6f);
+            }
 
             EditorUtility.SetDirty(canvasObject);
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
