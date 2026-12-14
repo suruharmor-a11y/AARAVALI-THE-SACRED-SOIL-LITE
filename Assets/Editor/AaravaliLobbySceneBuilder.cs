@@ -57,9 +57,53 @@ namespace Aaravali.Lite.Editor
    so.FindProperty("languageLabel").objectReferenceValue=language;so.FindProperty("directIpAddressInput").objectReferenceValue=ip;
    so.FindProperty("directIpPortInput").objectReferenceValue=port;so.FindProperty("startBattleButton").objectReferenceValue=start;
    so.FindProperty("leaveButton").objectReferenceValue=leave;so.ApplyModifiedPropertiesWithoutUndo();EditorUtility.SetDirty(ui);
-   // Reflow the portrait-authored lobby into a landscape-safe vertical rhythm.
-   foreach(Transform child in panel.transform){RectTransform r=child as RectTransform;if(r!=null)r.anchoredPosition=new Vector2(r.anchoredPosition.x,r.anchoredPosition.y*.55f);}
+   ApplyLandscapeLayout(panel.transform);
    UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+  }
+  private static void ApplyLandscapeLayout(Transform panel)
+  {
+   foreach(Transform child in panel)
+   {
+    RectTransform r=child as RectTransform;if(r==null)continue;
+    string n=child.name;Vector2 p=r.anchoredPosition;Vector2 size=r.sizeDelta;
+    if(n=="Lobby_Title"){p=new Vector2(0,450);size=new Vector2(1000,70);}
+    else if(n=="Lobby_Status"){p=new Vector2(0,395);size=new Vector2(1000,48);}
+    else if(n=="Mode_Selected"){p=new Vector2(-430,365);size=new Vector2(780,42);}
+    else if(n=="Mode_Header"){p=new Vector2(-430,315);size=new Vector2(780,40);}
+    else if(n.StartsWith("Mode_") && int.TryParse(n.Substring(5),out int mode))
+    {int col=mode%2,row=mode/2;p=new Vector2(col==0?-640:-220,245-row*78);size=new Vector2(390,62);}
+    else if(n=="Arena_Header"){p=new Vector2(-430,5);size=new Vector2(780,40);}
+    else if(n.StartsWith("Arena_") && int.TryParse(n.Substring(6),out int arena))
+    {int col=arena%2,row=arena/2;p=new Vector2(col==0?-640:-220,-65-row*72);size=new Vector2(390,58);}
+    else if(n=="Outfit_Header"){p=new Vector2(430,315);size=new Vector2(780,40);}
+    else if(n=="Outfit_Traditional"){p=new Vector2(220,250);size=new Vector2(390,60);}
+    else if(n=="Outfit_Tactical"){p=new Vector2(640,250);size=new Vector2(390,60);}
+    else if(n=="Outfit_Selected"){p=new Vector2(430,200);size=new Vector2(780,38);}
+    else if(n=="Language_Header"){p=new Vector2(430,145);size=new Vector2(780,38);}
+    else if(n.StartsWith("Language_") && int.TryParse(n.Substring(9),out int language))
+    {int col=language%3,row=language/3;p=new Vector2(130+col*300,85-row*58);size=new Vector2(270,50);}
+    else if(n=="Language_Selected"){p=new Vector2(430,-35);size=new Vector2(780,34);}
+    else if(n=="Invite_Header"){p=new Vector2(430,-82);size=new Vector2(780,38);}
+    else if(n=="Copy_Room_Code"){p=new Vector2(430,-135);size=new Vector2(780,54);}
+    else if(n=="Direct_IP_Address"){p=new Vector2(430,-198);size=new Vector2(780,54);}
+    else if(n=="Direct_IP_Port"){p=new Vector2(430,-258);size=new Vector2(780,54);}
+    else if(n=="Direct_IP_Host"){p=new Vector2(220,-325);size=new Vector2(390,58);}
+    else if(n=="Direct_IP_Join"){p=new Vector2(640,-325);size=new Vector2(390,58);}
+    else if(n=="Start_Battle_Button"){p=new Vector2(430,-395);size=new Vector2(780,64);}
+    else if(n=="Leave_Lobby_Button"){p=new Vector2(430,-465);size=new Vector2(780,54);}
+    else continue;
+    r.anchoredPosition=p;r.sizeDelta=size;
+   }
+  }
+  private static Shader ResolveShowcaseShader()
+  {
+   Shader shader=Shader.Find("Universal Render Pipeline/Lit");
+   if(shader==null)shader=Shader.Find("Universal Render Pipeline/Simple Lit");
+   if(shader==null)shader=Shader.Find("Standard");
+   if(shader==null)shader=Shader.Find("Unlit/Color");
+   if(shader==null)shader=Shader.Find("Sprites/Default");
+   if(shader==null)throw new System.InvalidOperationException("No supported Unity material shader was found. Verify URP is installed and included in the build.");
+   return shader;
   }
   private static void BuildBackdrop()
   {
@@ -69,7 +113,7 @@ namespace Aaravali.Lite.Editor
    Primitive(root.transform,PrimitiveType.Cube,"Stone_Team_Stand",new Vector3(0,0,4),new Vector3(16,1,5),stone);
    for(int i=0;i<4;i++){float x=-5+i*3.3f;Primitive(root.transform,PrimitiveType.Capsule,"Team_Character_"+(i+1),new Vector3(x,1.35f,3.8f),new Vector3(.7f,1.25f,.7f),i%2==0?cloth:stone);Primitive(root.transform,PrimitiveType.Sphere,"Character_Head_"+i,new Vector3(x,2.8f,3.8f),new Vector3(.48f,.48f,.48f),stone);}
    Primitive(root.transform,PrimitiveType.Cube,"Weapon_Showcase",new Vector3(10,1,3),new Vector3(3,.3f,1),hill);Primitive(root.transform,PrimitiveType.Cube,"Vehicle_Showcase",new Vector3(-11,.6f,3),new Vector3(3,1.2f,4),stone);
-   if(Object.FindFirstObjectByType<Camera>()==null){GameObject c=new GameObject("Lobby_Showcase_Camera");c.tag="MainCamera";c.transform.position=new Vector3(0,9,-23);c.transform.rotation=Quaternion.Euler(12,0,0);c.AddComponent<Camera>();}
+   Camera showcaseCamera=Object.FindFirstObjectByType<Camera>();if(showcaseCamera==null){GameObject c=new GameObject("Lobby_Showcase_Camera");c.tag="MainCamera";c.transform.position=new Vector3(0,9,-23);c.transform.rotation=Quaternion.Euler(12,0,0);showcaseCamera=c.AddComponent<Camera>();}showcaseCamera.clearFlags=CameraClearFlags.SolidColor;showcaseCamera.backgroundColor=new Color(.018f,.035f,.065f,1f);
    if(RenderSettings.sun==null){GameObject s=new GameObject("Lobby_Golden_Sun");s.transform.rotation=Quaternion.Euler(35,-25,0);Light l=s.AddComponent<Light>();l.type=LightType.Directional;l.intensity=1.2f;RenderSettings.sun=l;}
   }
   private static GameObject Primitive(Transform parent,PrimitiveType type,string name,Vector3 pos,Vector3 scale,Material mat){GameObject g=GameObject.CreatePrimitive(type);g.name=name;g.transform.SetParent(parent,false);g.transform.localPosition=pos;g.transform.localScale=scale;Renderer r=g.GetComponent<Renderer>();if(r!=null)r.sharedMaterial=mat;Collider c=g.GetComponent<Collider>();if(c!=null)Object.DestroyImmediate(c);return g;}
@@ -77,9 +121,9 @@ namespace Aaravali.Lite.Editor
   {
    if(!AssetDatabase.IsValidFolder("Assets/Generated"))AssetDatabase.CreateFolder("Assets","Generated");
    string path="Assets/Generated/"+name+".mat";Material existing=AssetDatabase.LoadAssetAtPath<Material>(path);
-   if(existing!=null){existing.color=color;EditorUtility.SetDirty(existing);return existing;}
-   Shader s=Shader.Find("Universal Render Pipeline/Lit");if(s==null)s=Shader.Find("Standard");
-   Material material=new Material(s){name=name,color=color};AssetDatabase.CreateAsset(material,path);return material;
+   Shader shader=ResolveShowcaseShader();
+   if(existing!=null){if(existing.shader==null||!existing.shader.isSupported)existing.shader=shader;existing.color=color;EditorUtility.SetDirty(existing);return existing;}
+   Material material=new Material(shader){name=name,color=color};AssetDatabase.CreateAsset(material,path);return material;
   }
   private static void EnsureEventSystem(){if(Object.FindFirstObjectByType<EventSystem>()!=null)return;GameObject e=new GameObject("Aaravali_Lobby_EventSystem",typeof(EventSystem),typeof(InputSystemUIInputModule));e.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();}
   private static TMP_Text Text(Transform p,string name,string value,float x,float y,float size,Color color,float w,float h){GameObject g=new GameObject(name,typeof(RectTransform),typeof(CanvasRenderer),typeof(TextMeshProUGUI));g.transform.SetParent(p,false);RectTransform r=g.GetComponent<RectTransform>();r.anchorMin=r.anchorMax=new Vector2(.5f,.5f);r.sizeDelta=new Vector2(w,h);r.anchoredPosition=new Vector2(x,y);TMP_Text t=g.GetComponent<TMP_Text>();TMP_Settings.LoadDefaultSettings();t.font=TMP_Settings.defaultFontAsset;t.text=value;t.fontSize=size;t.color=color;t.alignment=TextAlignmentOptions.Center;t.textWrappingMode = TextWrappingModes.Normal;return t;}
