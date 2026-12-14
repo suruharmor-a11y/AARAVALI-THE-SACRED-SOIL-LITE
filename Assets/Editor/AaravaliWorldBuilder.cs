@@ -793,19 +793,31 @@ namespace Aaravali.Lite.Editor
             return Mathf.Clamp01((h - 0.10f) * 1.32f) * WorldHeight;
         }
 
+        private static Shader ResolveWorldShader()
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Simple Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Unlit/Color");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            if (shader == null)
+                throw new System.InvalidOperationException("No supported Unity shader was found. Verify the URP package and build settings.");
+            return shader;
+        }
+
         private static Material CreateMaterial(string name, Color color)
         {
             string path = $"Assets/Generated/{name}.mat";
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            Shader shader = ResolveWorldShader();
             if (material != null)
             {
+                if (material.shader == null || !material.shader.isSupported) material.shader = shader;
                 material.color = color;
                 EditorUtility.SetDirty(material);
                 return material;
             }
 
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Standard");
             material = new Material(shader) { name = name, color = color };
             AssetDatabase.CreateAsset(material, path);
             return material;
