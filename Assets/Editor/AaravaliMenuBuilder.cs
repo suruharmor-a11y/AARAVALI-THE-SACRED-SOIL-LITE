@@ -14,7 +14,7 @@ using UnityEngine.UI;
 
 namespace Aaravali.Lite.Editor
 {
-    /// <summary>Builds an Inspector-wired portrait online main menu using UGUI and TextMeshPro.</summary>
+    /// <summary>Builds an Inspector-wired landscape online main menu using UGUI and TextMeshPro.</summary>
     public static class AaravaliMenuBuilder
     {
         private const string CanvasName = "AARAVALI_ONLINE_MENU_CANVAS";
@@ -37,11 +37,11 @@ namespace Aaravali.Lite.Editor
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1080f, 1920f);
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
             GameObject panel = CreatePanel(canvasObject.transform, "Main_Menu_Panel",
-                new Vector2(900f, 1800f), new Color(0.025f, 0.065f, 0.12f, 0.96f));
+                new Vector2(1700f, 1000f), new Color(0.025f, 0.065f, 0.12f, 0.96f));
 
             CreateText(panel.transform, "Game_Title",
                 "AARAVALI\nTHE SACRED SOIL", new Vector2(0f, 760f),
@@ -102,6 +102,15 @@ namespace Aaravali.Lite.Editor
             serialized.FindProperty("directIpHostButton").objectReferenceValue = directIpHost;
             serialized.FindProperty("directIpJoinButton").objectReferenceValue = directIpJoin;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            // The original menu controls were authored on a tall portrait canvas. Compress
+            // their vertical spacing (not their text/buttons) for a readable landscape layout.
+            foreach (Transform child in panel.transform)
+            {
+                RectTransform childRect = child as RectTransform;
+                if (childRect != null)
+                    childRect.anchoredPosition = new Vector2(childRect.anchoredPosition.x, childRect.anchoredPosition.y * 0.55f);
+            }
 
             EditorUtility.SetDirty(controller);
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
