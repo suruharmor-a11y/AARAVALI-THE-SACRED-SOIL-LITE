@@ -231,7 +231,7 @@ namespace Aaravali.Lite.Editor
             {
                 RectTransform controlRect = child as RectTransform;
                 if (controlRect != null && controlRect.anchorMin.y == 0f && controlRect.anchorMax.y == 0f)
-                    controlRect.anchoredPosition = new Vector2(controlRect.anchoredPosition.x, controlRect.anchoredPosition.y * 0.6f);
+                    controlRect.anchoredPosition = new Vector2(controlRect.anchoredPosition.x, controlRect.anchoredPosition.y * 0.4f);
             }
 
             EditorUtility.SetDirty(canvasObject);
