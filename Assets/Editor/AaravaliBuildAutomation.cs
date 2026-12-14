@@ -38,7 +38,7 @@ namespace Aaravali.Lite.Editor
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
-            PlayerSettings.activeInputHandler = ActiveInputHandler.InputSystemPackage;
+            ConfigureInputSystemOnly();
             PlayerSettings.companyName = "ARAVALI";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.aravali.thesacredsoil.lite");
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
@@ -91,6 +91,30 @@ namespace Aaravali.Lite.Editor
             LogBuildResult(report, ServerOutput);
             if (report == null || report.summary.result != BuildResult.Succeeded)
                 throw new BuildFailedException("Aaravali Linux dedicated-server build failed.");
+        }
+
+        // Unity 6 does not expose PlayerSettings.activeInputHandler as a public API.
+        // Set the serialized Player Settings value using the same compatibility approach
+        // used by the Input System package for Unity versions without a public setter.
+        private static void ConfigureInputSystemOnly()
+        {
+            PlayerSettings settings = Resources.FindObjectsOfTypeAll<PlayerSettings>().FirstOrDefault();
+            if (settings == null)
+            {
+                Debug.LogWarning("Aaravali: PlayerSettings object was not available; keep Active Input Handling configured in Project Settings.");
+                return;
+            }
+
+            var serializedSettings = new SerializedObject(settings);
+            var inputHandler = serializedSettings.FindProperty("activeInputHandler");
+            if (inputHandler == null)
+            {
+                Debug.LogWarning("Aaravali: Active Input Handling property was not found; keep it set to Input System Package (New) in Project Settings.");
+                return;
+            }
+
+            inputHandler.intValue = 1; // 0 = old Input Manager, 1 = Input System, 2 = both.
+            serializedSettings.ApplyModifiedProperties();
         }
 
         private static bool ValidateBuildScenes()
