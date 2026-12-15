@@ -194,7 +194,7 @@ namespace Aaravali.Lite.UI
         {
             GameObject go=new GameObject(name,typeof(RectTransform),typeof(CanvasRenderer),typeof(TextMeshProUGUI)); go.transform.SetParent(parent,false);
             RectTransform rect=go.GetComponent<RectTransform>(); rect.anchorMin=anchorMin; rect.anchorMax=anchorMax; rect.pivot=new Vector2(.5f,.5f); rect.sizeDelta=dimensions; rect.anchoredPosition=offset;
-            TMP_Text text=go.GetComponent<TMP_Text>(); text.font=TMP_Settings.defaultFontAsset; text.text=value; text.fontSize=size; text.color=color; text.alignment=TextAlignmentOptions.Center; text.enableWordWrapping=true; return text;
+            TMP_Text text=go.GetComponent<TMP_Text>(); text.font=TMP_Settings.defaultFontAsset; text.text=value; text.fontSize=size; text.color=color; text.alignment=TextAlignmentOptions.Center; text.textWrappingMode=TextWrappingModes.Normal; return text;
         }
         private static TMP_Text MakeText(Transform parent,string name,string value,float size,Color color,Vector2 dimensions)
         { return MakeText(parent,name,value,size,color,dimensions,new Vector2(.5f,.5f),new Vector2(.5f,.5f),Vector2.zero); }
