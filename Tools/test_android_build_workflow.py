@@ -41,6 +41,22 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
                          "MobileHudLayoutManager", "MobilePerformanceBootstrap"]:
             self.assertIn(required, setup)
 
+    def test_workflows_explain_ulf_requirement_and_reject_xml_assumptions(self):
+        for path in [".github/workflows/unity-android-build.yml", ".github/workflows/unity-linux-server-build.yml"]:
+            workflow = (ROOT / path).read_text(encoding="utf-8")
+            self.assertIn("GameCI-compatible Unity_lic.ulf", workflow)
+            self.assertIn("UnityEntitlementLicense.xml", workflow)
+            self.assertIn("manual .alf activation is unsupported", workflow)
+
+    def test_editor_build_checklist_covers_scenes_shaders_and_both_platform_modules(self):
+        build = (ROOT / "Assets/Editor/AaravaliBuildAutomation.cs").read_text(encoding="utf-8")
+        self.assertIn('Aaravali/BUILD CHECKLIST: Scenes + Shaders + Build Support', build)
+        self.assertIn('BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android)', build)
+        self.assertIn('BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, BuildTarget.StandaloneLinux64)', build)
+        self.assertIn('Shader.Find("Universal Render Pipeline/Lit")', build)
+        self.assertIn('AssetDatabase.FindAssets("t:Material"', build)
+        self.assertIn('Assets/Generated/AaravaliPlayer.prefab', build)
+
     def test_android_build_fails_closed_without_unity_license(self):
         workflow = (ROOT / ".github/workflows/unity-android-build.yml").read_text(encoding="utf-8")
         self.assertIn("secrets.UNITY_LICENSE", workflow)
