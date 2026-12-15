@@ -63,21 +63,21 @@ namespace Aaravali.Lite.Editor
                     warnings.Add("Material shader is not supported by the current Editor graphics device: " + path + " (" + material.shader.name + ")");
             }
 
-            string report = "ARAVALI LOCAL BUILD CHECKLIST\\n" +
-                "Required scenes: " + RequiredScenes.Length + "\\n" +
-                "Materials scanned: " + materialCount + "\\n" +
-                "Android Build Support: " + (androidSupported ? "OK" : "MISSING") + "\\n" +
-                "Linux Dedicated Server Support: " + (linuxSupported ? "OK" : "MISSING") + "\\n" +
+            string report = "ARAVALI LOCAL BUILD CHECKLIST\n" +
+                "Required scenes: " + RequiredScenes.Length + "\n" +
+                "Materials scanned: " + materialCount + "\n" +
+                "Android Build Support: " + (androidSupported ? "OK" : "MISSING") + "\n" +
+                "Linux Dedicated Server Support: " + (linuxSupported ? "OK" : "MISSING") + "\n" +
                 "Errors: " + errors.Count + " | Warnings: " + warnings.Count;
             foreach (string error in errors) Debug.LogError("[Aaravali Build Checklist] " + error);
             foreach (string warning in warnings) Debug.LogWarning("[Aaravali Build Checklist] " + warning);
 
             if (errors.Count == 0)
                 EditorUtility.DisplayDialog("Aaravali Build Checklist", report +
-                    "\\n\\nPreflight passed. Now use Aaravali > Build Android Development APK and Aaravali > Build Linux Dedicated Server. Unity build logs still need to be reviewed for platform-specific shader/compiler errors.", "OK");
+                    "\n\nPreflight passed. Now use Aaravali > Build Android Development APK and Aaravali > Build Linux Dedicated Server. Unity build logs still need to be reviewed for platform-specific shader/compiler errors.", "OK");
             else
                 EditorUtility.DisplayDialog("Aaravali Build Checklist - BLOCKED", report +
-                    "\\n\\nFix these items in the Console:\\n• " + string.Join("\\n• ", errors), "OK");
+                    "\n\nFix these items in the Console:\n• " + string.Join("\n• ", errors), "OK");
         }
 
         [MenuItem("Aaravali/Build Android Development APK")]
