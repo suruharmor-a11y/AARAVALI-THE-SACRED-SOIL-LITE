@@ -511,7 +511,8 @@ class GameplayContractTests(unittest.TestCase):
 
     def test_movement_is_server_simulated_rate_limited_and_rejects_impossible_displacement(self):
         code = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
-        self.assertIn("RpcInvokePermission.Owner", code)
+        self.assertIn("[Rpc(SendTo.Server)]", code)
+        self.assertIn("rpcParams.Receive.SenderClientId != OwnerClientId", code)
         self.assertIn("InputRpcInterval", code)
         self.assertIn("InputTimeout", code)
         self.assertIn("controller.Move", code)
