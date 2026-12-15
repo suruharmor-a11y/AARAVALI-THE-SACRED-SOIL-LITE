@@ -3,6 +3,7 @@ name: Aaravali Unity 6 Android and Linux Server Builds
 
 on:
   workflow_dispatch:
+  # Every commit pushed to this working branch starts both Android and Linux builds.
   push:
     branches:
       - feature/unity6-online-foundation
