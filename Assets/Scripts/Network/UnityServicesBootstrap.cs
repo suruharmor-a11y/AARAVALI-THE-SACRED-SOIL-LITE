@@ -60,10 +60,10 @@ namespace Aaravali.Lite.Network
             {
                 if (string.IsNullOrWhiteSpace(Application.cloudProjectId))
                 {
-                    const string message = "Unity Dashboard project is not linked in Project Settings > Services. Online UGS features are disabled; use LAN / Direct IP when available.";
+                    const string projectLinkMessage = "Unity Dashboard project is not linked in Project Settings > Services. Online UGS features are disabled; use LAN / Direct IP when available.";
                     IsReady = false;
-                    Debug.LogWarning("Aaravali: " + message);
-                    ReadyChanged?.Invoke(false, message);
+                    Debug.LogWarning("Aaravali: " + projectLinkMessage);
+                    ReadyChanged?.Invoke(false, projectLinkMessage);
                     return;
                 }
 
