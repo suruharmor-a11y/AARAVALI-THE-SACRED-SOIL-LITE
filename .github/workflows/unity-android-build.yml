@@ -35,7 +35,9 @@ jobs:
             fi
           done
           if [ "$missing" -ne 0 ]; then
-            echo "::error::Add all three Unity Personal license secrets in repository Settings > Secrets and variables > Actions."
+            echo "::error::For Unity Personal, GameCI unity-builder@v4 requires UNITY_LICENSE to contain a GameCI-compatible Unity_lic.ulf file (raw or Base64), plus UNITY_EMAIL and UNITY_PASSWORD."
+            echo "::error::UnityEntitlementLicense.xml is a Named User license file and is not documented as a supported replacement for UNITY_LICENSE. Do not paste that XML into this secret."
+            echo "::error::Unity Personal manual .alf activation is unsupported; activate Personal through Unity Hub."
             exit 1
           fi
       - name: Checkout selected branch
