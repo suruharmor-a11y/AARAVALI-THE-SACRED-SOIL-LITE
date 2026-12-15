@@ -132,9 +132,9 @@ namespace Aaravali.Lite.Gameplay
         }
 
         [Rpc(SendTo.Server)]
-        private void FireRequestRpc(Vector3 requestedDirection)
+        private void FireRequestRpc(Vector3 requestedDirection, RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || ServerClock < nextFireRpcAt) return;
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || ServerClock < nextFireRpcAt) return;
             nextFireRpcAt = (float)(ServerClock + FireRequestRpcInterval);
 
             if (IsReloading.Value || MagazineAmmo.Value <= 0 ||
@@ -248,9 +248,9 @@ namespace Aaravali.Lite.Gameplay
         }
 
         [Rpc(SendTo.Server)]
-        private void ReloadRequestRpc()
+        private void ReloadRequestRpc(, RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || ServerClock < nextReloadRequestTime) return;
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || ServerClock < nextReloadRequestTime) return;
             nextReloadRequestTime = (float)(ServerClock + 0.20f);
             if (IsReloading.Value) return;
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
@@ -265,9 +265,9 @@ namespace Aaravali.Lite.Gameplay
         }
 
         [Rpc(SendTo.Server)]
-        private void SelectWeaponRequestRpc(int index)
+        private void SelectWeaponRequestRpc(int index, RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || index < 0 || index >= weaponLoadout.Length) return;
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || index < 0 || index >= weaponLoadout.Length) return;
             ArenaTdmMatchController tdm = FindFirstObjectByType<ArenaTdmMatchController>();
             if (tdm == null || tdm.WarmupSeconds.Value <= 0 || IsReloading.Value) return;
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "07_Arena_Chittorgarh" && index < 2) return;
@@ -277,9 +277,9 @@ namespace Aaravali.Lite.Gameplay
         }
 
         [Rpc(SendTo.Server)]
-        private void SwitchWeaponRequestRpc()
+        private void SwitchWeaponRequestRpc(, RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || ServerClock < nextWeaponSwitchTime) return;
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || ServerClock < nextWeaponSwitchTime) return;
             nextWeaponSwitchTime = (float)(ServerClock + 0.25f);
             if (IsReloading.Value || weaponLoadout == null || weaponLoadout.Length < 2) return;
             CharacterController playerController = GetComponent<CharacterController>();
