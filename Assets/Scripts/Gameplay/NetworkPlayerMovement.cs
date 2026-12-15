@@ -76,9 +76,9 @@ namespace Aaravali.Lite.Gameplay
         }
 
         [Rpc(SendTo.Server)]
-        private void SubmitStanceRpc(bool run, bool isCrouched, bool isProne, sbyte peek)
+        private void SubmitStanceRpc(bool run, bool isCrouched, bool isProne, sbyte peek, RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || Time.time - lastStanceReceivedAt < StanceRpcInterval) return;
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || Time.time - lastStanceReceivedAt < StanceRpcInterval) return;
             lastStanceReceivedAt = Time.time;
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
             if (controller == null || !controller.enabled || health == null || health.IsEliminated.Value) return;
@@ -119,9 +119,9 @@ namespace Aaravali.Lite.Gameplay
         }
 
         [Rpc(SendTo.Server)]
-        private void SubmitInputRpc(Vector2 move, float yaw, bool jump)
+        private void SubmitInputRpc(Vector2 move, float yaw, bool jump, RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || Time.time - lastInputRpcAt < InputRpcInterval) return;
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || Time.time - lastInputRpcAt < InputRpcInterval) return;
             lastInputRpcAt = Time.time;
             PlayerHealthArmorSystem health = GetComponent<PlayerHealthArmorSystem>();
             if (controller == null || !controller.enabled || health == null || health.IsEliminated.Value ||
