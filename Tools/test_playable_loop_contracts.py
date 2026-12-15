@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static playable-loop contracts for scorecard, warmup, lobby and TDM scenes."""
 from pathlib import Path
+import re
 import unittest
 ROOT=Path(__file__).resolve().parents[1]
 def read(p): return (ROOT/p).read_text(encoding="utf-8")
@@ -82,7 +83,7 @@ class PlayableLoopTests(unittest.TestCase):
         match=read("Assets/Scripts/Gameplay/MatchStateManager.cs")
         tdm=read("Assets/Scripts/Gameplay/ArenaTdmMatchController.cs")
         self.assertIn("PostMatchSceneRequestRpc", match)
-        self.assertIn("[Rpc(SendTo.Server, RequireOwnership = false)]", match)
+        self.assertRegex(match, r"\[Rpc\(SendTo\.Server,\s*RequireOwnership\s*=\s*false\)\]")
         self.assertIn("Phase.Value != MatchPhase.Finished", match)
         self.assertIn('sceneName != "02_Lobby"', match)
         self.assertIn("PostMatchSceneRequestRpc", tdm)
