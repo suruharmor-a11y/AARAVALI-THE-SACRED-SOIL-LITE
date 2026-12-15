@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static contract tests for core Battle Royale gameplay authority and flow."""
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -292,7 +293,7 @@ class GameplayContractTests(unittest.TestCase):
 
     def test_server_authoritative_movement_clamps_owner_input(self):
         code = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
-        self.assertIn("[Rpc(SendTo.Server)]", code)
+        self.assertRegex(code, r"\[Rpc\(SendTo\.Server(?:,\s*RequireOwnership\s*=\s*(?:true|false))?\)\]")
         self.assertIn("rpcParams.Receive.SenderClientId != OwnerClientId", code)
         self.assertIn("Vector2.ClampMagnitude(move, 1f)", code)
         self.assertIn("float.IsNaN(yaw)", code)
