@@ -796,12 +796,9 @@ namespace Aaravali.Lite.Editor
         private static Shader ResolveWorldShader()
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Simple Lit");
-            if (shader == null) shader = Shader.Find("Standard");
-            if (shader == null) shader = Shader.Find("Unlit/Color");
-            if (shader == null) shader = Shader.Find("Sprites/Default");
             if (shader == null)
-                throw new System.InvalidOperationException("No supported Unity shader was found. Verify the URP package and build settings.");
+                throw new System.InvalidOperationException(
+                    "AARAVALI requires Universal Render Pipeline/Lit. Do not fall back to Standard or Unlit shaders; verify the URP package and active pipeline.");
             return shader;
         }
 
@@ -840,7 +837,8 @@ namespace Aaravali.Lite.Editor
             Shader shader = ResolveWorldShader();
             if (material != null)
             {
-                if (material.shader == null || !material.shader.isSupported) material.shader = shader;
+                if (material.shader != shader)
+                    material.shader = shader;
                 material.color = color;
                 EditorUtility.SetDirty(material);
                 return material;
