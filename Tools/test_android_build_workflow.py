@@ -44,7 +44,9 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
     def test_android_build_fails_closed_without_unity_license(self):
         workflow = (ROOT / ".github/workflows/unity-android-build.yml").read_text(encoding="utf-8")
         self.assertIn("secrets.UNITY_LICENSE", workflow)
-        self.assertIn("UNITY_LICENSE repository secret is missing", workflow)
+        self.assertIn("UNITY_PASSWORD", workflow)
+        self.assertIn("UNITY_EMAIL", workflow)
+        self.assertIn("repository secret is missing", workflow)
 
     def test_android_build_verifies_and_uploads_only_the_exact_apk(self):
         workflow = (ROOT / ".github/workflows/unity-android-build.yml").read_text(encoding="utf-8")
@@ -74,7 +76,9 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/unity-linux-server-build.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("secrets.UNITY_LICENSE", workflow)
-        self.assertIn("UNITY_LICENSE repository secret is missing", workflow)
+        self.assertIn("UNITY_PASSWORD", workflow)
+        self.assertIn("UNITY_EMAIL", workflow)
+        self.assertIn("repository secret is missing", workflow)
         self.assertIn("unityVersion: 6000.0.28f1", workflow)
         self.assertIn("targetPlatform: StandaloneLinux64", workflow)
         self.assertIn("buildMethod: Aaravali.Lite.Editor.AaravaliBuildAutomation.BuildLinuxDedicatedServer", workflow)
