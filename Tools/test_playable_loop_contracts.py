@@ -82,7 +82,8 @@ class PlayableLoopTests(unittest.TestCase):
         match=read("Assets/Scripts/Gameplay/MatchStateManager.cs")
         tdm=read("Assets/Scripts/Gameplay/ArenaTdmMatchController.cs")
         self.assertIn("PostMatchSceneRequestRpc", match)
-        self.assertIn("RpcInvokePermission.Everyone", match)
+        self.assertIn("[Rpc(SendTo.Server)]", match)
+        self.assertIn("Phase.Value != MatchPhase.Finished", match)
         self.assertIn('sceneName != "02_Lobby"', match)
         self.assertIn("PostMatchSceneRequestRpc", tdm)
 
