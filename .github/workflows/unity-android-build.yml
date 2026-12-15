@@ -1,36 +1,37 @@
-name: Aaravali Unity 6 Android Build
+name: Aaravali Unity 6 Android and Linux Server Builds
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/unity6-online-foundation
 
 permissions:
   contents: read
 
 concurrency:
-  group: aaravali-android-${{ github.ref }}
+  group: aaravali-builds-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build-android:
     name: Unity 6 Android Development APK
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Require Unity license
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
         run: |
           if [ -z "$UNITY_LICENSE" ]; then
-            echo "::error::UNITY_LICENSE repository secret is missing. Add a valid Unity Personal/Pro license XML as a GitHub Actions secret, then rerun this workflow."
+            echo "::error::UNITY_LICENSE repository secret is missing. Add a valid Unity license XML as a GitHub Actions secret."
             exit 1
           fi
-
       - name: Checkout selected branch
         uses: actions/checkout@v4
         with:
           lfs: true
-
-      - name: Build generated Android APK with Unity 6
+      - name: Build Android APK with Unity 6
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -43,16 +44,56 @@ jobs:
           buildName: ARAVALI-The-Sacred-Soil-Lite
           versioning: Semantic
           allowDirtyBuild: false
-
-      - name: Verify APK exists and is non-empty
+      - name: Verify APK
         run: |
           test -s build/Android/ARAVALI-The-Sacred-Soil-Lite.apk
           file build/Android/ARAVALI-The-Sacred-Soil-Lite.apk
-
       - name: Upload Android development APK
         uses: actions/upload-artifact@v4
         with:
           name: ARAVALI-Lite-Android-Development
           path: build/Android/ARAVALI-The-Sacred-Soil-Lite.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  build-linux-server:
+    name: Unity 6 Linux Dedicated Server
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Require Unity license
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::UNITY_LICENSE repository secret is missing. Add a valid Unity license XML as a GitHub Actions secret."
+            exit 1
+          fi
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Build Linux Dedicated Server with Unity 6
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 6000.0.28f1
+          targetPlatform: StandaloneLinux64
+          buildMethod: Aaravali.Lite.Editor.AaravaliBuildAutomation.BuildLinuxDedicatedServer
+          buildsPath: build
+          buildName: AaravaliServer
+          versioning: Semantic
+          allowDirtyBuild: false
+      - name: Verify Linux server binary
+        run: |
+          test -s Builds/LinuxServer/AaravaliServer.x86_64
+          file Builds/LinuxServer/AaravaliServer.x86_64
+      - name: Upload Linux dedicated server
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARAVALI-Lite-Linux-Dedicated-Server
+          path: Builds/LinuxServer/
           if-no-files-found: error
           retention-days: 14
