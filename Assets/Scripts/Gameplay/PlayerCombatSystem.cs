@@ -248,7 +248,7 @@ namespace Aaravali.Lite.Gameplay
         }
 
         [Rpc(SendTo.Server)]
-        private void ReloadRequestRpc(, RpcParams rpcParams = default)
+        private void ReloadRequestRpc(RpcParams rpcParams = default)
         {
             if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || ServerClock < nextReloadRequestTime) return;
             nextReloadRequestTime = (float)(ServerClock + 0.20f);
@@ -277,7 +277,7 @@ namespace Aaravali.Lite.Gameplay
         }
 
         [Rpc(SendTo.Server)]
-        private void SwitchWeaponRequestRpc(, RpcParams rpcParams = default)
+        private void SwitchWeaponRequestRpc(RpcParams rpcParams = default)
         {
             if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || ServerClock < nextWeaponSwitchTime) return;
             nextWeaponSwitchTime = (float)(ServerClock + 0.25f);
