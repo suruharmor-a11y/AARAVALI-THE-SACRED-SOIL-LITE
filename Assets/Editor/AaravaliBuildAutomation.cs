@@ -19,6 +19,67 @@ namespace Aaravali.Lite.Editor
             "01_MainMenu", "02_Lobby", "03_BattleRoyale_Aravalli"
         };
 
+        [MenuItem("Aaravali/BUILD CHECKLIST: Scenes + Shaders + Build Support")]
+        public static void RunLocalBuildChecklist()
+        {
+            var errors = new System.Collections.Generic.List<string>();
+            var warnings = new System.Collections.Generic.List<string>();
+
+            foreach (string sceneName in RequiredScenes)
+            {
+                string path = "Assets/Scenes/" + sceneName + ".unity";
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
+                    errors.Add("Missing scene: " + path);
+                if (!EditorBuildSettings.scenes.Any(scene => scene.enabled && scene.path == path))
+                    errors.Add("Scene is not enabled in Build Settings: " + path);
+            }
+
+            if (!File.Exists("Assets/Generated/AaravaliPlayer.prefab"))
+                errors.Add("Generated player prefab is missing. Run Aaravali > ONE-CLICK: Generate And Save Lite Scenes first.");
+
+            bool androidSupported = BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android);
+            bool linuxSupported = BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, BuildTarget.StandaloneLinux64);
+            if (!androidSupported)
+                errors.Add("Android Build Support is not installed in Unity Hub.");
+            if (!linuxSupported)
+                errors.Add("Linux Dedicated Server Build Support is not installed in Unity Hub.");
+
+            if (GraphicsSettings.defaultRenderPipeline == null &&
+                QualitySettings.renderPipeline == null)
+                errors.Add("No URP Render Pipeline Asset is assigned. Run the mobile rendering fix and verify Project Settings > Graphics.");
+            if (Shader.Find("Universal Render Pipeline/Lit") == null)
+                errors.Add("URP/Lit shader is unavailable. Check that URP is installed and imported.");
+
+            int materialCount = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { "Assets" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (material == null) continue;
+                materialCount++;
+                if (material.shader == null)
+                    errors.Add("Material has no shader: " + path);
+                else if (!material.shader.isSupported)
+                    warnings.Add("Material shader is not supported by the current Editor graphics device: " + path + " (" + material.shader.name + ")");
+            }
+
+            string report = "ARAVALI LOCAL BUILD CHECKLIST\\n" +
+                "Required scenes: " + RequiredScenes.Length + "\\n" +
+                "Materials scanned: " + materialCount + "\\n" +
+                "Android Build Support: " + (androidSupported ? "OK" : "MISSING") + "\\n" +
+                "Linux Dedicated Server Support: " + (linuxSupported ? "OK" : "MISSING") + "\\n" +
+                "Errors: " + errors.Count + " | Warnings: " + warnings.Count;
+            foreach (string error in errors) Debug.LogError("[Aaravali Build Checklist] " + error);
+            foreach (string warning in warnings) Debug.LogWarning("[Aaravali Build Checklist] " + warning);
+
+            if (errors.Count == 0)
+                EditorUtility.DisplayDialog("Aaravali Build Checklist", report +
+                    "\\n\\nPreflight passed. Now use Aaravali > Build Android Development APK and Aaravali > Build Linux Dedicated Server. Unity build logs still need to be reviewed for platform-specific shader/compiler errors.", "OK");
+            else
+                EditorUtility.DisplayDialog("Aaravali Build Checklist - BLOCKED", report +
+                    "\\n\\nFix these items in the Console:\\n• " + string.Join("\\n• ", errors), "OK");
+        }
+
         [MenuItem("Aaravali/Build Android Development APK")]
         public static void BuildAndroidDevelopmentApk()
         {
