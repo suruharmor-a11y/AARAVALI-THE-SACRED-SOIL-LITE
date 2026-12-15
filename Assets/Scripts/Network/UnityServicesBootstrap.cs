@@ -12,8 +12,15 @@ namespace Aaravali.Lite.Network
         public static UnityServicesBootstrap Instance { get; private set; }
         public bool IsReady { get; private set; }
         public bool IsInitializing { get; private set; }
-        public string PlayerId => AuthenticationService.Instance.IsSignedIn
-            ? AuthenticationService.Instance.PlayerId : string.Empty;
+        public string PlayerId
+        {
+            get
+            {
+                if (UnityServices.State != ServicesInitializationState.Initialized) return string.Empty;
+                return AuthenticationService.Instance.IsSignedIn
+                    ? AuthenticationService.Instance.PlayerId : string.Empty;
+            }
+        }
         public event Action<bool, string> ReadyChanged;
 
         private Task initializationTask;
@@ -52,8 +59,13 @@ namespace Aaravali.Lite.Network
             try
             {
                 if (string.IsNullOrWhiteSpace(Application.cloudProjectId))
-                    throw new InvalidOperationException(
-                        "This Unity project is not linked to a Unity Dashboard project. Open Project Settings > Services and link the correct project before using Authentication, Lobby, Relay or Matchmaker.");
+                {
+                    const string message = "Unity Dashboard project is not linked. Online UGS features are disabled; use LAN / Direct IP when available.";
+                    IsReady = false;
+                    Debug.LogWarning("Aaravali: " + message);
+                    ReadyChanged?.Invoke(false, message);
+                    return;
+                }
 
                 if (UnityServices.State != ServicesInitializationState.Initialized)
                     await UnityServices.InitializeAsync();
@@ -68,13 +80,14 @@ namespace Aaravali.Lite.Network
                 string message = IsReady ? PlayerId : "Authentication did not complete.";
 #endif
                 ReadyChanged?.Invoke(IsReady, message);
-                if (!IsReady) Debug.LogError(message);
+                if (!IsReady) Debug.LogWarning("Aaravali services are not ready: " + message);
             }
             catch (Exception ex)
             {
                 IsReady = false;
-                Debug.LogError($"Aaravali services initialization failed: {ex}");
-                ReadyChanged?.Invoke(false, ex.Message);
+                string message = "Online services unavailable; LAN / Direct IP can still be used if configured. " + ex.Message;
+                Debug.LogWarning("Aaravali services initialization skipped/failed: " + ex.Message);
+                ReadyChanged?.Invoke(false, message);
             }
             finally
             {
