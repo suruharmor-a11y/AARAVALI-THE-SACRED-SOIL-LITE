@@ -56,7 +56,8 @@ class GameplayContractTests(unittest.TestCase):
 
     def test_combat_requests_are_server_rpc_and_owner_only(self):
         code = source("Assets/Scripts/Gameplay/PlayerCombatSystem.cs")
-        self.assertIn('[Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]', code)
+        self.assertIn('[Rpc(SendTo.Server)]', code)
+        self.assertGreaterEqual(code.count('rpcParams.Receive.SenderClientId != OwnerClientId'), 4)
         self.assertIn("target.ApplyDamageServer", code)
         self.assertIn("MagazineAmmo.Value--", code)
         self.assertIn("maximumRange", code)
@@ -291,7 +292,8 @@ class GameplayContractTests(unittest.TestCase):
 
     def test_server_authoritative_movement_clamps_owner_input(self):
         code = source("Assets/Scripts/Gameplay/NetworkPlayerMovement.cs")
-        self.assertIn("RpcInvokePermission.Owner", code)
+        self.assertIn("[Rpc(SendTo.Server)]", code)
+        self.assertIn("rpcParams.Receive.SenderClientId != OwnerClientId", code)
         self.assertIn("Vector2.ClampMagnitude(move, 1f)", code)
         self.assertIn("float.IsNaN(yaw)", code)
         self.assertIn("controller.Move", code)
