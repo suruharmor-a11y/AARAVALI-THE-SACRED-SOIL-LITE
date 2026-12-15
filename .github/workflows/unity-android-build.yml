@@ -1,5 +1,5 @@
 name: Aaravali Unity 6 Android and Linux Server Builds
-# CI recheck after Unity NGO RPC ownership and Mewar catalog updates.
+# License secret re-verification trigger; build both Android and Linux targets on push.
 
 on:
   workflow_dispatch:
