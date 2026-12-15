@@ -1,4 +1,5 @@
 name: Aaravali Unity 6 Android and Linux Server Builds
+# CI recheck after Unity NGO RPC ownership and Mewar catalog updates.
 
 on:
   workflow_dispatch:
