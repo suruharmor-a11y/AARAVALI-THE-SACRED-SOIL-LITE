@@ -72,22 +72,22 @@ namespace Aaravali.Lite.Network
 
 #if UNITY_SERVER
                 IsReady = UnityServices.State == ServicesInitializationState.Initialized;
-                string message = IsReady ? "Dedicated server services initialized." : "Dedicated server services did not initialize.";
+                string statusMessage = IsReady ? "Dedicated server services initialized." : "Dedicated server services did not initialize.";
 #else
                 if (!AuthenticationService.Instance.IsSignedIn)
                     await AuthenticationService.Instance.SignInAnonymouslyAsync();
                 IsReady = AuthenticationService.Instance.IsSignedIn;
-                string message = IsReady ? PlayerId : "Authentication did not complete.";
+                string statusMessage = IsReady ? PlayerId : "Authentication did not complete.";
 #endif
-                ReadyChanged?.Invoke(IsReady, message);
-                if (!IsReady) Debug.LogWarning("Aaravali services are not ready: " + message);
+                ReadyChanged?.Invoke(IsReady, statusMessage);
+                if (!IsReady) Debug.LogWarning("Aaravali services are not ready: " + statusMessage);
             }
             catch (Exception ex)
             {
                 IsReady = false;
-                string message = "Online services unavailable; LAN / Direct IP can still be used if configured. " + ex.Message;
+                string errorMessage = "Online services unavailable; LAN / Direct IP can still be used if configured. " + ex.Message;
                 Debug.LogWarning("Aaravali services initialization skipped/failed: " + ex.Message);
-                ReadyChanged?.Invoke(false, message);
+                ReadyChanged?.Invoke(false, errorMessage);
             }
             finally
             {
