@@ -86,10 +86,23 @@ namespace Aaravali.Lite.Editor
             TMP_FontAsset devanagari = AssetDatabase.FindAssets("Noto Sans Devanagari t:TMP_FontAsset", new[] { "Assets" })
                 .Select(id => AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(AssetDatabase.GUIDToAssetPath(id)))
                 .FirstOrDefault(font => font != null);
-            TMP_FontAsset defaultFont = TMP_Settings.defaultFontAsset;
+            TMP_FontAsset defaultFont = null;
+            try
+            {
+                // TMP_Settings.defaultFontAsset dereferences the Resources/TMP Settings
+                // asset internally. On a fresh project it may not exist yet, even while
+                // the TMP importer window is open or has just been closed.
+                defaultFont = TMP_Settings.defaultFontAsset;
+            }
+            catch (NullReferenceException)
+            {
+                Debug.LogWarning("AARAVALI: TMP Settings asset is not available yet. Import TMP Essential Resources from Window > TextMeshPro > Import TMP Essential Resources, then rerun this setup. Hindi fallback configuration was safely skipped.");
+                return;
+            }
+
             if (defaultFont == null)
             {
-                Debug.LogWarning("AARAVALI: TMP default font is not configured. Import a Noto Sans Devanagari TMP Font Asset and assign it in TMP Settings.");
+                Debug.LogWarning("AARAVALI: TMP default font is not configured. Import TMP Essential Resources, then assign a default TMP Font Asset in TMP Settings.");
                 return;
             }
             if (devanagari == null)
