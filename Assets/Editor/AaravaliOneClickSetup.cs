@@ -57,6 +57,8 @@ namespace Aaravali.Lite.Editor
                 if (!File.Exists(path))
                     throw new FileNotFoundException("Required build scene is missing.", path);
 
+            AaravaliMewarCatalogBuilder.EnsureCatalog();
+            AaravaliMobileRenderingFixes.ApplyAll();
             EnsureBuildScenesRegistered();
 
             Scene menuScene = EditorSceneManager.OpenScene(MainMenuPath, OpenSceneMode.Single);
@@ -73,6 +75,8 @@ namespace Aaravali.Lite.Editor
 
             Scene battleScene = EditorSceneManager.OpenScene(BattleRoyalePath, OpenSceneMode.Single);
             AaravaliWorldBuilder.GenerateWorldForAutomation();
+            // Generated world materials are created during world generation; run the URP repair pass again afterwards.
+            AaravaliMobileRenderingFixes.ApplyAll();
             AaravaliGameplayUIBuilder.BuildGameplayHud();
             // The dedicated server starts directly in this scene, without visiting the
             // Main Menu. Give it its own bootstrap root; clients/hosts retain the menu
