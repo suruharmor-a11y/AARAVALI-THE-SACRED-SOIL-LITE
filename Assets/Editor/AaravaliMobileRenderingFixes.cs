@@ -34,7 +34,7 @@ namespace Aaravali.Lite.Editor
 
         private static void AssignUrpPipeline()
         {
-            string[] ids = AssetDatabase.FindAssets("t:RenderPipelineAsset");
+            string[] ids = AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset");
             RenderPipelineAsset urp = ids.Select(id => AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(AssetDatabase.GUIDToAssetPath(id)))
                 .FirstOrDefault(asset => asset != null && asset.GetType().Name == "UniversalRenderPipelineAsset");
             if (urp == null)
@@ -98,7 +98,10 @@ namespace Aaravali.Lite.Editor
                 return;
             }
             if (defaultFont.fallbackFontAssetTable == null)
-                defaultFont.fallbackFontAssetTable = new System.Collections.Generic.List<TMP_FontAsset>();
+            {
+                Debug.LogWarning("AARAVALI: TMP default font fallback list is unavailable in this TMP version.");
+                return;
+            }
             if (!defaultFont.fallbackFontAssetTable.Contains(devanagari))
                 defaultFont.fallbackFontAssetTable.Add(devanagari);
             EditorUtility.SetDirty(defaultFont);
