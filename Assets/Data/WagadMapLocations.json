@@ -1,0 +1,71 @@
+{
+  "mapId": "MAP_02_WAGAD_TRIBAL_HEARTLAND",
+  "mapNameEn": "Wagad: Tribal Heartland",
+  "mapNameHi": "वागड़: जनजातीय हृदयभूमि",
+  "plannedScene": "04_BattleRoyale_Wagad",
+  "status": "FUTURE_MAP_EXPANSION_DATA_ONLY",
+  "terrainPipeline": {
+    "runtimeMapStreaming": false,
+    "editorTimeBakeOnly": true,
+    "elevationSource": "SRTM_30m_DEM",
+    "roadsAndFootprints": "OpenStreetMap_Baked"
+  },
+  "locations": [
+    {
+      "id": "mangarh_dham",
+      "nameEn": "Mangarh Dham",
+      "nameHi": "मानगढ़ धाम",
+      "district": "Banswara",
+      "geoReference": null,
+      "mapPosition": null
+    },
+    {
+      "id": "beneshwar_dham",
+      "nameEn": "Beneshwar Dham (Som-Mahi Sangam)",
+      "nameHi": "बेणेश्वर धाम (सोम-माही संगम)",
+      "district": "Dungarpur",
+      "geoReference": null,
+      "mapPosition": null
+    },
+    {
+      "id": "sabla",
+      "nameEn": "Sabla",
+      "nameHi": "साबला",
+      "district": "Dungarpur",
+      "geoReference": null,
+      "mapPosition": null
+    },
+    {
+      "id": "dungarpur_fort",
+      "nameEn": "Dungarpur Fort",
+      "nameHi": "डूंगरपुर किला",
+      "district": "Dungarpur",
+      "geoReference": null,
+      "mapPosition": null
+    },
+    {
+      "id": "badal_mahal",
+      "nameEn": "Badal Mahal",
+      "nameHi": "बादल महल",
+      "district": "Dungarpur",
+      "geoReference": null,
+      "mapPosition": null
+    },
+    {
+      "id": "gaib_sagar_lake",
+      "nameEn": "Gaib Sagar Lake",
+      "nameHi": "गैब सागर झील",
+      "district": "Dungarpur",
+      "geoReference": null,
+      "mapPosition": null
+    },
+    {
+      "id": "dev_somnath_temple",
+      "nameEn": "Dev Somnath Temple",
+      "nameHi": "देव सोमनाथ मंदिर",
+      "district": "Dungarpur",
+      "geoReference": null,
+      "mapPosition": null
+    }
+  ]
+}
