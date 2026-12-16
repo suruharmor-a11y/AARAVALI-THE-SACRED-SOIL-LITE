@@ -6,7 +6,7 @@ namespace Aaravali.Lite.World
 {
     [Serializable] public sealed class MewarMapLocationData
     {
-        public string id, nameEn, nameHi, sector, tier, biome, interiorTemplate, notes;
+        public string id, nameEn, nameHi, sector, tier, biome, interiorTemplate, notes, coordinateStatus, coordinateSource, coordinateSourceUrl;
         public MewarGeoReference geoReference;
         public MewarMapPosition mapPosition;
     }

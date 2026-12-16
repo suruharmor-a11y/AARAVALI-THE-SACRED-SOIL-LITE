@@ -198,11 +198,15 @@
       "tier": "Medium Loot",
       "biome": "Rural_Town",
       "interiorTemplate": "MewariVillageHouse_KeluposhDouble",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.14409,
+        "longitude": 73.82426
+      },
       "mapPosition": null,
-      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
-      "coordinateStatus": "unresolved",
-      "coordinateSource": ""
+      "notes": "Approximate settlement/site reference from the cited geographic source; not a survey-grade feature point. mapPosition is calculated at runtime.",
+      "coordinateStatus": "approximate",
+      "coordinateSource": "OpenStreetMap town node (via Mapcarta); Census identifies Sarada sub-district but does not publish point coordinates",
+      "coordinateSourceUrl": "https://mapcarta.com/28794914"
     },
     {
       "id": "parsad",
@@ -336,11 +340,15 @@
       "tier": "High Loot (Town)",
       "biome": "Town_Hill_Temple",
       "interiorTemplate": "MewariVillageHouse_KeluposhDouble",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.13905,
+        "longitude": 74.04619
+      },
       "mapPosition": null,
-      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
-      "coordinateStatus": "unresolved",
-      "coordinateSource": ""
+      "notes": "Approximate settlement/site reference from the cited geographic source; not a survey-grade feature point. mapPosition is calculated at runtime.",
+      "coordinateStatus": "approximate",
+      "coordinateSource": "OpenStreetMap town node (via Mapcarta); Census identifies Salumbar as a town but does not publish point coordinates",
+      "coordinateSourceUrl": "https://mapcarta.com/14860854"
     },
     {
       "id": "sonar_mata",
@@ -694,11 +702,15 @@
       "tier": "Waterfront Loot",
       "biome": "Dam_Reservoir",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 25.3936,
+        "longitude": 74.5408
+      },
       "mapPosition": null,
-      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
-      "coordinateStatus": "unresolved",
-      "coordinateSource": ""
+      "notes": "Approximate settlement/site reference from the cited geographic source; not a survey-grade feature point. mapPosition is calculated at runtime.",
+      "coordinateStatus": "approximate",
+      "coordinateSource": "National Register of Specified Dams 2025 coordinate as reproduced by Marwaris; secondary access to register data",
+      "coordinateSourceUrl": "https://marwaris.com/place/meja-dam"
     },
     {
       "id": "badnor_fort",
@@ -708,11 +720,15 @@
       "tier": "High Loot (Fort)",
       "biome": "Hill_Fort",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 25.83812,
+        "longitude": 74.28201
+      },
       "mapPosition": null,
-      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
-      "coordinateStatus": "unresolved",
-      "coordinateSource": ""
+      "notes": "Approximate settlement/site reference from the cited geographic source; not a survey-grade feature point. mapPosition is calculated at runtime.",
+      "coordinateStatus": "approximate",
+      "coordinateSource": "GeoNames populated-place point for Badnor; town/village pin, not a verified fort entrance",
+      "coordinateSourceUrl": "https://www.geonames.org/1277967/badnor.html"
     },
     {
       "id": "menal_waterfall",
@@ -756,11 +772,15 @@
       "tier": "Medium Loot",
       "biome": "Historic_Town_Lake",
       "interiorTemplate": "MewariVillageHouse_KeluposhDouble",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 25.63013,
+        "longitude": 74.92644
+      },
       "mapPosition": null,
-      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
-      "coordinateStatus": "unresolved",
-      "coordinateSource": ""
+      "notes": "Approximate settlement/site reference from the cited geographic source; not a survey-grade feature point. mapPosition is calculated at runtime.",
+      "coordinateStatus": "approximate",
+      "coordinateSource": "OpenStreetMap town node (via Mapcarta); settlement centroid, not a specific monument pin",
+      "coordinateSourceUrl": "https://mapcarta.com/14859090"
     },
     {
       "id": "triveni_sangam",
@@ -784,11 +804,15 @@
       "tier": "Wildlife & Stealth",
       "biome": "Dense_Jungle",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 23.9208,
+        "longitude": 74.4247
+      },
       "mapPosition": null,
-      "notes": "Unresolved: source point does not establish a reliable coordinate for this whole named POI. No coordinate is fabricated.",
-      "coordinateStatus": "unresolved",
-      "coordinateSource": ""
+      "notes": "Approximate settlement/site reference from the cited geographic source; not a survey-grade feature point. mapPosition is calculated at runtime.",
+      "coordinateStatus": "approximate",
+      "coordinateSource": "Key Biodiversity Areas factsheet central coordinate for Sitamata Wildlife Sanctuary (site centroid, not entrance)",
+      "coordinateSourceUrl": "https://www.keybiodiversityareas.org/en/site/factsheet/18364"
     },
     {
       "id": "jakham_dam",
@@ -798,11 +822,15 @@
       "tier": "Waterfront Loot",
       "biome": "Dam_Forest",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.1697667,
+        "longitude": 74.5910778
+      },
       "mapPosition": null,
-      "notes": "Unresolved: source point does not establish a reliable coordinate for this whole named POI. No coordinate is fabricated.",
-      "coordinateStatus": "unresolved",
-      "coordinateSource": ""
+      "notes": "Coordinate from a primary government source; mapPosition is calculated at runtime.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Central Water Commission telemetry site coordinate; station address explicitly states Jakham Dam, Pratapgarh",
+      "coordinateSourceUrl": "https://cwc.gov.in/sites/default/files/compendium-ho-sites-under-mtbo_1.pdf"
     },
     {
       "id": "bhanwar_mata",
@@ -812,11 +840,15 @@
       "tier": "Heritage Loot",
       "biome": "Forest_Temple_Waterfall",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.3506,
+        "longitude": 74.6931167
+      },
       "mapPosition": null,
-      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
-      "coordinateStatus": "unresolved",
-      "coordinateSource": ""
+      "notes": "Coordinate from a primary government source; mapPosition is calculated at runtime.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Rajasthan Forest Department Pratapgarh Working Plan; geographic location for Bhanwar Mata, Dhawta Road",
+      "coordinateSourceUrl": "https://forest.rajasthan.gov.in/content/dam/raj/forest/ForestDepartment/PDFs/Department%20Wing/Forest%20Working%20Plan/Sanctioned%20Working%20Plan/text/wpbook2026/Pratapgarg%20WP%202021-22%20to%202030-31%20Print.pdf"
     },
     {
       "id": "gautameshwar",
