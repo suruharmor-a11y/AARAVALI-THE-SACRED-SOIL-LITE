@@ -83,6 +83,8 @@ namespace Aaravali.Lite.Editor
             CreateWildlifeAgents(root.transform);
             CreateNetworkVehicles(root.transform, roof, wall);
             CreateNetworkDoors(root.transform, wall, roof);
+            // Keep the Mewar tactical POI map in the generated Aravalli scene.
+            MewarMapSceneInstaller.Install(root.transform);
 
             if (Object.FindFirstObjectByType<Light>() == null)
             {

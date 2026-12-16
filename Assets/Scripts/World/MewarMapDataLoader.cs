@@ -54,6 +54,20 @@ namespace Aaravali.Lite.World
                 {
                     if (location == null || string.IsNullOrWhiteSpace(location.id) || !ids.Add(location.id))
                         throw new FormatException("Map contains a null location, blank id, or duplicate id.");
+                    if (string.IsNullOrWhiteSpace(location.nameEn) || string.IsNullOrWhiteSpace(location.nameHi) ||
+                        string.IsNullOrWhiteSpace(location.sector))
+                        throw new FormatException("Map location " + location.id + " is missing a bilingual name or sector.");
+                    if (location.id == "bovas_village" &&
+                        (location.nameEn != "Bovas" || location.nameHi != "बोवस"))
+                        throw new FormatException("Canonical Bovas spelling must be Bovas / बोवस.");
+                    if (location.id == "sarsiya_village" &&
+                        (location.nameEn != "Sarsiya" || location.nameHi != "सर्सीया" ||
+                         location.nameEn.IndexOf("Kad", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         location.nameHi.IndexOf("कड़", StringComparison.Ordinal) >= 0))
+                        throw new FormatException("Canonical Sarsiya spelling must be Sarsiya / सर्सीया, without Kad / कड़.");
+                    if (location.nameEn.IndexOf("Bobas", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        location.nameHi.IndexOf("बोब्स", StringComparison.Ordinal) >= 0)
+                        throw new FormatException("Invalid Bovas alias found in map data.");
                 }
                 Data = parsed; Loaded?.Invoke(Data); return true;
             }
