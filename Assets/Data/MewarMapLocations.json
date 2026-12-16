@@ -369,9 +369,9 @@
         "longitude": 73.88836
       },
       "mapPosition": null,
-      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
-      "coordinateStatus": "verified",
-      "coordinateSource": "Rajasthan State protected monument inventory; Ambika Mata Temple, Jagat"
+      "notes": "Approximate geographic reference from secondary compilation; confirm against authoritative GIS before treating as survey-grade.",
+      "coordinateStatus": "approximate",
+      "coordinateSource": "Secondary published protected-monument coordinate compilation; point requires field/official GIS confirmation"
     },
     {
       "id": "idana_mata",
@@ -552,9 +552,9 @@
         "longitude": 73.72326
       },
       "mapPosition": null,
-      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
-      "coordinateStatus": "verified",
-      "coordinateSource": "Rajasthan State protected monument inventory; Meera Temple, Kailashpuri (Eklingji)"
+      "notes": "Approximate geographic reference from secondary compilation; confirm against authoritative GIS before treating as survey-grade.",
+      "coordinateStatus": "approximate",
+      "coordinateSource": "Secondary published protected-monument coordinate compilation; point requires field/official GIS confirmation"
     },
     {
       "id": "kumbhalgarh",
