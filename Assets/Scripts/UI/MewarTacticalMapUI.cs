@@ -154,34 +154,73 @@ namespace Aaravali.Lite.UI
             if (titleText == null) EnsureCanvas();
             ClearGenerated();
             titleText.text = showHindi ? data.mapNameHi : data.mapNameEn;
-            modeText.text = "SECTOR SCHEMATIC • GIS-BAKED COORDINATES PENDING";
-            var sectorCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+            int mappedCount = CalculateGpsMapPositions(data.locations);
+            modeText.text = "GPS MAP • " + mappedCount + " GEOREFERENCED / " +
+                (data.locations.Length - mappedCount) + " UNRESOLVED";
             for (int i = 0; i < data.locations.Length; i++)
             {
                 MewarMapLocationData poi = data.locations[i];
                 if (poi == null) continue;
-                int sectorIndex = sectorCounts.ContainsKey(poi.sector) ? sectorCounts[poi.sector] : 0;
-                sectorCounts[poi.sector] = sectorIndex + 1;
-                Vector2 position = ResolvePosition(poi, sectorIndex);
-                CreateMapMarker(poi, i + 1, position);
+                if (poi.mapPosition != null)
+                    CreateMapMarker(poi, i + 1, new Vector2(poi.mapPosition.x, poi.mapPosition.y));
                 CreatePoiRow(poi, i + 1);
             }
-            selectedText.text = data.locations.Length + " POIs • " +
+            selectedText.text = mappedCount + " / " + data.locations.Length + " GPS POIs • " +
                 (showHindi ? "स्थान चुनें" : "Select a location");
             built = true;
         }
 
-        private Vector2 ResolvePosition(MewarMapLocationData poi, int sectorIndex)
+        // Equirectangular projection: longitude is scaled by cos(mean latitude).
+        // Coordinates are normalized into the 0..1 board range with equal scale on both axes.
+        private int CalculateGpsMapPositions(MewarMapLocationData[] locations)
         {
-            if (poi.mapPosition != null)
-                return new Vector2(Mathf.Clamp01(poi.mapPosition.x), Mathf.Clamp01(poi.mapPosition.y));
+            double latSum = 0;
+            int count = 0;
+            foreach (var poi in locations)
+            {
+                if (poi?.geoReference == null) continue;
+                if (poi.geoReference.latitude < -90 || poi.geoReference.latitude > 90 ||
+                    poi.geoReference.longitude < -180 || poi.geoReference.longitude > 180) continue;
+                latSum += poi.geoReference.latitude;
+                count++;
+            }
+            if (count == 0) return 0;
 
-            Vector2 anchor = SectorAnchor(poi.sector);
-            int column = sectorIndex % 4;
-            int row = sectorIndex / 4;
-            return new Vector2(
-                Mathf.Clamp(anchor.x + (column - 1.5f) * .045f, .04f, .96f),
-                Mathf.Clamp(anchor.y - row * .045f, .04f, .96f));
+            double meanLatRadians = (latSum / count) * Math.PI / 180.0;
+            double longitudeScale = Math.Cos(meanLatRadians);
+            double minX = double.MaxValue, maxX = double.MinValue;
+            double minY = double.MaxValue, maxY = double.MinValue;
+            foreach (var poi in locations)
+            {
+                poi.mapPosition = null;
+                if (poi.geoReference == null) continue;
+                double x = poi.geoReference.longitude * longitudeScale;
+                double y = poi.geoReference.latitude;
+                minX = Math.Min(minX, x); maxX = Math.Max(maxX, x);
+                minY = Math.Min(minY, y); maxY = Math.Max(maxY, y);
+            }
+
+            double spanX = Math.Max(0.000001, maxX - minX);
+            double spanY = Math.Max(0.000001, maxY - minY);
+            double scale = Math.Min(0.92 / spanX, 0.92 / spanY);
+            double usedX = spanX * scale, usedY = spanY * scale;
+            double offsetX = (1.0 - usedX) * 0.5;
+            double offsetY = (1.0 - usedY) * 0.5;
+
+            int mapped = 0;
+            foreach (var poi in locations)
+            {
+                if (poi?.geoReference == null) continue;
+                double x = poi.geoReference.longitude * longitudeScale;
+                double y = poi.geoReference.latitude;
+                poi.mapPosition = new MewarMapPosition
+                {
+                    x = (float)(offsetX + (x - minX) * scale),
+                    y = (float)(offsetY + (y - minY) * scale)
+                };
+                mapped++;
+            }
+            return mapped;
         }
 
         private static Vector2 SectorAnchor(string sector)
@@ -219,7 +258,8 @@ namespace Aaravali.Lite.UI
         private void CreatePoiRow(MewarMapLocationData poi, int number)
         {
             string name = showHindi ? poi.nameHi : poi.nameEn;
-            string label = number.ToString("00") + "  " + name + "  •  " + poi.sector;
+            string status = poi.geoReference != null ? "GPS" : (showHindi ? "असत्यापित" : "UNRESOLVED");
+            string label = number.ToString("00") + "  " + name + "  •  " + poi.sector + "  •  " + status;
             Button row = CreateButton(listRoot, "POI_Row_" + poi.id, label, new Vector2(.5f, .5f),
                 Vector2.zero, new Vector2(600, 46), new Color(.17f, .21f, .17f, 1));
             var layout = row.gameObject.AddComponent<LayoutElement>();
@@ -233,7 +273,10 @@ namespace Aaravali.Lite.UI
         {
             if (selectedText == null || poi == null) return;
             string name = showHindi ? poi.nameHi : poi.nameEn;
-            selectedText.text = name + "  •  " + poi.sector + "  •  " + poi.tier;
+            string geo = poi.geoReference != null
+                ? poi.geoReference.latitude.ToString("F6") + ", " + poi.geoReference.longitude.ToString("F6")
+                : (showHindi ? "GPS सत्यापन बाकी" : "GPS unresolved");
+            selectedText.text = name + "  •  " + poi.sector + "  •  " + poi.tier + "  •  " + geo;
         }
 
         private Button CreateButton(Transform parent, string objectName, string label, Vector2 anchor,

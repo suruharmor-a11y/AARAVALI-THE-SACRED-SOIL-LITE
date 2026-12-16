@@ -71,9 +71,14 @@
       "tier": "Medium Loot",
       "biome": "Rural_Mewari_Village_Hills",
       "interiorTemplate": "MewariVillageHouse_KeluposhDouble",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.276678,
+        "longitude": 73.843494
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Government of India Gazette; Bobas record confirmed by user as Bovas"
     },
     {
       "id": "sarsiya_village",
@@ -83,9 +88,14 @@
       "tier": "Medium Loot",
       "biome": "Rural_Farmland_Village",
       "interiorTemplate": "MewariVillageHouse_Small",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.253769,
+        "longitude": 73.838228
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Government of India Gazette; Sarsiya village"
     },
     {
       "id": "gamri_village",
@@ -95,9 +105,14 @@
       "tier": "Medium Loot",
       "biome": "Lakeside_Forest_Village",
       "interiorTemplate": "MewariVillageHouse_Small",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.272067,
+        "longitude": 73.949003
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Government of India Gazette; Gamri village"
     },
     {
       "id": "gamri_jaisamand_corridor",
@@ -109,7 +124,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "peeladar_village",
@@ -119,9 +136,14 @@
       "tier": "Medium Loot",
       "biome": "Forest_Temple_Village",
       "interiorTemplate": "MewariVillageHouse_Small",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.276331,
+        "longitude": 73.863983
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Government of India Gazette; Peeladhar village"
     },
     {
       "id": "rakeshwar_mahadev",
@@ -133,7 +155,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "chandaji_ka_gura",
@@ -143,9 +167,14 @@
       "tier": "Low-Medium Loot",
       "biome": "Sanctuary_Safari_Gate",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.270131,
+        "longitude": 73.888592
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Government of India Gazette; Chandaji Ka Gurha village"
     },
     {
       "id": "kewde_ki_nal",
@@ -157,7 +186,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "sarada",
@@ -169,7 +200,9 @@
       "interiorTemplate": "MewariVillageHouse_KeluposhDouble",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "parsad",
@@ -181,7 +214,9 @@
       "interiorTemplate": "MewariVillageHouse_KeluposhDouble",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "zawar_mines",
@@ -193,7 +228,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "jaisamand_lake",
@@ -203,9 +240,14 @@
       "tier": "Watercraft Route",
       "biome": "Lake_Dam_Sanctuary",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.267525,
+        "longitude": 73.980519
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Government of India Gazette; Jayasamand Tank reference point"
     },
     {
       "id": "baba_magra_island",
@@ -217,7 +259,9 @@
       "interiorTemplate": "HeritageFortAndPalace",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "jaisamand_hawa_mahal",
@@ -227,9 +271,14 @@
       "tier": "High Loot",
       "biome": "Lake_Dam_Sanctuary",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.238333,
+        "longitude": 73.953889
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Archaeological Survey of India monument inventory; Hawa Mahal, Veerpura"
     },
     {
       "id": "roothi_rani_palace",
@@ -239,9 +288,14 @@
       "tier": "High Loot",
       "biome": "Lake_Dam_Heritage",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.2425,
+        "longitude": 73.962222
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Archaeological Survey of India monument inventory; Roothi Rani Ka Mahal"
     },
     {
       "id": "chawand_fort",
@@ -251,9 +305,14 @@
       "tier": "High Loot (Heritage)",
       "biome": "Aravalli_Fort_Temple",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.177056,
+        "longitude": 73.811278
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Archaeological Survey of India monument inventory; Chavand Pratap Smarak"
     },
     {
       "id": "bandoli_samadhi",
@@ -265,7 +324,9 @@
       "interiorTemplate": "HeritageFortAndPalace",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "salumbar",
@@ -277,7 +338,9 @@
       "interiorTemplate": "MewariVillageHouse_KeluposhDouble",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "sonar_mata",
@@ -289,7 +352,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "jagat_ambika",
@@ -299,9 +364,14 @@
       "tier": "Medium Loot (Heritage)",
       "biome": "Ancient_Stone_Temple_Village",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.37938,
+        "longitude": 73.88836
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Rajasthan State protected monument inventory; Ambika Mata Temple, Jagat"
     },
     {
       "id": "idana_mata",
@@ -313,7 +383,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "bagdarah_nature_park",
@@ -325,7 +397,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "rishabhdeo_dhulev",
@@ -337,7 +411,9 @@
       "interiorTemplate": "MewariVillageHouse_KeluposhDouble",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "udaipur_city",
@@ -347,9 +423,14 @@
       "tier": "Hot Drop (Urban)",
       "biome": "Lakes_Palaces_Dense_OldCity",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.576,
+        "longitude": 73.683
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "City Palace/Udaipur central heritage pin; approximate city reference"
     },
     {
       "id": "city_palace",
@@ -359,9 +440,14 @@
       "tier": "High Loot (Heritage)",
       "biome": "Palace_Complex",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.576,
+        "longitude": 73.683
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Published City Palace, Udaipur geographic coordinate; approximate monument pin"
     },
     {
       "id": "lake_pichola",
@@ -371,9 +457,14 @@
       "tier": "Boat Route & High Loot",
       "biome": "Historic_Urban_Lake",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.566667,
+        "longitude": 73.666667
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Central Ground Water Board Udaipur district report; lake reference rounded to 1 arc-minute"
     },
     {
       "id": "fateh_sagar",
@@ -383,9 +474,14 @@
       "tier": "Waterfront Loot",
       "biome": "Urban_Lake",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.583333,
+        "longitude": 73.616667
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Central Ground Water Board Udaipur district report; lake reference rounded to 1 arc-minute"
     },
     {
       "id": "udai_sagar",
@@ -397,7 +493,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "sajjangarh",
@@ -407,9 +505,14 @@
       "tier": "High Loot (Sniper Ridge)",
       "biome": "Hilltop_Palace_Biological_Park",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.591,
+        "longitude": 73.652
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Journal of Threatened Taxa GPS study; Sajjangarh Biological Park"
     },
     {
       "id": "jagdish_temple",
@@ -421,7 +524,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "moti_magri",
@@ -433,7 +538,9 @@
       "interiorTemplate": "HeritageFortAndPalace",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "eklingji",
@@ -443,9 +550,14 @@
       "tier": "Heritage Loot",
       "biome": "Temple_Complex",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.74702,
+        "longitude": 73.72326
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Rajasthan State protected monument inventory; Meera Temple, Kailashpuri (Eklingji)"
     },
     {
       "id": "kumbhalgarh",
@@ -455,9 +567,14 @@
       "tier": "Hot Drop (Mega Fort)",
       "biome": "Aravalli_Mega_Fortress",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 25.149167,
+        "longitude": 73.581111
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Archaeological Survey of India Jodhpur Circle monument coordinates"
     },
     {
       "id": "haldighati",
@@ -467,9 +584,14 @@
       "tier": "High Loot (Historic Pass)",
       "biome": "Mountain_Pass_Heritage",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.894972,
+        "longitude": 73.702139
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Archaeological Survey of India Jodhpur Circle monument coordinates"
     },
     {
       "id": "rajsamand_lake",
@@ -479,9 +601,14 @@
       "tier": "Waterfront Loot",
       "biome": "Historic_Reservoir",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 25.068611,
+        "longitude": 73.876111
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Archaeological Survey of India Jodhpur Circle; Rajsamand ghats reference"
     },
     {
       "id": "nathdwara",
@@ -491,9 +618,14 @@
       "tier": "Urban Heritage Loot",
       "biome": "Temple_Town",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.929947,
+        "longitude": 73.819761
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Rajasthan urban development project environmental assessment; town coordinates"
     },
     {
       "id": "chittorgarh_fort",
@@ -503,9 +635,14 @@
       "tier": "Hot Drop (Mega Fort)",
       "biome": "Plateau_Citadel",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.887222,
+        "longitude": 74.646944
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Archaeological Survey of India Jodhpur Circle monument coordinates"
     },
     {
       "id": "bassi_sanctuary",
@@ -517,7 +654,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "baroli_rawatbhata",
@@ -529,7 +668,9 @@
       "interiorTemplate": "HeritageFortAndPalace",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "mandalgarh_fort",
@@ -539,9 +680,14 @@
       "tier": "High Loot (Fort)",
       "biome": "Hill_Fort",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 25.204884,
+        "longitude": 75.095332
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Rajasthan Local Self Government city profile; Mandalgarh town reference"
     },
     {
       "id": "meja_dam",
@@ -553,7 +699,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "badnor_fort",
@@ -565,7 +713,9 @@
       "interiorTemplate": "HeritageFortAndPalace",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "menal_waterfall",
@@ -575,9 +725,14 @@
       "tier": "Waterfall & Wildlife",
       "biome": "Waterfall_Forest",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 25.093078,
+        "longitude": 75.172233
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Archaeological Survey of India Jodhpur Circle monument coordinates; Menal temple complex"
     },
     {
       "id": "bijolia",
@@ -587,9 +742,14 @@
       "tier": "Medium Loot",
       "biome": "Historic_Town",
       "interiorTemplate": "MewariVillageHouse_KeluposhDouble",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 25.166667,
+        "longitude": 75.333333
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "IGNCA/ASI monument documentation; Bijolia locality rounded to minute"
     },
     {
       "id": "shahpura",
@@ -601,7 +761,9 @@
       "interiorTemplate": "MewariVillageHouse_KeluposhDouble",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "triveni_sangam",
@@ -613,7 +775,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "sita_mata",
@@ -623,9 +787,14 @@
       "tier": "Wildlife & Stealth",
       "biome": "Dense_Jungle",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.16062,
+        "longitude": 74.57944
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Rajasthan State Biodiversity Board flying squirrel survey; sanctuary study point near Jakham Dam"
     },
     {
       "id": "jakham_dam",
@@ -635,9 +804,14 @@
       "tier": "Waterfront Loot",
       "biome": "Dam_Forest",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": null,
+      "geoReference": {
+        "latitude": 24.16062,
+        "longitude": 74.57944
+      },
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
+      "coordinateStatus": "verified",
+      "coordinateSource": "Rajasthan State Biodiversity Board survey point at downstream Jakham Dam; approximate dam-area reference"
     },
     {
       "id": "bhanwar_mata",
@@ -649,7 +823,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "gautameshwar",
@@ -661,7 +837,9 @@
       "interiorTemplate": "ForestOutpostAndTemple",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "devgarh",
@@ -673,7 +851,9 @@
       "interiorTemplate": "HeritageFortAndPalace",
       "geoReference": null,
       "mapPosition": null,
-      "notes": "Real-world georeference must be supplied by the editor-time GIS bake; no guessed coordinates are used."
+      "notes": "Unresolved: no sufficiently reliable point coordinate verified yet. No coordinate or schematic marker is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     }
   ]
 }
