@@ -258,7 +258,8 @@ namespace Aaravali.Lite.UI
         private void CreatePoiRow(MewarMapLocationData poi, int number)
         {
             string name = showHindi ? poi.nameHi : poi.nameEn;
-            string status = poi.geoReference != null ? "GPS" : (showHindi ? "असत्यापित" : "UNRESOLVED");
+            string status = poi.geoReference == null ? (showHindi ? "असत्यापित" : "UNRESOLVED") :
+                (poi.coordinateStatus == "approximate" ? "APPROX" : "GPS");
             string label = number.ToString("00") + "  " + name + "  •  " + poi.sector + "  •  " + status;
             Button row = CreateButton(listRoot, "POI_Row_" + poi.id, label, new Vector2(.5f, .5f),
                 Vector2.zero, new Vector2(600, 46), new Color(.17f, .21f, .17f, 1));
@@ -274,7 +275,7 @@ namespace Aaravali.Lite.UI
             if (selectedText == null || poi == null) return;
             string name = showHindi ? poi.nameHi : poi.nameEn;
             string geo = poi.geoReference != null
-                ? poi.geoReference.latitude.ToString("F6") + ", " + poi.geoReference.longitude.ToString("F6")
+                ? (poi.coordinateStatus == "approximate" ? "≈ " : "") + poi.geoReference.latitude.ToString("F6") + ", " + poi.geoReference.longitude.ToString("F6")
                 : (showHindi ? "GPS सत्यापन बाकी" : "GPS unresolved");
             selectedText.text = name + "  •  " + poi.sector + "  •  " + poi.tier + "  •  " + geo;
         }

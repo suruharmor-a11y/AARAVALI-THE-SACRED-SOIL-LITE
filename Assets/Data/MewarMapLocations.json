@@ -423,14 +423,11 @@
       "tier": "Hot Drop (Urban)",
       "biome": "Lakes_Palaces_Dense_OldCity",
       "interiorTemplate": "HeritageFortAndPalace",
-      "geoReference": {
-        "latitude": 24.576,
-        "longitude": 73.683
-      },
+      "geoReference": null,
       "mapPosition": null,
-      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
-      "coordinateStatus": "verified",
-      "coordinateSource": "City Palace/Udaipur central heritage pin; approximate city reference"
+      "notes": "Unresolved: source point does not establish a reliable coordinate for this whole named POI. No coordinate is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "city_palace",
@@ -445,8 +442,8 @@
         "longitude": 73.683
       },
       "mapPosition": null,
-      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
-      "coordinateStatus": "verified",
+      "notes": "Approximate geographic reference; not a survey-grade monument entrance coordinate. mapPosition is calculated at runtime.",
+      "coordinateStatus": "approximate",
       "coordinateSource": "Published City Palace, Udaipur geographic coordinate; approximate monument pin"
     },
     {
@@ -462,8 +459,8 @@
         "longitude": 73.666667
       },
       "mapPosition": null,
-      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
-      "coordinateStatus": "verified",
+      "notes": "Approximate geographic reference; not a survey-grade monument entrance coordinate. mapPosition is calculated at runtime.",
+      "coordinateStatus": "approximate",
       "coordinateSource": "Central Ground Water Board Udaipur district report; lake reference rounded to 1 arc-minute"
     },
     {
@@ -479,8 +476,8 @@
         "longitude": 73.616667
       },
       "mapPosition": null,
-      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
-      "coordinateStatus": "verified",
+      "notes": "Approximate geographic reference; not a survey-grade monument entrance coordinate. mapPosition is calculated at runtime.",
+      "coordinateStatus": "approximate",
       "coordinateSource": "Central Ground Water Board Udaipur district report; lake reference rounded to 1 arc-minute"
     },
     {
@@ -685,8 +682,8 @@
         "longitude": 75.095332
       },
       "mapPosition": null,
-      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
-      "coordinateStatus": "verified",
+      "notes": "Approximate geographic reference; not a survey-grade monument entrance coordinate. mapPosition is calculated at runtime.",
+      "coordinateStatus": "approximate",
       "coordinateSource": "Rajasthan Local Self Government city profile; Mandalgarh town reference"
     },
     {
@@ -747,8 +744,8 @@
         "longitude": 75.333333
       },
       "mapPosition": null,
-      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
-      "coordinateStatus": "verified",
+      "notes": "Approximate geographic reference; not a survey-grade monument entrance coordinate. mapPosition is calculated at runtime.",
+      "coordinateStatus": "approximate",
       "coordinateSource": "IGNCA/ASI monument documentation; Bijolia locality rounded to minute"
     },
     {
@@ -787,14 +784,11 @@
       "tier": "Wildlife & Stealth",
       "biome": "Dense_Jungle",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": {
-        "latitude": 24.16062,
-        "longitude": 74.57944
-      },
+      "geoReference": null,
       "mapPosition": null,
-      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
-      "coordinateStatus": "verified",
-      "coordinateSource": "Rajasthan State Biodiversity Board flying squirrel survey; sanctuary study point near Jakham Dam"
+      "notes": "Unresolved: source point does not establish a reliable coordinate for this whole named POI. No coordinate is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "jakham_dam",
@@ -804,14 +798,11 @@
       "tier": "Waterfront Loot",
       "biome": "Dam_Forest",
       "interiorTemplate": "ForestOutpostAndTemple",
-      "geoReference": {
-        "latitude": 24.16062,
-        "longitude": 74.57944
-      },
+      "geoReference": null,
       "mapPosition": null,
-      "notes": "GPS reference supplied with source metadata; mapPosition is calculated at runtime from geographic bounds.",
-      "coordinateStatus": "verified",
-      "coordinateSource": "Rajasthan State Biodiversity Board survey point at downstream Jakham Dam; approximate dam-area reference"
+      "notes": "Unresolved: source point does not establish a reliable coordinate for this whole named POI. No coordinate is fabricated.",
+      "coordinateStatus": "unresolved",
+      "coordinateSource": ""
     },
     {
       "id": "bhanwar_mata",
