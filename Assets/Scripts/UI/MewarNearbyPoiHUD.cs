@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Aaravali.Lite.World;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Aaravali.Lite.UI
 {

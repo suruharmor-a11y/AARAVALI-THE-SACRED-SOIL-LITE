@@ -11,10 +11,7 @@ namespace Aaravali.Lite.World
         [SerializeField] MewarMapDataLoader mapLoader;
         [SerializeField, Range(4,6)] int worldSizeKm = 6;
         [SerializeField, Range(129,513)] int heightmapResolution = 513;
-        [SerializeField] float terrainHeight = 420f;
-        [Header("Selected 4–6 km GIS crop centre (WGS84)")]
-        [SerializeField] double centerLatitude = 24.276678;
-        [SerializeField] double centerLongitude = 73.843494;
+        [SerializeField] float terrainHeight = 420f;\n        [Header("Selected 4–6 km GIS crop centre (WGS84)")]\n        [SerializeField] double centerLatitude = 24.276678;\n        [SerializeField] double centerLongitude = 73.843494;
         [SerializeField] bool generateOnStart;
         [SerializeField] Material terrainMaterial, roadMaterial, waterMaterial;
         [SerializeField] float roadWidth = 7f;
@@ -52,8 +49,7 @@ namespace Aaravali.Lite.World
                 anchors[p.id]=go.transform;
             }
             CreateTerrain((float)crop);
-            CreateVillageHomes(points);
-            CreateRoads(points,cosLat,midX,midY,metersPerDegreeLon,metersPerDegreeLat,(float)crop);
+            CreateVillageHomes(points);\n            CreateRoads(points,cosLat,midX,midY,metersPerDegreeLon,metersPerDegreeLat,(float)crop);
             CreateLake("Jaisamand_Lake_Surface","jaisamand_lake",waterMaterial,new Vector2(220,170),(float)crop);
             CreateLake("Pichola_Lake_Surface","lake_pichola",waterMaterial,new Vector2(110,90),(float)crop);
             CreateLake("Fateh_Sagar_Surface","fateh_sagar",waterMaterial,new Vector2(90,65),(float)crop);
@@ -61,33 +57,9 @@ namespace Aaravali.Lite.World
             return true;
         }
 
-        void CreateVillageHomes(List<MewarMapLocationData> points)
+        void CreateVillageHomes(List<MewarMapLocationData> points)\n        {\n            foreach(var p in points)\n            {\n                if(string.IsNullOrEmpty(p.interiorTemplate) || !p.interiorTemplate.StartsWith("MewariVillageHouse",StringComparison.Ordinal)) continue;\n                if(!anchors.TryGetValue(p.id,out var anchor)) continue;\n                for(int i=0;i<3;i++)\n                {\n                    var home=new GameObject("Mewari_House_"+p.id+"_"+i); home.transform.SetParent(anchor,false);\n                    float angle=i*Mathf.PI*2f/3f; home.transform.localPosition=new Vector3(Mathf.Cos(angle)*18f,0,Mathf.Sin(angle)*18f);\n                    var builder=home.AddComponent<MewariInteriorPrefabBuilder>(); builder.BuildHouse();\n                }\n            }\n        }\n\n        void CreateTerrain(float size)
         {
-            foreach(var p in points)
-            {
-                if(string.IsNullOrEmpty(p.interiorTemplate) || !p.interiorTemplate.StartsWith("MewariVillageHouse",StringComparison.Ordinal)) continue;
-                if(!anchors.TryGetValue(p.id,out var anchor)) continue;
-                for(int i=0;i<3;i++)
-                {
-                    var home=new GameObject("Mewari_House_"+p.id+"_"+i); home.transform.SetParent(anchor,false);
-                    float angle=i*Mathf.PI*2f/3f; home.transform.localPosition=new Vector3(Mathf.Cos(angle)*18f,0,Mathf.Sin(angle)*18f);
-                    var builder=home.AddComponent<MewariInteriorPrefabBuilder>(); builder.BuildHouse();
-                }
-            }
-        }
-
-        void CreateTerrain(float size)
-        {
-            var td=new TerrainData { heightmapResolution=heightmapResolution, size=new Vector3(size,terrainHeight,size) };
-#if UNITY_EDITOR
-            if (!Application.isPlaying)
-            {
-                if (!UnityEditor.AssetDatabase.IsValidFolder("Assets/Generated")) UnityEditor.AssetDatabase.CreateFolder("Assets","Generated");
-                const string terrainAsset="Assets/Generated/MewarTerrainData.asset";
-                if (UnityEditor.AssetDatabase.LoadAssetAtPath<TerrainData>(terrainAsset)) UnityEditor.AssetDatabase.DeleteAsset(terrainAsset);
-                UnityEditor.AssetDatabase.CreateAsset(td,terrainAsset); UnityEditor.AssetDatabase.SaveAssets();
-            }
-#endif
+            var td=new TerrainData { heightmapResolution=heightmapResolution, size=new Vector3(size,terrainHeight,size) };\n#if UNITY_EDITOR\n            if (!Application.isPlaying)\n            {\n                if (!UnityEditor.AssetDatabase.IsValidFolder("Assets/Generated")) UnityEditor.AssetDatabase.CreateFolder("Assets","Generated");\n                const string terrainAsset="Assets/Generated/MewarTerrainData.asset";\n                if (UnityEditor.AssetDatabase.LoadAssetAtPath<TerrainData>(terrainAsset)) UnityEditor.AssetDatabase.DeleteAsset(terrainAsset);\n                UnityEditor.AssetDatabase.CreateAsset(td,terrainAsset); UnityEditor.AssetDatabase.SaveAssets();\n            }\n#endif
             int n=td.heightmapResolution; var h=new float[n,n];
             for(int z=0;z<n;z++) for(int x=0;x<n;x++)
             {

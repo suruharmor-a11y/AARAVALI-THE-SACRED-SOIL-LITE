@@ -42,34 +42,9 @@ namespace Aaravali.Lite.Editor
             if(!root)root=new GameObject("AARAVALI_RUNTIME_SERVICES");
             if(!root.GetComponent<AaravaliAudioManager>())root.AddComponent<AaravaliAudioManager>();
             if(!root.GetComponent<AaravaliObjectPoolRegistry>())root.AddComponent<AaravaliObjectPoolRegistry>();
-            if(!UnityEngine.Object.FindFirstObjectByType<MobilePerformanceBootstrap>())root.AddComponent<MobilePerformanceBootstrap>();
-            InstallCharacterSlots();
+            if(!UnityEngine.Object.FindFirstObjectByType<MobilePerformanceBootstrap>())root.AddComponent<MobilePerformanceBootstrap>();\n            InstallCharacterSlots();
             EditorSceneManager.MarkSceneDirty(scene);
             if(!EditorSceneManager.SaveScene(scene))throw new InvalidOperationException("Could not save runtime service wiring to Battle Royale scene.");
-        }
-
-        static void InstallCharacterSlots()
-        {
-            const string prefabPath = "Assets/Generated/AaravaliPlayer.prefab";
-            GameObject sourcePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-            if (!sourcePrefab)
-            {
-                Debug.LogWarning("[AARAVALI] Player prefab was not found; character attire slots were not added: " + prefabPath);
-                return;
-            }
-
-            GameObject prefabContents = PrefabUtility.LoadPrefabContents(prefabPath);
-            try
-            {
-                if (!prefabContents.GetComponent<CharacterAttireManager>())
-                    prefabContents.AddComponent<CharacterAttireManager>();
-
-                PrefabUtility.SaveAsPrefabAsset(prefabContents, prefabPath);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(prefabContents);
-            }
         }
     }
 }
